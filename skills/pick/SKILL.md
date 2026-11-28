@@ -28,7 +28,7 @@ If no item was given, ask for one (or offer `list_items` with `assignee: "me"` a
 7. **Docs.** If behaviour changed, update `docs/dev` (the `dev-docs` skill's rules apply) and `docs/manual` with screenshot slots (the `manual` skill's rules apply).
 8. **Check.** Run the profile's unit test, typecheck and lint commands (and e2e where the profile says they run locally). Fix what fails. Report anything still failing exactly as it is; never weaken a test to make it pass.
 9. **Acceptance criteria.** Go through each checklist entry: met, not met, or can't tell, with where in the code or which test shows it. Don't tick entries; people tick them.
-10. **Pull request (ask first).** Show the title (`PLN-12: <item title>`) and body, then ask before pushing. Body: what changed and why, the criteria check, tests run and their results, docs changed, and a link to the item. Push and open it with `gh pr create` if available; otherwise push and give the person the compare URL. PlannerQ moves the item to In review when the PR opens.
+10. **Pull request (ask first).** Show the title (`PLN-12: <item title>`) and body, then ask before pushing. Body: starts with `Closes [PLN-12](<link to the item>)`, then what changed and why, the criteria check, tests run and their results, and docs changed. The closing word links and closes the item even when the branch was reused from another item. Push and open it with `gh pr create` if available; otherwise push and give the person the compare URL. PlannerQ moves the item to In review when the PR opens.
 11. **Comment** on the item (`add_comment`): what was done, the PR link, tests run, docs changed, and anything left open.
 
 ## Guardrails

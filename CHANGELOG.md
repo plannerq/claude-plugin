@@ -2,6 +2,11 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.9.1 (2026-11-28)
+
+- PR descriptions name their item with a closing word, which is how PlannerQ now links an item from a PR description. `fix` starts the PR body with `Fixes [PLN-31](…)` and `pick` with `Closes [PLN-12](…)`, so the item is linked and closes on merge even when the branch or title belongs to another item.
+- Standard rules, rule 2: another item a PR also finishes goes in the description as `Fixes PLN-13`; other IDs in a description are only mentions; other items' IDs stay out of branch names and PR titles, where every ID links and moves its item.
+
 ## 0.9.0 (2026-11-20)
 
 - `test-cases-init`: the next wave skips behaviour that story cases already test. When it refreshes the next wave's planned lines, it also reads the project's story `Test:` cases (any status: the gate still counts area cases only). In the next-wave message a line a story case tests is marked **covered by** that case and its story (ID and title) and gets no area case; a line a story case tests only in part is **narrowed** to what is missing, and the message says which case covers the rest. Other lines are planned as before. The marks are saved in the area task's plan when you approve; when the area is written, its **Covered elsewhere** section lists those lines with the story case, and each story case is linked `relates_to` the area task. Story cases are never moved or changed.
