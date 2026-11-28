@@ -2,6 +2,10 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.10.0 (2026-11-28)
+
+- Standard rules, new rule 9: Claude names every PlannerQ item by its ID and title together ("PLN-12 Export to CSV"), never by the ID alone, in replies, questions, plans, progress lines and summaries, and in descriptions and comments it writes to PlannerQ. If it only has the ID, it reads the item first. Many items go in a list or a table with an ID column and a title column. Branch names, commit messages and PR titles keep their formats (rule 2).
+
 ## 0.9.1 (2026-11-28)
 
 - PR descriptions name their item with a closing word, which is how PlannerQ now links an item from a PR description. `fix` starts the PR body with `Fixes [PLN-31](…)` and `pick` with `Closes [PLN-12](…)`, so the item is linked and closes on merge even when the branch or title belongs to another item.
