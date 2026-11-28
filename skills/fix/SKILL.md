@@ -35,7 +35,7 @@ A bug from the public bug form comes back either **held back** ("not reviewed ye
 7. **Check.** The new test passes; run the related tests and the profile's typecheck and lint commands. Report failures exactly as they are.
 8. **Docs.** If the fix changes what users see or do (a page in `docs/manual` describes the old behaviour, or a step, message or screen changed), update that page (the `manual` skill's rules apply) and `docs/dev` where the change touches what developers rely on (the `dev-docs` skill's rules apply). If no docs change is needed, say so.
 9. **Commit** with the ID (`PLN-31: …`).
-10. **Pull request (ask first).** Title `PLN-31: <bug title>`; body: cause, fix, the test that covers it, docs changed (or "none needed"), and a link to the bug. Push and open it with `gh pr create` if available; otherwise push and give the compare URL.
+10. **Pull request (ask first).** Title `PLN-31: <bug title>`; body: starts with `Fixes [PLN-31](<link to the bug>)`, then cause, fix, the test that covers it and docs changed (or "none needed"). The closing word links and closes the bug even when the branch or title belongs to another item. Push and open it with `gh pr create` if available; otherwise push and give the compare URL.
 11. **Comment** on the bug (`add_comment`), using this layout:
 
     ```
