@@ -7,7 +7,7 @@ fail=0
 err() { echo "FAIL: $*" >&2; fail=1; }
 
 OFFICIAL_MCP="https://app.plannerq.com/mcp"
-SKILLS="pick fix story test-cases test-cases-init e2e unit-tests dev-docs manual manual-init release-notes profile review security-review"
+SKILLS="pick fix pr story test-cases test-cases-init e2e unit-tests dev-docs manual manual-init release-notes profile review security-review"
 
 # JSON files parse.
 for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json .mcp.json hooks/hooks.json; do
@@ -46,9 +46,15 @@ for d in skills/*/; do
   case " $SKILLS " in *" $s "*) ;; *) err "skills/$s is not in the list in scripts/check.sh" ;; esac
 done
 
-# Typed-only skills: pick creates branches and opens PRs; manual-init writes a whole manual.
-for s in pick manual-init; do
+# Typed-only skills: pick creates branches; pr pushes and opens PRs; manual-init writes a whole manual.
+for s in pick pr manual-init; do
   grep -qx 'disable-model-invocation: true' "skills/$s/SKILL.md" || err "$s must have disable-model-invocation: true"
+done
+
+# Only pr opens pull requests: pick and fix stop before the PR and suggest /plannerq:pr.
+for s in pick fix; do
+  grep -q 'gh pr create' "skills/$s/SKILL.md" && err "skills/$s/SKILL.md opens a pull request (gh pr create); that is /plannerq:pr's step"
+  grep -q '/plannerq:pr <ID>' "skills/$s/SKILL.md" || err "skills/$s/SKILL.md no longer suggests /plannerq:pr <ID>"
 done
 
 # Skills Claude must be able to pick by itself: test-cases-init is the route for projects with no stories.
