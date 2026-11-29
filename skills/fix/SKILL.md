@@ -1,6 +1,6 @@
 ---
 name: fix
-description: Fixes a PlannerQ bug. It reads the bug's steps, expected and actual results, reproduces the problem, writes a failing test first, fixes the cause, runs the tests and comments the cause and fix on the bug. Use when asked to fix a bug by its ID in a PlannerQ project ("fix PLN-31", "look at bug PLN-31").
+description: Fixes a PlannerQ bug. It reads the bug's steps, expected and actual results, reproduces the problem, writes a failing test first, fixes the cause, runs the checks, commits, comments the cause and fix on the bug and suggests /plannerq:pr to open the pull request. Use when asked to fix a bug by its ID in a PlannerQ project ("fix PLN-31", "look at bug PLN-31").
 argument-hint: "<bug ID, e.g. PLN-31>"
 ---
 
@@ -35,16 +35,16 @@ A bug from the public bug form comes back either **held back** ("not reviewed ye
 7. **Check.** The new test passes; run the related tests and the profile's typecheck and lint commands. Report failures exactly as they are.
 8. **Docs.** If the fix changes what users see or do (a page in `docs/manual` describes the old behaviour, or a step, message or screen changed), update that page (the `manual` skill's rules apply) and `docs/dev` where the change touches what developers rely on (the `dev-docs` skill's rules apply). If no docs change is needed, say so.
 9. **Commit** with the ID (`PLN-31: …`).
-10. **Pull request (ask first).** Title `PLN-31: <bug title>`; body: starts with `Fixes [PLN-31](<link to the bug>)`, then cause, fix, the test that covers it and docs changed (or "none needed"). The closing word links and closes the bug even when the branch or title belongs to another item. Push and open it with `gh pr create` if available; otherwise push and give the compare URL.
-11. **Comment** on the bug (`add_comment`), using this layout:
+10. **Comment** on the bug (`add_comment`), using this layout:
 
     ```
     **Cause:** <why it happened, with file paths>
     **Fix:** <what changed>
     **Test:** <the test that failed before and passes now>
     **Docs:** <pages updated, or "none needed">
-    **PR:** <link>
     ```
+
+11. **Stop before the pull request.** Don't push and don't open a PR here. End by suggesting `/plannerq:pr <ID>`, which runs the checks again, writes the body (starting `Fixes [PLN-31](…)`) and opens the PR after asking.
 
 ## Closing
 
@@ -52,4 +52,4 @@ Don't close the bug yourself. When the PR is merged, PlannerQ's GitHub automatio
 
 ## Finish
 
-One short summary: cause, fix, test, docs changed (or none needed), PR link, and the bug's ID.
+One short summary: cause, fix, test, checks and their results, docs changed (or none needed), and the bug's ID and title. Last line: the next step, `/plannerq:pr <ID>`.

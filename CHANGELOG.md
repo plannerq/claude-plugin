@@ -2,6 +2,13 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.11.0 (2026-11-29)
+
+- New skill `pr` (`/plannerq:pr [ID]`): opens the pull request as its own step, the last one of the delivery flow, so test cases, e2e tests and Claude's review land on the branch before anyone reviews the PR. Without an ID it takes the item from the branch name. It checks the branch first: uncommitted changes (it asks before anything else), no commits beyond the default branch (it stops), behind the default branch (it asks before updating), and an open PR already (it gives the link and offers to update its body instead). Then it runs the profile's unit test, typecheck and lint commands (one with no working command is skipped and named as skipped); a failure is shown exactly as it is and no PR opens unless you say so, and the body then names the failing check. It goes through each acceptance criterion (met, not met or can't tell, with the file or test), and writes the body: the closing line, what changed and why, the criteria table, checks, docs, the item's test cases with their status (Done = passed), the automated ones (`Automated in` comments) and the result of `/plannerq:review` if the item has its comment. It pushes and opens the PR with `gh pr create` only after your yes (the compare URL when `gh` is missing) and comments the PR link, checks and criteria table on the item. Runs only when you type it.
+- `pick` and `fix` stop before the pull request: they commit and run the checks, comment what was done, and end by suggesting `/plannerq:pr <ID>`. `pick`'s acceptance criteria check moved to `pr`; `fix`'s comment no longer has a PR line.
+- Standard rules: `pr` in the skill list; `pick`, `pr` and `manual-init` run only when typed, so asked in plain words to open a pull request, Claude tells you to type `/plannerq:pr <ID>`.
+- `scripts/check.sh`: `pr` must stay typed-only, and `pick` and `fix` must not open pull requests (`gh pr create`) and must suggest `/plannerq:pr`.
+
 ## 0.10.0 (2026-11-28)
 
 - Standard rules, new rule 9: Claude names every PlannerQ item by its ID and title together ("PLN-12 Export to CSV"), never by the ID alone, in replies, questions, plans, progress lines and summaries, and in descriptions and comments it writes to PlannerQ. If it only has the ID, it reads the item first. Many items go in a list or a table with an ID column and a title column. Branch names, commit messages and PR titles keep their formats (rule 2).
