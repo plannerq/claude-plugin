@@ -82,6 +82,19 @@ grep -q '^- \*\*Secrets are names only\.\*\*' skills/e2e-init/SKILL.md || err "s
 grep -q 'PRODUCTION_MARKERS' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts has lost its production guard"
 grep -q 'reuseExistingServer: false' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts must not reuse a running dev server"
 
+# e2e-init's test data never deletes what the tests didn't create; its CI step never sets secrets.
+grep -q '^- \*\*Never delete data the tests didn'"'"'t create\.\*\*' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its rule (- **Never delete data the tests didn't create.**)"
+grep -q '^## 6\. Test data' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its test data step (## 6. Test data)"
+grep -q 'Never delete by searching for a name, a prefix or all records of a kind' skills/e2e-init/templates/fixtures.ts || err "skills/e2e-init/templates/fixtures.ts must remove only the records it created"
+grep -q 'the skill never sets them' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md must say the skill never sets CI secrets"
+grep -q '\*\*The skill never sets a secret and never prints a value\.\*\*' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md's CI step must list secret names only and never set one"
+grep -q "\*\*don't write a file\.\*\*" skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md's CI step must describe the steps, not write a file, for a CI other than GitHub Actions"
+grep -q '^  pull_request:' skills/e2e-init/templates/e2e.yml || err "skills/e2e-init/templates/e2e.yml must run on pull requests"
+grep -q 'if: failure()' skills/e2e-init/templates/e2e.yml || err "skills/e2e-init/templates/e2e.yml must upload the report and traces on failure"
+if grep -nE '^\s+[A-Z_]+: [^$<]' skills/e2e-init/templates/e2e.yml | grep -v 'E2E_RUN_ID'; then
+  err "skills/e2e-init/templates/e2e.yml sets a variable to something other than a secret (above)"
+fi
+
 # Skills that check in the app do it locally and look only: the local app may use a production database.
 for s in manual-init test-cases-init; do
   f="skills/$s/SKILL.md"
