@@ -7,7 +7,7 @@ fail=0
 err() { echo "FAIL: $*" >&2; fail=1; }
 
 OFFICIAL_MCP="https://app.plannerq.com/mcp"
-SKILLS="pick fix pr story test-cases test-cases-init e2e unit-tests dev-docs manual manual-init release-notes profile review security-review"
+SKILLS="pick fix pr story test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile review security-review"
 
 # JSON files parse.
 for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json .mcp.json hooks/hooks.json; do
@@ -57,8 +57,9 @@ for s in pick fix; do
   grep -q '/plannerq:pr <ID>' "skills/$s/SKILL.md" || err "skills/$s/SKILL.md no longer suggests /plannerq:pr <ID>"
 done
 
-# Skills Claude must be able to pick by itself: test-cases-init is the route for projects with no stories.
-for s in test-cases-init; do
+# Skills Claude must be able to pick by itself: test-cases-init is the route for projects with no stories,
+# e2e-init the route for projects with no Playwright setup.
+for s in test-cases-init e2e-init; do
   grep -q '^disable-model-invocation: true' "skills/$s/SKILL.md" && err "$s must not have disable-model-invocation: true"
 done
 
@@ -73,6 +74,13 @@ grep -q 'skip every step about area cases: the skill works as before' skills/tes
 
 # e2e moves cases to Done only after asking once, and only those whose tests passed.
 grep -q '^8\. \*\*Move passing cases to Done\.\*\*.*ask \*\*once\*\*' skills/e2e/SKILL.md || err "skills/e2e/SKILL.md has lost its ask-once step (8. Move passing cases to Done)"
+
+# e2e-init never runs against production: the gate comes before any change, and secrets stay names only.
+grep -q '^## 3\. Environment: the gate' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its environment gate (## 3. Environment: the gate)"
+grep -q 'stop \*\*without changing any file\*\*' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md no longer stops without changing files when no environment is safe"
+grep -q '^- \*\*Secrets are names only\.\*\*' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its names-only rule (- **Secrets are names only.**)"
+grep -q 'PRODUCTION_MARKERS' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts has lost its production guard"
+grep -q 'reuseExistingServer: false' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts must not reuse a running dev server"
 
 # Skills that check in the app do it locally and look only: the local app may use a production database.
 for s in manual-init test-cases-init; do
