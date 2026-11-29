@@ -2,6 +2,15 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.13.0 (2026-11-29)
+
+- `e2e-init`: test data, CI and the flaky test rule.
+  - **Test data (new step 6, after login):** it finds how the project creates records (the app's API with the signed-in role's session first, then the test environment's database client, seed code only one record at a time, never a whole seed or reset script) and proposes `e2e/fixtures.ts` on its own, added only after a yes. Every name carries a per-run prefix (`e2e-<run id>-…`; the config sets `E2E_RUN_ID` once per run, CI from its run number), so parallel runs and reruns don't collide. After each test the fixture deletes only the IDs it recorded, never by name or prefix; a failed delete is noted on the test, and leftovers are listed, not swept. If people share the environment it says so, and tests touch only their own records and don't expect empty lists or exact counts. The helpers are checked after the smoke test with a temporary spec.
+  - **CI (new step 10, asked separately):** on GitHub it proposes `.github/workflows/e2e.yml` (template `templates/e2e.yml`): runs on pull requests (forks skipped), caches dependencies and Chromium by Playwright version, takes every variable from repository secrets by name, runs `@smoke` (or `@regression` when quick) and uploads the HTML report and traces only on failure. For preview deployments the host reports to GitHub, it runs on `deployment_status` and uses the preview URL. It lists the secret names to add and never sets a secret or prints a value. With another CI it describes the same steps instead of writing a file.
+  - **Flaky tests:** the conventions say retries happen only in CI, a test that passes only on a retry is flaky, and flaky tests are fixed or filed as bugs, never retried more.
+  - `checklist.md` has new test data, flaky test and CI items, so check mode reports on them too.
+- `scripts/check.sh`: `e2e-init` must keep its never-delete-what-it-didn't-create rule and test data step, the fixture template's delete-only-recorded-IDs rule, the never-set-secrets rule, the describe-only branch for other CIs, and the workflow template's pull request trigger, upload on failure and secrets-only variables.
+
 ## 0.12.0 (2026-11-29)
 
 - New skill `e2e-init` (`/plannerq:e2e-init [item ID or notes]`): sets up Playwright end-to-end tests so `/plannerq:e2e` can automate test cases. Claude can pick it by itself. It asks before every file change, every package install and every write to PlannerQ.

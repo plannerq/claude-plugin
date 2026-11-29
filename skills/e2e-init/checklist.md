@@ -46,7 +46,28 @@ Setup mode builds every item; check mode reports each one as **present**, **miss
 21. **Tags:** `@smoke` for the quick check, `@regression` for automated test cases.
 22. **One passing `@smoke` test:** open the app signed in and see the home page.
 
+## Test data
+
+23. **Helpers that create and remove their own records** (`e2e/fixtures.ts` or similar), through the app's API or the test environment's database client.
+24. **Unique names per run:** a run ID set once per run (`E2E_RUN_ID`, from the CI run number in CI) in every name the tests create.
+25. **Cleanup deletes only what was created:** the IDs the fixture recorded, never a search by name or prefix.
+    - Risky: cleanup or a "reset" that deletes by name pattern, truncates tables or runs a seed or reset script.
+26. **Shared environment respected:** where people use the environment too, tests touch only their own records and don't expect empty lists or exact counts.
+
+## Flaky tests
+
+27. **Flaky rule in the conventions:** retries only in CI, a test that passes only on a retry counts as flaky, flaky tests are fixed or filed as bugs.
+    - Risky: `retries` above 2, retries locally, or `test.skip`/`test.fixme` on tests that fail now and then with no bug filed.
+
+## CI
+
+28. **Workflow on pull requests** (GitHub Actions, or the same steps in the repository's CI) running `@smoke` (or `@regression` when quick), skipping pull requests from forks.
+29. **Browsers cached** by Playwright version; only the system packages installed when the cache hits.
+30. **Variables from the CI's secrets, by name.** The workflow holds names only; every variable the app needs is set, so nothing falls back to a committed env file with production values.
+    - Risky: a value in the workflow file, or a committed env file with production values that the CI run falls back to.
+31. **Report and traces uploaded on failure** as artifacts.
+
 ## Profile
 
-23. **Profile entries:** the e2e command, the test folder, the test environment, the base URL variable and the test accounts as **variable names only**.
+32. **Profile entries:** the e2e command, the test folder, the test environment, the base URL variable and the test accounts as **variable names only**.
     - Risky: a value (password, key, token) in the profile.

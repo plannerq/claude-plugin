@@ -13,6 +13,10 @@ const PRODUCTION_MARKERS = ['<app.example.com>', '<production database ref>']
 // Variables the test run needs. A missing one stops the run with its name (never its value).
 const REQUIRED = ['<DATABASE_OR_AUTH_URL_VARIABLE>', '<AUTH_KEY_VARIABLE>']
 
+// One ID per run, shared by every worker (they inherit it): test data names start with e2e-<run id>-.
+// CI sets it from its run number.
+process.env.E2E_RUN_ID ??= `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+
 const PORT = Number(process.env.E2E_PORT ?? 3100)
 const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`
 const isLocal = new URL(baseURL).hostname === 'localhost'
@@ -30,6 +34,7 @@ export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
+  // Retries only in CI. A test that passes only on a retry is flaky: fix it or file a bug, never raise this.
   retries: process.env.CI ? 2 : 0,
   reporter: [['html', { open: 'never' }]],
   use: {
