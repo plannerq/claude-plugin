@@ -44,7 +44,7 @@ If any fails, say the story is **not ready** and why; for an in-scope line witho
 - **hard conditions:** offline, realtime, several users at once;
 - **repeated runs** to get the tests stable, and **CI** changes.
 
-Two special cases: no e2e setup in the project (nothing in the profile or the repository) → the points assume the setup exists, and the reason says so, because setup is its own item. Automation planned as a separate item → counted there, not here too.
+Two special cases: no working e2e setup in the project (nothing in the profile or the repository, or one that can't run) → the points assume the setup exists, and the reason says so, because setup is its own item. Automation planned as a separate item → counted there, not here too.
 
 **Minimum of 5** for an item that includes first-time e2e setup, or the first real run of a new skill or tool. Ordinary e2e work has no minimum and no multiplier: a one-line UI change with one ordinary test in an existing setup can be a 1 or 2.
 
