@@ -1,6 +1,6 @@
 # Story rules
 
-The rules every story follows. Both `/plannerq:story` (one story) and `/plannerq:epic` (a whole feature as several stories) write by these rules; this file is the only place they are defined.
+The rules every story follows. Both `/plannerq:story` (one story) and `/plannerq:epic` (a whole feature as several stories) write by these rules; this file is the only place they are defined. The Story points section also holds for the tasks and bugs other skills file.
 
 ## What a story is
 
@@ -28,6 +28,31 @@ A story is ready only when all of these hold:
 - It fits one pull request. If not, propose a split.
 
 If any fails, say the story is **not ready** and why; for an in-scope line without a criterion, name the line. Never call a story ready while open questions remain.
+
+## Story points
+
+**When.** Where the project context lists story points for the type, every story, task and bug Claude creates gets points, and so does a story it refines. An existing task or bug gets them only when the person asks. **Never** on epics, parent tasks standing in for an epic, `Test:` cases or `Test area:` tasks. Field off for the type: set none, and don't mention points.
+
+**What they cover:** all the work up to the merged PR: code, unit tests, docs, test cases and running them by hand, and writing, running and fixing the e2e tests, also when `/plannerq:e2e` does that as a separate step.
+
+**How to size.** `fields.story_points`: 1, 2, 3, 5, 8, 13 or 21, by relative size: scope, number of criteria, code touched, uncertainty, e2e work. Compare with estimated items of the project where you have read some. Use **0 ("?")** when open questions, or a bug's unknown cause, make the size impossible to judge; not merely because a question is open.
+
+**Counting the e2e work.** Only for an item that changes a user-facing flow; otherwise count none. Look at:
+
+- **cases to automate:** the item's `Test:` cases marked `Automate: yes`. If it has no cases yet, estimate the number from its criteria and say it is an estimate;
+- **roles** that have to sign in;
+- **hard conditions:** offline, realtime, several users at once;
+- **repeated runs** to get the tests stable, and **CI** changes.
+
+Two special cases: no e2e setup in the project (nothing in the profile or the repository) → the points assume the setup exists, and the reason says so, because setup is its own item. Automation planned as a separate item → counted there, not here too.
+
+**Minimum of 5** for an item that includes first-time e2e setup, or the first real run of a new skill or tool. Ordinary e2e work has no minimum and no multiplier: a one-line UI change with one ordinary test in an existing setup can be a 1 or 2.
+
+**Reason.** Points always come with a one-line reason. It names the e2e work counted (the number of cases, roles and conditions that matter), and says so when the minimum applied. The reason is shown to the person, not saved in the description. Example: "5: three screens and a new permission; e2e: about 4 cases to automate from the criteria, two roles, one with two users at once."
+
+**13 or 21:** say that the item may not fit one pull request, and suggest a split.
+
+**Changing points.** The person can change them in the draft; a number they give is used as it is. Points an item **already has** stay unless the scope changed. If you would suggest different ones then, show old → new with the reason and save only after a yes that covers the points. No points, or "?", on a refined story: suggest points in the draft as for a new one.
 
 ## Naming items
 

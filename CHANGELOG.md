@@ -2,6 +2,16 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.15.0 (2026-11-30)
+
+- **Story points by default.** Where the project uses story points for the type, every story, task and bug Claude creates gets points with a one-line reason, with or without a skill running. Epics, parent tasks standing in for an epic, `Test:` cases and `Test area:` tasks get none. Existing tasks and bugs get points only when you ask; a project with the field off gets none.
+  - **What they cover:** all the work up to the merged PR, including test cases and writing, running and fixing the e2e tests. The reason names the e2e work counted: cases to automate, roles, offline, realtime or several users, repeated runs, CI. First-time e2e setup, or the first real run of a new skill or tool, is at least 5; ordinary e2e work has no minimum and no multiplier. "?" when the size can't be judged.
+  - `story` shows the points in the draft and suggests a split at 13 or 21. A refined story's points stay unless its scope changed; then it shows old → new and saves only after a yes.
+  - `epic`: each subagent estimates its story, and the hand-off lists the points, which you can change there. If an answer to an open question changes the size, "?" becomes the new number, and any other number is changed only after a yes.
+  - `review`, `security-review` and `e2e` show points for the tasks and bugs they file.
+- New Story points section in `skills/story/rules.md`; standard rule 10 for work without a skill.
+- `scripts/check.sh`: the points section, its minimum of 5 and its coverage, rule 10, and the steps that set or show points must stay.
+
 ## 0.14.0 (2026-11-30)
 
 - New skill `epic` (`/plannerq:epic <idea or epic ID>`): plans a feature too big for one pull request. Claude can pick it by itself.

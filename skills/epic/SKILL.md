@@ -31,7 +31,7 @@ You are the **orchestrator**: you read the code, ask the questions, plan the who
    - **A task or a bug:** say that this skill takes an idea or an epic, and stop. The exception: a project with epics off, and a task with a "Stories" section (an earlier run's parent task): work on it as the epic.
    - **An idea:** look for epics and stories that already cover it (`list_items` with `text`, a few of its key words one at a time; parent tasks too where epics are off), and read the likely ones. If an epic covers it, name it and **offer to continue on that epic**; go on only once the person has chosen that epic or a new one. If stories cover part of it, they go into the inventory.
 4. **Pending stubs.** For an epic, read each item under it (`list_items` with `parent`, paging with `offset`, then `get_item`). If any starts with the pending marker, an earlier run stopped, or another one is still writing: list those by ID and title, say that this skill can't resume a run yet, and **stop**. If a run is open, let it finish; otherwise the person can delete the pending stubs in PlannerQ and run this again. Don't suggest `/plannerq:story` for a pending stub, and never edit or delete one yourself.
-5. **Types and fields** from the project context. **Stories off:** offer tasks instead and go on only on a yes; "story" then means task. **Epics off:** the parent is a task, and the outline says so. **Checklist off** for the stories' type: criteria go in the description, as the rules say.
+5. **Types and fields** from the project context. **Stories off:** offer tasks instead and go on only on a yes; "story" then means task. **Epics off:** the parent is a task, and the outline says so. **Checklist off** for the stories' type: criteria go in the description, as the rules say. Note whether **story points** are in use for the stories' type: if they are, every new story gets them, by the rules.
 6. **Profile.** Read its summary, features, roles, stack and conventions. If it is missing, or clearly doesn't match the repository, say so and suggest `/plannerq:profile` first. Continue without it only if the person says so.
 
 ### Handing over to /plannerq:story
@@ -92,8 +92,8 @@ Tell the person in one line what was created: the epic by ID and title, and how 
 Give each stub to its own **subagent** (Agent tool; the approved outline is the person's yes for using them), with a brief from `${CLAUDE_SKILL_DIR}/templates/story-brief.md` filled in: the absolute paths of the rules and the template, the epic and the stub by ID and title, the stub's plan, its inventory rows, and the **siblings** (new and kept) with what each delivers, so no story takes another's scope.
 
 - Run several at once: each writes only its own item.
-- Tell the person one line per story as it finishes: ID and title, number of criteria, ready or not.
-- Each subagent saves the full description (without the marker) and the criteria into its stub, leaves the status alone, and reports.
+- Tell the person one line per story as it finishes: ID and title, number of criteria, points (if in use), ready or not.
+- Each subagent saves the full description (without the marker), the criteria and the story points (if in use) into its stub, leaves the status alone, and reports. Keep each points reason for the hand-off.
 - A subagent that fails or stops leaves its stub pending. Don't write that story yourself; the summary names it.
 - A refused write in a subagent: show PlannerQ's error, start no more subagents, and list what was written.
 
@@ -106,6 +106,7 @@ When no subagent is running, read every new story (`get_item`) and check them as
 - **Terms:** the same word for the same thing in every story, matching the product's and the profile's.
 - **Dependencies:** every dependency a story describes on another new story is linked, in the right direction, and there are no cycles.
 - **Definition of Ready**, for each story, by the rules; in particular "In scope" against the criteria, line by line.
+- **Points**, where the field is in use: every written story has them, sized consistently with the others. Set a missing one yourself; correct one that clearly doesn't fit the rest, and give the new reason in the hand-off. Field off: no story has any. The epic never has any.
 - **Status and names:** every new story is in Backlog (and so is a new epic), and every item mentioned is named by ID and title.
 
 Fix what you can with `update_item`, `set_checklist` and `add_link`, in the **new** stories only and within the approved outline. Kept stories and other items are never changed: an overlap or a missing link there is reported, not fixed. What would change the approved scope is a question for the person.
@@ -115,16 +116,16 @@ Fix what you can with `update_item`, `set_checklist` and `add_link`, in the **ne
 One message:
 
 - **The epic**, by ID and title. If its old text changed in a way you couldn't repair, say what.
-- **Stories**, a table in delivery order: ID · title · criteria · depends on (ID and title) · ready, or not ready and why.
+- **Stories**, a table in delivery order: ID · title · criteria · points and their reason (if in use) · depends on (ID and title) · ready, or not ready and why. Say that the person can change any points; a number they give is saved on that story (`update_item`), and giving it is the yes. A story at 13 or 21: suggest a split.
 - **Failed**, if any: the stubs still pending, by ID and title.
-- **Open questions**, one numbered list, each with the stories it affects (ID and title), which are not ready because of it. Include what the subagents raised and couldn't confirm. **Offer to take the answers now:** update the affected stories, remove the answered questions, add the answers to the epic's Decisions, check those stories' readiness again and show the new state. The answers are the yes for those updates.
+- **Open questions**, one numbered list, each with the stories it affects (ID and title), which are not ready because of it. Include what the subagents raised and couldn't confirm. **Offer to take the answers now:** update the affected stories, remove the answered questions, add the answers to the epic's Decisions, check those stories' readiness again and show the new state. The answers are the yes for those updates. If an answer changes a story's size, estimate it again by the rules: **"?" becomes the new number**, saved and shown; **any other number** is shown old → new with the reason and saved **only after a yes**, separate from the answer.
 - **Suggestions** that need a yes: links to items outside the epic, overlaps with kept stories.
 - **Everything new is in Backlog**, ready or not; the team moves stories on when they plan the work. An existing epic kept its status.
 - **Next:** `/plannerq:story <ID>` to refine a story that isn't ready.
 
 ## Guardrails
 
-- **Nothing is written to PlannerQ before the outline is approved.** Approving it is the yes for the epic, the stubs, the planned links, the stories' text and the consistency fixes. Anything else is shown first and needs its own yes.
+- **Nothing is written to PlannerQ before the outline is approved.** Approving it is the yes for the epic, the stubs, the planned links, the stories' text and points, and the consistency fixes. Anything else is shown first and needs its own yes.
 - **Existing stories stay as they are**, and an existing epic keeps its text, title, fields and status; only Decisions and Stories are added.
 - **Every new item stays in Backlog.** Never move a story on, even a ready one.
 - **Read only in the repository.** Don't change code, configuration or data.

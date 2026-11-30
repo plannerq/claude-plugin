@@ -26,11 +26,11 @@ Input: $ARGUMENTS
    If it isn't available (an older Claude Code), say so, suggest `claude update`, and review the diff yourself with `${CLAUDE_SKILL_DIR}/checklist.md`. Record the reviewer as `plannerq:review checklist`.
 3. **Acceptance criteria.** For each checklist entry: **met**, **not met** or **can't tell**, with the file, line or test that shows it.
 4. **Tests and docs.** Did the change bring unit tests for its logic, e2e tests for changed user flows, and `docs/dev` / `docs/manual` updates where behaviour changed? Each missing piece is a finding.
-5. **Rank and present** the findings, most severe first: one line each with file:line, category and why it matters. Number them. Ask the person which to keep (e.g. "1, 3, 4", "all", "none").
+5. **Rank and present** the findings, most severe first: one line each with file:line, category and why it matters. Number them. Where the project uses story points for the type they would be filed as, give each its points and a one-line reason, by the Story points section of `${CLAUDE_SKILL_DIR}/../story/rules.md`. Ask the person which to keep (e.g. "1, 3, 4", "all", "none").
 
 ## Saving (after the person picks)
 
-- Each kept finding becomes a **subtask of the item**, `create_item` with `parent` = the item: type `task` while the change is not merged, or `bug` if it is already merged (then also `add_link` `caused_by` the item). Title: a short statement of the problem. Description from `${CLAUDE_SKILL_DIR}/templates/finding.md`.
+- Each kept finding becomes a **subtask of the item**, `create_item` with `parent` = the item: type `task` while the change is not merged, or `bug` if it is already merged (then also `add_link` `caused_by` the item). Title: a short statement of the problem. Story points as shown (`fields.story_points`), if in use. Description from `${CLAUDE_SKILL_DIR}/templates/finding.md`.
 - A **summary comment** on the item (`add_comment`): the reviewer and level, the criteria table, tests and docs, and the IDs of the filed findings.
 - Optional, if the person asks: post the findings on the PR with the built-in review's `--comment` option.
 - No item → show the findings only, and offer to file them under an item the person names.

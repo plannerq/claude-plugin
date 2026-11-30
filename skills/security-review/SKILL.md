@@ -27,11 +27,11 @@ Input: $ARGUMENTS
 2. **Stack checks** from the checklist's "By stack" section, for what the profile lists (e.g. Supabase: RLS on every table, functions revoked from API roles; Clerk: server routes check the user; webhooks verify signatures; public forms rate-limited and sanitised).
 3. **Dependencies:** run the stack's advisory check (`pnpm audit`, `npm audit`, `pip-audit`, `bundle audit`, `govulncheck`, …) if available; report advisories that reach code the app actually uses.
 4. **Rate** each finding: severity (critical, major, minor, trivial) and confidence (high, medium, low). **Drop anything below medium confidence** unless the person asks for all. Each finding needs a concrete path: who can do what, with which request, to get what.
-5. **Present** the findings, most severe first, numbered: one line each with file:line, severity, confidence. Ask which to keep.
+5. **Present** the findings, most severe first, numbered: one line each with file:line, severity, confidence and, where the project uses story points for bugs, the points with a one-line reason, by the Story points section of `${CLAUDE_SKILL_DIR}/../story/rules.md`. Ask which to keep.
 
 ## Saving (after the person picks)
 
-- Each kept finding becomes a **bug** (`create_item` with `type: bug`) in the project. Description from `${CLAUDE_SKILL_DIR}/templates/finding.md`. Fields, only those the project uses for bugs: `severity`, `steps_to_reproduce` (or the proof), `expected_result`, `actual_result`, `environment` (local). Title: the weakness and where, e.g. "Export route returns other workspaces' items".
+- Each kept finding becomes a **bug** (`create_item` with `type: bug`) in the project. Description from `${CLAUDE_SKILL_DIR}/templates/finding.md`. Fields, only those the project uses for bugs: `severity`, `steps_to_reproduce` (or the proof), `expected_result`, `actual_result`, `environment` (local), `story_points` (as shown). Title: the weakness and where, e.g. "Export route returns other workspaces' items".
 - If an item was given: `add_link` from each bug, `caused_by` the item when the finding is in its change, otherwise `relates_to`.
 - A **summary comment** (`add_comment`) on the item, if one was given: scope reviewed, reviewer, findings filed (IDs), what was checked and found fine.
 
