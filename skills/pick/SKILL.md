@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Item: $ARGUMENTS
 
-If no item was given, ask for one (or offer `list_items` with `assignee: "me"` and `status: ["todo", "in_progress"]` to choose from). For a **bug**, use `/plannerq:fix` instead and say so. For an **epic**, suggest `/plannerq:story <ID>` to break it into stories first.
+If no item was given, ask for one (or offer `list_items` with `assignee: "me"` and `status: ["todo", "in_progress"]` to choose from). For a **bug**, use `/plannerq:fix` instead and say so. For an **epic**, suggest `/plannerq:epic <ID>` to break it into stories first.
 
 ## Start
 
