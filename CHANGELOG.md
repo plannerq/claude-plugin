@@ -2,6 +2,19 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.14.0 (2026-11-30)
+
+- New skill `epic` (`/plannerq:epic <idea or epic ID>`): plans a feature too big for one pull request. Claude can pick it by itself.
+  - **One approval round.** It reads the code, then shows its questions, the epic summary, the stories (vertical slices in delivery order with dependencies and a rough size), the stories it keeps and what it leaves out in one message, with what approving creates. Above 10 stories it suggests two epics. Nothing is saved before you approve.
+  - **Epic and stubs.** It creates the epic (or a parent task when epics are off) and one Backlog stub story per line, starting with the marker `` `epic: pending` ``, with the planned "blocks" links. On an existing epic it adds Decisions and Stories below the text (with the date if those headings exist), reads it back to check that no text was lost, and changes neither its status nor its stories.
+  - **Writing.** One subagent per stub writes the full story and its acceptance criteria. Then it checks all of them together: coverage, overlap, terms, dependencies and the Definition of Ready. The hand-off lists each story as ready or not, and all open questions in one list you can answer on the spot.
+  - A run that stopped can't be resumed yet: pending stubs are listed and the skill stops.
+- `story` writes one story. Given an epic ID, or an idea that needs several stories, it says so and asks whether to continue with `epic`; `epic` does the same for an idea that fits one pull request. Neither starts the other without your yes.
+- New shared rules `skills/story/rules.md`, read by both skills. The Definition of Ready now requires every "In scope" line to have an acceptance criterion, or a note why it needs none. New items stay in Backlog, refined ones keep their status, and items are named by ID and title.
+- `pick` on an epic suggests `/plannerq:epic`.
+- Standard rules: `epic` in the skill list.
+- `scripts/check.sh`: `epic` must stay model-invocable and keep its approval rule, its existing-stories rule and its visible marker; `story` and `epic` must ask before handing over; the story rules stay in one file with the in-scope and Backlog rules.
+
 ## 0.13.0 (2026-11-29)
 
 - `e2e-init`: test data, CI and the flaky test rule.

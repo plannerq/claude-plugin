@@ -10,15 +10,15 @@ As a **<who>**, I want **<what>** so that **<why>**.
 
 ## Context
 
-<Why this matters now, what exists today, and links to related items (PLN-…).>
+<Why this matters now, what exists today, and related items by ID and title (PLN-12 Export to CSV).>
 
 ## In scope
 
-- <What this story delivers>
+- <What this story delivers; each line has a criterion, or ends with "(no criterion needed: why)">
 
 ## Out of scope
 
-- <What is deliberately left out, and where it goes instead (another story, later)>
+- <What is deliberately left out, and where it goes instead (another story by ID and title, later)>
 
 ## UI behaviour and states
 

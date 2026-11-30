@@ -7,7 +7,7 @@ fail=0
 err() { echo "FAIL: $*" >&2; fail=1; }
 
 OFFICIAL_MCP="https://app.plannerq.com/mcp"
-SKILLS="pick fix pr story test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile review security-review"
+SKILLS="pick fix pr story epic test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile review security-review"
 
 # JSON files parse.
 for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json .mcp.json hooks/hooks.json; do
@@ -58,8 +58,8 @@ for s in pick fix; do
 done
 
 # Skills Claude must be able to pick by itself: test-cases-init is the route for projects with no stories,
-# e2e-init the route for projects with no Playwright setup.
-for s in test-cases-init e2e-init; do
+# e2e-init the route for projects with no Playwright setup, epic the route for features with several stories.
+for s in test-cases-init e2e-init epic; do
   grep -q '^disable-model-invocation: true' "skills/$s/SKILL.md" && err "$s must not have disable-model-invocation: true"
 done
 
@@ -102,6 +102,23 @@ for s in manual-init test-cases-init; do
   grep -q '^- \*\*Look only, never save\.\*\*' "$f" || err "$f has lost the look-only rule (- **Look only, never save.**)"
 done
 grep -q 'never open any URL other than the local app' skills/test-cases-init/templates/area-brief.md || err "skills/test-cases-init/templates/area-brief.md has lost its look-only rules"
+
+# epic saves nothing before the outline is approved, keeps existing stories and marks stubs visibly
+# (PlannerQ drops HTML comments); story and epic hand over to each other only after asking.
+grep -q '^- \*\*Nothing is written to PlannerQ before the outline is approved\.\*\*' skills/epic/SKILL.md || err "skills/epic/SKILL.md has lost its approval rule (- **Nothing is written to PlannerQ before the outline is approved.**)"
+grep -q '^- \*\*Existing stories stay as they are\*\*' skills/epic/SKILL.md || err "skills/epic/SKILL.md has lost its rule (- **Existing stories stay as they are**)"
+head -1 skills/epic/templates/stub.md | grep -qx '`epic: pending`' || err "skills/epic/templates/stub.md must start with the marker line \`epic: pending\`"
+for s in story epic; do
+  grep -q 'Never start it without the yes\.' "skills/$s/SKILL.md" || err "skills/$s/SKILL.md must ask before handing over (Never start it without the yes.)"
+  grep -qE 'story/rules\.md|\{CLAUDE_SKILL_DIR\}/rules\.md' "skills/$s/SKILL.md" || err "skills/$s/SKILL.md must read skills/story/rules.md"
+done
+
+# The story rules live in one file; other skills point to it instead of copying it.
+grep -q '^- Every "In scope" line has an acceptance criterion, or a note why it needs none\.' skills/story/rules.md || err "skills/story/rules.md: the Definition of Ready has lost its in-scope rule"
+grep -q '^- \*\*New items are always saved in Backlog\*\*' skills/story/rules.md || err "skills/story/rules.md has lost its Backlog rule"
+for f in skills/*/SKILL.md; do
+  grep -q '^A story is ready only when all of these hold' "$f" && err "$f copies the story rules; point to skills/story/rules.md instead"
+done
 
 # The test case rules live in one file; other skills point to it instead of copying it.
 for f in skills/*/SKILL.md; do
