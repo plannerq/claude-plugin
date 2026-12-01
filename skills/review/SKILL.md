@@ -22,7 +22,7 @@ Input: $ARGUMENTS
 ## Steps
 
 1. **Read the item** (`get_item`): description, acceptance criteria (checklist), development links. No item found → ask for one, or go on without the criteria check.
-2. **Run the built-in review.** If the `code-review` skill is available (Claude Code's own, not this one), run it with the Skill tool: `skill: "code-review"`, `args: "<level> <target>"`, with the level only if one was given, and the target being the PR number, branch or nothing for the current diff. Collect its findings.
+2. **Run the built-in review.** `git fetch origin` first; if the local branch is behind `origin/<branch>`, say so and ask to update it, so that the review covers what was pushed. If the `code-review` skill is available (Claude Code's own, not this one), run it with the Skill tool: `skill: "code-review"`, `args: "<level> <target>"`, with the level only if one was given, and the target being the PR number, branch or nothing for the current diff. Collect its findings.
    If it isn't available (an older Claude Code), say so, suggest `claude update`, and review the diff yourself with `${CLAUDE_SKILL_DIR}/checklist.md`. Record the reviewer as `plannerq:review checklist`.
 3. **Acceptance criteria.** For each checklist entry: **met**, **not met** or **can't tell**, with the file, line or test that shows it.
 4. **Tests and docs.** Did the change bring unit tests for its logic, e2e tests for changed user flows, and `docs/dev` / `docs/manual` updates where behaviour changed? Each missing piece is a finding.
@@ -43,11 +43,11 @@ Input: $ARGUMENTS
 
 ## Finish
 
-One short summary: criteria met / not met / can't tell, findings kept and filed (ID and title), the story's cases that are still open (ID and title), and the comment.
+One short summary: criteria met / not met / can't tell, findings kept and filed (ID and title), the story's cases that are still open, not counting those marked `to delete` (ID and title), and the comment.
 
 **Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started (without an item, leave it out):
 
-- **Nothing kept, not merged yet**, the first that applies: **findings of an earlier review or security review still open** → as **Kept findings** in the rules says (fix them on the item's branch; already fixed, the person moves them to Done); **anything uncommitted on the branch** → commit it, then `/plannerq:review <ID>` again, since this review didn't cover it.
-- **Nothing kept:** `/plannerq:pr <ID>`, only when neither of these applies. Where the change touches login, permissions, user input, payments or data export and no current security review is on the item, the alternative is `/plannerq:security-review <ID>`. A pull request already open with nothing unpushed: a person reviews and merges it.
+- **Nothing kept, not merged yet**, the first that applies: **kept findings still open** (of an earlier review, a security review, `e2e` or a failed case) → as **Kept findings** in the rules says (fix them on the item's branch; already fixed, the person moves them to Done); **anything uncommitted on the branch** → commit it, then `/plannerq:review <ID>` again, since this review didn't cover it; **a case of the story still open, or passed and not automated yet** → by **Before `pr`, look back at the cases** in the rules.
+- **Nothing kept:** `/plannerq:pr <ID>`, only when none of these applies. Where the change touches login, permissions, user input, payments or data export, or the item is a security bug, and no current security review is on the item, the alternative is `/plannerq:security-review <ID>`. A pull request already open with nothing unpushed: a person reviews and merges it.
 - **Findings kept, not merged yet:** fix them on the item's branch, then `/plannerq:review <ID>` again.
 - **The change is already merged** (by the rules): findings kept → `/plannerq:fix <bug ID>` for the most severe one. Nothing kept → leave the line out.

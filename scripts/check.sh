@@ -109,7 +109,7 @@ need skills/e2e/SKILL.md '^  4\. \*\*Open cases marked `Automate: no`\*\*' 'manu
 need skills/test-cases/SKILL.md '\*\*The story is merged:\*\* never `review`' 'a merged story'
 need skills/epic/SKILL.md '\*\*Never a command for a pending stub\.\*\*' 'no command for a pending stub'
 need skills/pick/SKILL.md '^2\. \*\*Pending stubs\*\*.*no command is suggested for them' 'no command for a pending stub'
-need skills/pick/SKILL.md '\*\*its tasks as its stories\*\*' 'an epic of tasks'
+need skills/pick/SKILL.md '\*\*Its tasks count as stories too\*\*, whether it has stories or not' "an epic's tasks"
 need skills/pick/SKILL.md '^4\. \*\*No item under it at all:\*\*.*Never suggest that for an epic that has items' 'epic only for an empty epic'
 need skills/pick/SKILL.md '\*\*In progress and assigned to someone else\*\*' "no teammate's story"
 need skills/unit-tests/SKILL.md "the first unfinished step of the item's order" "unit-tests follows the item's order"
@@ -124,10 +124,28 @@ need skills/story/SKILL.md '^- \*\*Not ready:\*\*.*`/plannerq:story <ID>` again'
 need skills/test-cases/SKILL.md 'if the project has no e2e setup\*\*.*\*\*`/plannerq:review <story ID>`\*\*' 'review after the manual run without an e2e setup'
 need skills/e2e/SKILL.md '^- \*\*A story'"'"'s tests pass\*\*.*`/plannerq:review <story ID>`' 'review after e2e'
 need skills/review/SKILL.md '^- \*\*Nothing kept, not merged yet\*\*.*still open\*\*.*anything uncommitted on the branch\*\* → commit it, then `/plannerq:review <ID>` again' 'open findings and uncommitted files before pr'
-need skills/review/SKILL.md '^- \*\*Nothing kept:\*\* `/plannerq:pr <ID>`, only when neither.*`/plannerq:security-review <ID>`' 'pr after a review, security-review as the alternative'
+need skills/review/SKILL.md '^- \*\*Nothing kept:\*\* `/plannerq:pr <ID>`, only when none of these applies.*`/plannerq:security-review <ID>`' 'pr after a review, security-review as the alternative'
 need skills/review/SKILL.md '^- \*\*Findings kept, not merged yet:\*\*.*`/plannerq:review <ID>` again' 'fix and review again'
 need skills/security-review/SKILL.md '^- \*\*None kept, with an item.*is current by the rules; if not, `/plannerq:review <ID>`' 'no unreviewed commit reaches the PR'
 need skills/pr/SKILL.md '^\*\*Next step\*\*.*a person reviews the pull request and merges it' 'a person reviews and merges'
+need $ns '^\*\*Which code\.\*\*.*git fetch origin.*`origin/<branch>`, whichever exist\*\*' 'pushed commits count too'
+need $ns '\*\*commits of its own after the merged ones\*\*.*--no-merges <branch> --not <headRefOid> origin/<default>' 'merging the default branch back is no new work'
+need $ns '\*\*The branch is gone\*\*' 'a merged item whose branch is deleted'
+need $ns '^- \*\*Run the cases by hand:\*\*.*\*\*leaving out those marked `to delete`\*\*' 'no manual run of cases to delete'
+need $ns '\*\*the bugs linked `relates_to` a case of the story\*\*' 'bugs of failed cases and e2e are kept findings'
+need $ns '\*\*a bug that is in code already on the default branch\*\*' 'a bug outside the change holds up no step'
+need $ns '\*\*a commit made after the finding was filed changes the code it names\*\*.*\*\*the same step that found it, run after that commit' 'when a finding counts as fixed'
+need $ns '^\*\*Before `pr`, look back at the cases\.\*\*.*\*\*then `/plannerq:e2e <ID>` if it is marked `Automate: yes`\*\*' 'cases before pr, automated where marked so'
+need $ns '^\*\*Where `security-review` applies:\*\*.*or the item is a security bug' 'security-review for a security bug'
+need skills/review/SKILL.md '^- \*\*Nothing kept, not merged yet\*\*.*\*\*a case of the story still open, or passed and not automated yet\*\*' 'cases before pr'
+need skills/review/SKILL.md '^- \*\*Nothing kept:\*\*.*or the item is a security bug' 'security-review for a security bug'
+need skills/review/SKILL.md '^2\. \*\*Run the built-in review\.\*\* `git fetch origin` first' 'the review covers what was pushed'
+need skills/security-review/SKILL.md 'run `git fetch origin` and, if the branch is behind' 'the security review covers what was pushed'
+need skills/security-review/SKILL.md '^- \*\*Bugs kept only outside the change (`relates_to`' 'bugs outside the change'
+need skills/security-review/SKILL.md 'before `pr`, look back at the cases' 'cases before pr'
+need skills/e2e/SKILL.md "^- \*\*A story's test shows an app bug\*\*, also when marked as expected to fail: fix it on the story's branch" 'an app bug is fixed before review'
+need skills/test-cases/SKILL.md '\*\*Only with no setup, a case marked `Automate: yes` and a product Playwright can test\*\*' 'e2e-init only with something to automate'
+need skills/test-cases-init/SKILL.md '`/plannerq:e2e-init`, only if a case is marked `Automate: yes` and Playwright can test' 'e2e-init only with something to automate'
 if grep -nE '`/plannerq:pr <ID>`' skills/pick/SKILL.md skills/fix/SKILL.md; then
   err "pick and fix suggest test-cases or review, not /plannerq:pr <ID> (above)"
 fi
