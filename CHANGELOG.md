@@ -5,12 +5,15 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
 ## 0.17.0 (2026-12-01)
 
 - **Fewer test cases, grouped by how they're run.** A case is now one run a tester does with one setup (role, starting state, test data, environment), and it checks every criterion that run shows. Before, cases came out at about one per acceptance criterion, all needing the same setup.
-  - **When cases split:** a different role, a starting state the run can't reach by itself, a different outcome (works or refused), or one part to automate and the rest not. A case stays at about 15 steps; a longer one is split by stage of the flow, and each part can be run without the others. For work with no screen (a plugin skill, a command line, an API), one case per test run setup.
-  - **Many to one:** **Covers** lists every criterion a case checks, the title names the run, and the story comment's table has a row for every criterion. What must be checked hasn't changed.
+  - **When cases split:** a different role, a starting state the run can't reach by itself, a different environment (including the device or screen size), a different outcome (works or refused), or one part to automate and the rest not. A case stays at about 15 steps; a longer one is split by stage of the flow, and each part can be run without the others. For work with no screen (a plugin skill, a command line, an API), one case per test run setup.
+  - **Many to one:** **Covers** lists every criterion a case checks, the title names the run (no two cases of a story or an area have the same title), and the story comment's table has a row for every criterion. What must be checked hasn't changed.
   - `test-cases` starts the proposed list with "<n> cases cover <m> criteria" and shows each case's setup.
-  - `test-cases-init`: planned lines with the same setup and level share a case, and the area task lists every planned line under its case. Line format, wave size and gate stay the same. Because the counts are lines, the outline and the next wave now say "up to <n>" cases. The consistency pass merges cases that should have been one and names the leftover for you to delete.
+  - `test-cases-init`: planned lines with the same setup and level share a case, and the area task lists every planned line under its case. Line format, wave size and gate stay the same. Because the counts are lines, the outline and the next wave now say "about <n>" cases: usually fewer, sometimes more, never a limit. The consistency pass merges cases that should have been one, keeps their records and the area task right, and marks the leftover `to delete`, so `e2e` and `test-cases` skip it. A case that only partly repeats another loses the repeated steps, never its other checks. Every hand-off lists the leftovers, and the gate says which open cases are waiting to be deleted.
+  - Finishing a half-written area looks at what each existing case's steps check, so a line that needs a second role, outcome or environment gets its other case.
+  - A step that looks wrong is left out with the steps that depend on it, never the rest of the run. A criterion or line left without a step is listed as not covered.
+  - An area case changed for a story lists that story's criteria under **Also covers**, with the story's ID and title.
 - Existing cases aren't merged or changed.
-- `scripts/check.sh`: the definition of a case, the grouping and split rules, the 15 steps, the count, and the many-to-one mapping must stay.
+- `scripts/check.sh`: the definition of a case, the grouping and split rules, the 15 steps, the count, and the many-to-one mapping must stay; so must the rules for wrong-looking steps, finishing an area, merging, cases to delete, estimates and **Also covers**.
 
 ## 0.16.0 (2026-12-01)
 

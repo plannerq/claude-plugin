@@ -1,6 +1,6 @@
 # Test coverage outline: <product>
 
-Project: <project key and name> · Scope: <whole product | the person's scope notes> · <N> areas in <W> waves · up to <M> manual cases, up to <A> to automate, <U> unit/database tests
+Project: <project key and name> · Scope: <whole product | the person's scope notes> · <N> areas in <W> waves · about <M> manual cases, about <A> to automate, <U> unit/database tests
 
 ## Questions
 
@@ -9,7 +9,7 @@ Project: <project key and name> · Scope: <whole product | the person's scope no
 
 ## Areas, in risk order
 
-Counts are planned lines. Lines a tester can check in one run with one setup share one case, so there will usually be fewer cases than lines.
+Counts are planned lines. Lines a tester can check in one run with one setup share one case, so there will usually be fewer cases than lines. It is an estimate, not a limit: a line that needs several roles, starting states, outcomes or environments becomes more than one case.
 
 Levels: `manual` (a test case, `Automate: no`), `automate` (a test case, `Automate: yes`), `unit/database test` (no case; noted in the area task).
 
@@ -49,4 +49,4 @@ Levels: `manual` (a test case, `Automate: no`), `automate` (a test case, `Automa
 
 - An epic **Test cases: <product>** (<or: a parent task, because epics are off>), in Backlog.
 - <N> area tasks **Test area: <area>**, in Backlog, each holding its wave and planned cases.
-- Up to <n> test cases, of **wave 1** only, as subtasks of their area tasks, in Backlog. Later waves stay planned lines until their wave is written.
+- About <n> test cases (an estimate, not a limit), of **wave 1** only, as subtasks of their area tasks, in Backlog. Later waves stay planned lines until their wave is written.

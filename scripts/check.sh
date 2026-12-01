@@ -148,7 +148,7 @@ grep -q '^- \*\*One run a tester does with one setup:\*\*' "$tc" || err "$tc no 
 grep -q '^- \*\*Title:\*\* names the run' "$tc" || err "$tc: a case's title must name the run"
 grep -q '^## One run, one case' "$tc" || err "$tc has lost its section (## One run, one case)"
 grep -q '^- \*\*Group by setup\.\*\*' "$tc" || err "$tc has lost its rule (- **Group by setup.**)"
-for w in 'the \*\*role\*\*' 'the \*\*starting state\*\*' 'the \*\*outcome\*\*' '\*\*automate or not:\*\*'; do
+for w in 'the \*\*role\*\*' 'the \*\*starting state\*\*' 'the \*\*environment\*\*' 'the \*\*outcome\*\*' '\*\*automate or not:\*\*'; do
   grep -q "^  - $w" "$tc" || err "$tc: the split rule has lost a reason (  - $w)"
 done
 grep -q '^- \*\*About 15 steps at most\.\*\*.*split by stage of the flow' "$tc" || err "$tc has lost its size rule (- **About 15 steps at most.**)"
@@ -163,6 +163,52 @@ grep -q 'one row per criterion, all of them' skills/test-cases/SKILL.md || err "
 grep -q '^- <one line per acceptance criterion' skills/test-cases/templates/test-case.md || err "skills/test-cases/templates/test-case.md: Covers must list every criterion"
 grep -q 'share one case, by \*\*One run, one case\*\* in the rules' skills/test-cases-init/templates/area-brief.md || err "skills/test-cases-init/templates/area-brief.md must let lines with the same setup share one case"
 grep -q 'so that every planned line names its case' skills/test-cases-init/templates/area-brief.md || err "skills/test-cases-init/templates/area-brief.md: the area description must name the case for each line"
+
+# A wrong-looking step never takes the run's other checks with it.
+init=skills/test-cases-init/SKILL.md
+brief=skills/test-cases-init/templates/area-brief.md
+only='only (\*\*)?that step and the steps that depend on it'
+for f in "$tc" "$init"; do
+  grep -qE "$only" "$f" || err "$f: a wrong-looking step must not take the run's other checks with it"
+done
+[ "$(grep -oE "$only" "$brief" | wc -l)" -eq 2 ] || err "$brief: steps 2 and 4 must leave out only the wrong-looking step and what depends on it"
+if grep -rnE 'leave the case out or stop it|leave that case or step out|if it hangs on that step' skills; then
+  err "a wrong-looking step drops a whole case (above); leave out only that step and what depends on it"
+fi
+
+# Finishing an area looks at what each case's steps check, and no two cases share a title.
+grep -q '\*\*only for what its steps check\*\*' "$brief" || err "$brief: an existing case covers a line only for what its steps check"
+grep -q '\*\*No two cases of a story or an area have the same title:\*\*' "$tc" || err "$tc: cases of a story or an area need different titles"
+
+# The environment is part of a run's setup everywhere the setup is named.
+grep -q '^- \*\*Group by setup\.\*\*.*test data and an environment' "$tc" || err "$tc: grouping must name the environment"
+grep -q '(role, starting state, test data, environment) and have the same level' "$brief" || err "$brief: a setup includes the environment"
+grep -q 'share role, starting state, test data, environment, level' "$init" || err "$init: merging must compare the environment"
+grep -q 'its setup (role, starting state and environment)' skills/test-cases/SKILL.md || err "skills/test-cases/SKILL.md: the proposed setup must name the environment"
+
+# Merging cases keeps the records right and marks the leftover, so no skill takes it for a real case.
+for n in '1. \*\*The case that stays\*\*' '2. \*\*The area task:\*\*' '3. \*\*The other case:\*\*' '4. \*\*Check again\*\*'; do
+  grep -q "^  $n" "$init" || err "$init: merging has lost a step (  $n)"
+done
+grep -q '`Automate: no — to delete: merged into <ID> <title>`' "$init" || err "$init must mark a merged-away case to delete"
+grep -q '`Automate: no — to delete: repeats <ID> <title>`' "$init" || err "$init must mark a dropped duplicate to delete"
+grep -q "^- \*\*Cases to delete\.\*\*.*don't reuse, extend, link, automate or change it" "$tc" || err "$tc has lost its rule (- **Cases to delete.**)"
+[ "$(grep -c '^- \*\*To delete:\*\*' "$init")" -eq 2 ] || err "$init: both hand-offs (6 and 7.7) must list the cases to delete"
+
+grep -q '\*\*only when every check in it is in the other case\*\*' "$init" || err "$init: a duplicate is dropped only when no check is lost"
+
+# Counts of planned lines are estimates, never a limit.
+if grep -rnE '[Uu]p to <|most (cases )?it can become' skills/test-cases-init; then
+  err "a count of planned lines is shown as a limit (above); it is an estimate"
+fi
+for f in "$init" skills/test-cases-init/templates/outline.md skills/test-cases-init/templates/next-wave.md; do
+  grep -q 'an estimate' "$f" || err "$f must say that the case count is an estimate"
+done
+
+# A criterion in an area case's Covers names its story; the PR body names a case by its title.
+grep -q '^\*\*Also covers:\*\* <story ID> <story title>' skills/test-cases/templates/test-case.md || err "skills/test-cases/templates/test-case.md: an extended area case must name the story of each criterion"
+grep -q '\*\*Also covers:\*\* group for this story' skills/test-cases/SKILL.md || err "skills/test-cases/SKILL.md must add an Also covers group when it changes an area case"
+grep -q '<case title>' skills/pr/templates/pr-body.md || err "skills/pr/templates/pr-body.md must name a case by its title"
 
 # Test cases are items of type test_case: written and found by type, never by a "Test:" title, and the
 # skills stop when the type is off (they never fall back to tasks).

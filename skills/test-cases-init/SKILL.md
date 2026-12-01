@@ -55,10 +55,10 @@ Plan the coverage using `${CLAUDE_SKILL_DIR}/templates/outline.md` and show it w
 
 - **Questions**, numbered, only where the answer changes the cases (e.g. which roles exist in practice, whether a half-finished feature counts). Always ask the **wave size** (default about 30 manual cases).
 - **Areas in risk order:** permissions and workspace or tenant isolation first, then what can lose or leak data, then sign-in and accounts, then the core flows users use most, then the rest. An area is a feature users recognise ("Board", "Sharing"), not a screen and not the whole app. For each area: what users do, roles, screens, and **every planned case as one line: `<behaviour> · <level>`**. Keep a line to one behaviour, or a few that belong together; which lines share a case is decided when the wave is written (**One run, one case** in the rules). Apply the rules: a behaviour a unit or database test proves better gets that level.
-- **Waves:** the areas grouped in risk order into waves, each with its manual case count near the wave size. The count is the lines at level `manual`: the most cases it can become, since lines with the same setup share one. An area is never split across waves; an area bigger than one wave is a sign to split the area, so suggest it.
+- **Waves:** the areas grouped in risk order into waves, each with its manual case count near the wave size. The count is the lines at level `manual`, an estimate: lines with the same setup share a case, so there are usually fewer, but a line that needs several roles, starting states, outcomes or environments becomes more than one. An area is never split across waves; an area bigger than one wave is a sign to split the area, so suggest it.
 - **Kept:** areas whose behaviours existing test cases already cover, with those cases by ID and title. They get no area task and no cases.
 - **Left out:** features left out and why.
-- **What approving creates:** the epic (or parent task), one area task per area (all in Backlog), and the test cases of **wave 1 only**, as "up to <n>". Later waves stay lines in their area tasks.
+- **What approving creates:** the epic (or parent task), one area task per area (all in Backlog), and the test cases of **wave 1 only**, as "about <n>", an estimate and not a limit: say that the number can come out higher. Later waves stay lines in their area tasks.
 
 More than 15 areas: suggest running in parts with scope notes (e.g. one part per section of the navigation), and still let the person approve it as it is. Every area already covered: say so, list the kept areas, point to `/plannerq:test-cases <story ID>` for new stories, and stop.
 
@@ -90,7 +90,7 @@ Before the first subagent of a run, decide **once** whether expected results are
 - **Look only, never save.** Open screens, menus and dialogs, read labels, messages and empty states, and close dialogs with **Cancel**, **Close** or Escape. A button that names an action ("Cancel subscription", "Cancel invite") is not a way to close. Never click Save, Create, Add, Delete, Remove, Send, Invite, Submit or anything else that changes data or sends something; never flip a switch or checkbox, edit a field in place or type into a form that may save as you go; never drag; never upload. Steps whose expected result only shows after a data change are written from the code, and the case says so.
 - **Watch the requests.** If the browser tool can show network requests, the subagent looks at them after each screen it opens, and you look again after each area. Reads, sign-in session refreshes and analytics are fine. A request that creates, changes or deletes data (a write to the app's own API or database) means a rule was broken: stop checking at once, tell the person what was sent and from which screen, and continue from the code only. If the dev server stops partway, the area's remaining cases are written from the code, and the hand-off says so.
 - **No permission.** A screen the signed-in role can't open is written from the code; the hand-off names the role needed.
-- **Screen against code.** When a label, button name or message on screen differs from the code, the screen wins: the case uses the words on screen. When behaviour differs (a step leads somewhere else, a message the code shows is missing), don't guess: leave that step out (and the case, if it hangs on that step) and raise it as a question. Labels taken from the screen also win over the manual's terms; the hand-off lists them so the manual can be fixed.
+- **Screen against code.** When a label, button name or message on screen differs from the code, the screen wins: the case uses the words on screen. When behaviour differs (a step leads somewhere else, a message the code shows is missing), don't guess: leave out only that step and the steps that depend on it, by the rules, and raise it as a question. Labels taken from the screen also win over the manual's terms; the hand-off lists them so the manual can be fixed.
 - **Recording it.** Each case's **Checked:** line says `in the app` or `from the code`. A case checked on screen whose later steps change data says which steps come from the code, e.g. `in the app; steps 3–4 from the code (they save data)`.
 
 ### 4.2 The subagents
@@ -106,10 +106,14 @@ Give each wave-1 area to a **subagent** (Agent tool) with a brief from `${CLAUDE
 
 When no subagent is running, check and fix what you can (fixes stay within what the person approved):
 
-- **Wave 1 written:** no wave-1 area task still has the marker, unless its subagent failed. Each one's description lists every planned line under the case (ID and title) that covers it, or with a reason (covered by a named test or case elsewhere, dropped because the code no longer has it). Several lines may share one case; each is named in that case's **Covers**.
-- **Grouped:** no two cases of an area share role, starting state, test data, level and kind of outcome, unless together they would be over about 15 steps. Merge the ones written this run: move the steps and **Covers** lines into one (`update_item`, `set_checklist`), take the other off the area task's list, and name it in the hand-off for the person to delete: it stays open until they do, and an open case blocks the next wave.
+- **Wave 1 written:** no wave-1 area task still has the marker, unless its subagent failed. Each one's description lists every planned line under the case (ID and title) that covers it, or with a reason (covered by a named test or case elsewhere, dropped because the code no longer has it, not covered because the behaviour looks wrong). Several lines may share one case; each is named in that case's **Covers**.
+- **Grouped:** no two cases of an area share role, starting state, test data, environment, level and kind of outcome, unless together they would be over about 15 steps. Merge the ones written this run, in this order:
+  1. **The case that stays** (`update_item`, `set_checklist`): the steps of both, in the order a tester does them; the **Covers** lines, **Source**, **Preconditions** and **Test data** of both, without repeats; **Checked:** rewritten so its step numbers fit the new order (a step that came from the code stays marked so); and a wider title if the old one no longer names the run.
+  2. **The area task:** move the other case's planned lines under the case that stays, give that case its new title if it changed, and take the other case off the list.
+  3. **The other case:** replace the first line of its description with `Automate: no — to delete: merged into <ID> <title>`. It can't be deleted from here, stays open until a person deletes it, and an open case blocks the next wave.
+  4. **Check again** that every planned line is under a case or has a reason, and that the **Covers** of the case that stays names the lines under it.
 - **Cases complete:** every item under each wave-1 area task (`list_items` with `parent` = it, **no** type filter, so a case saved as another type shows up) is of type `test_case` and has no `Test:` in front of its title (a converted case keeps its title), the `Automate:` first line, a **Checked:** line, preconditions, test data, at least one step in `<action> → <expected result>` form, and status Backlog.
-- **No duplicates:** no two cases, across all areas and the kept cases, test the same behaviour. Merge or drop one, and say which.
+- **No duplicates:** no two cases, across all areas and the kept cases, test the same behaviour in the same setup (two roles or outcomes are not duplicates). Merge them as under **Grouped**. A case written this run that repeats part of another loses only the repeated steps, and its other checks stay. Drop it **only when every check in it is in the other case**: first line `Automate: no — to delete: repeats <ID> <title>`, off its area task's list, its planned lines under the case that stays (or under **Covered elsewhere**, naming that case, if it belongs to another area or a story). Say which.
 - **Terms:** the same terms throughout, the manual's terms when there is one, except labels a subagent took from the screen: keep those.
 - **Later waves intact:** every later area task still has the marker as its first line, its wave number and its planned lines.
 - **Names:** every item mentioned in a description shows its ID and title together.
@@ -120,8 +124,8 @@ One message:
 
 - **Wave 1:** each area task by ID and title, with its case count, how many planned lines they cover, and how many to automate.
 - **Checked:** per area by ID and title, the cases checked in the app and those from the code only (by ID). If nothing was checked in the app, say why (the person chose the code, the dev server couldn't run, no browser). Also list screens that needed another role (and which role) and labels taken from the screen because the code said otherwise.
-- **To delete:** cases merged into another one in the consistency pass, by ID and title, each with the case that has its steps now. Leave this out if there are none.
-- **Lines changed against the plan:** behaviours the subagents added because the code has them, and lines they dropped because the code no longer does.
+- **To delete:** every case marked `to delete` (merged into another case, or dropped because it repeats one), by ID and title, each with the case that has its checks now. Say that each one blocks the next wave until it is deleted. Leave this out if there are none.
+- **Lines changed against the plan:** behaviours the subagents added because the code has them, and lines they dropped because the code no longer does. Then the lines **not covered** because the behaviour looks wrong, each with its area and reason.
 - **Pending:** the area tasks still to write, by ID and title with their wave, and how many waves are left.
 - **Questions:** behaviour that looked wrong, differed between the screen and the code, or couldn't be confirmed, in one list. None of it is written as an expected result. Offer to file the ones the person confirms as bugs: show each bug (title, steps, expected and actual result) before creating it.
 - **Left out:** features left out and why.
@@ -148,7 +152,7 @@ Tell the person in one line, e.g. "4 areas written, 1 half-written, 6 pending in
 
 ### 7.2 Finish interrupted areas first
 
-This doesn't wait for the gate: the area's cases were approved in an earlier run. Tell the person, one line per area: "<ID> Test area: <area> was left half-written (<n> cases); finishing it, creating only the missing cases." First decide checking in the app as in 4.1 (ask again: an earlier run's answer doesn't carry over). Then give each to a subagent as in 4.2, with the brief's **Cases already written** filled in: every existing test case of the area by ID, title and status. The subagent creates only the cases still missing and then rewrites the area task. If its plan is missing, handle it as in 7.4 first. Lines its plan marks as covered by a story case get no case; link those story cases as in 7.5 once the area is written.
+This doesn't wait for the gate: the area's cases were approved in an earlier run. Tell the person, one line per area: "<ID> Test area: <area> was left half-written (<n> cases); finishing it, creating only the missing cases." First decide checking in the app as in 4.1 (ask again: an earlier run's answer doesn't carry over). Then give each to a subagent as in 4.2, with the brief's **Cases already written** filled in: every existing test case of the area by ID, title and status, without those marked `to delete`. The subagent creates only the cases still missing (a line one case already lists may still need another, see the brief) and then rewrites the area task. If its plan is missing, handle it as in 7.4 first. Lines its plan marks as covered by a story case get no case; link those story cases as in 7.5 once the area is written.
 
 A subagent that fails leaves its area interrupted: say which and **stop** here (no new wave on top of a half-written one); the next run tries again.
 
@@ -157,7 +161,7 @@ A subagent that fails leaves its area interrupted: say which and **stop** here (
 Collect every test case of the written areas (`list_items` with `parent` = the area task and `type: ["test_case"]`), including any finished in 7.2, with its status. A case someone deleted isn't there, so the gate doesn't see it (the consistency pass reports its line as uncovered).
 
 - **All Done:** continue at 7.4.
-- **Some not Done:** write nothing more. Say "Wave <n> isn't Done: <k> open cases." (<n> is the highest wave number among the written areas), then per area by ID and title, each open case as `<ID> <title> (<status>)`. Say the next wave waits until they're Done: run this skill again then, or say "write it anyway". **Stop**, unless the person explicitly says to write anyway (a clear instruction, not a hint). Then note the override and the open count for the hand-off and continue at 7.4. The override skips only the gate, never the approval in 7.4.
+- **Some not Done:** write nothing more. Say "Wave <n> isn't Done: <k> open cases." (<n> is the highest wave number among the written areas), then per area by ID and title, each open case as `<ID> <title> (<status>)`, or `<ID> <title> (to delete)` if it is marked so. Say the next wave waits until they're Done: run this skill again then, or say "write it anyway". **Stop**, unless the person explicitly says to write anyway (a clear instruction, not a hint). Then note the override and the open count for the hand-off and continue at 7.4. The override skips only the gate, never the approval in 7.4.
 
 Areas just finished in 7.2 have new cases in Backlog, so the gate is closed after them; that's expected, and the message says so.
 
@@ -174,7 +178,7 @@ The wave is the pending areas with the **lowest wave number**. For each of them:
 
   Story cases are never moved or changed.
 
-Show the wave in one message from `${CLAUDE_SKILL_DIR}/templates/next-wave.md`: the wave's areas by ID and title with their refreshed lines and counts, the manual case count (lines, so the most it can become) against the wave size, the waves left, and what approving writes. Ask for a yes.
+Show the wave in one message from `${CLAUDE_SKILL_DIR}/templates/next-wave.md`: the wave's areas by ID and title with their refreshed lines and counts, the manual case count (lines, so an estimate) against the wave size, the waves left, and what approving writes. Ask for a yes.
 
 **Wait for approval.** The person may change lines or levels, move areas into or out of this wave, or change the wave size (then regroup the pending areas in risk order into waves of the new size; an area is never split; written areas keep their wave numbers). Revise and show it again. **Until the yes nothing is written.**
 
@@ -192,7 +196,7 @@ As step 5, over the whole parent, with these differences:
 
 - The areas finished in 7.2 and written in 7.5 take the place of wave 1.
 - **Written areas from earlier runs are read only.** Don't edit them or their cases. A planned line whose case was deleted is reported as uncovered; recreate it only if the person says so.
-- **No duplicates:** if a new case tests the same behaviour as an earlier one, the new one is merged or dropped, never the earlier one.
+- **No duplicates:** if a new case tests the same behaviour as an earlier one, only the new one changes: it loses the repeated steps, or is dropped as in step 5 when every check in it is in the earlier one. An earlier case never changes, so nothing is merged into it.
 - **Pending areas intact:** each still has the marker as its first line, its wave number and its planned lines, and the parent's table matches the area tasks.
 - **Story cases:** every line of this wave covered by a story case appears under its area's **Covered elsewhere** with that case (ID and title), no area case tests the same behaviour, and the story case is linked `relates_to` the area task.
 
@@ -201,7 +205,8 @@ As step 5, over the whole parent, with these differences:
 As step 6, with these parts:
 
 - **Finished:** the interrupted areas finished this run, by ID and title, with the cases created now.
-- **Wave <n>:** each area task written, by ID and title, with its case count and how many to automate.
+- **Wave <n>:** each area task written, by ID and title, with its case count, how many planned lines they cover, and how many to automate.
+- **To delete:** as in step 6, for every marked case still there, also from earlier runs.
 - **Covered by story cases:** per area, the lines left to story cases (each story case and its story by ID and title) and the lines narrowed, and that those story cases are now linked to the area task.
 - **Checked:** as in step 6, for the areas finished or written this run.
 - **Override**, if the gate was overridden: "Written although <k> cases of earlier waves weren't Done, because you said to write anyway."
