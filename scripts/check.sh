@@ -28,7 +28,7 @@ grep -q "^## ${version//./\\.} " CHANGELOG.md || err "CHANGELOG.md has no entry 
 
 # Standard rules stay short: they cost context in every session (hook output is capped at 10,000 characters).
 chars=$(wc -m < rules/standard-rules.md)
-[ "$chars" -le 4000 ] || err "rules/standard-rules.md is $chars characters (limit 4000)"
+[ "$chars" -le 5000 ] || err "rules/standard-rules.md is $chars characters (limit 5000)"
 
 # Each skill: SKILL.md with a matching name and a description; referenced files exist.
 for s in $SKILLS; do
@@ -116,6 +116,23 @@ done
 # The story rules live in one file; other skills point to it instead of copying it.
 grep -q '^- Every "In scope" line has an acceptance criterion, or a note why it needs none\.' skills/story/rules.md || err "skills/story/rules.md: the Definition of Ready has lost its in-scope rule"
 grep -q '^- \*\*New items are always saved in Backlog\*\*' skills/story/rules.md || err "skills/story/rules.md has lost its Backlog rule"
+
+# Story points: the guidance is in the rules, the rule for work without a skill in the standard rules,
+# and every skill that creates stories, tasks or bugs sets or shows them.
+grep -q '^## Story points' skills/story/rules.md || err "skills/story/rules.md has lost its section (## Story points)"
+grep -q '^\*\*What they cover:\*\* all the work up to the merged PR' skills/story/rules.md || err "skills/story/rules.md no longer says points cover all the work up to the merged PR"
+grep -q '^\*\*Counting the e2e work\.\*\*' skills/story/rules.md || err "skills/story/rules.md no longer counts the e2e work"
+grep -q '^\*\*Minimum of 5\*\*' skills/story/rules.md || err "skills/story/rules.md has lost the minimum of 5"
+grep -q '^\*\*Changing points\.\*\*.*old → new' skills/story/rules.md || err "skills/story/rules.md must ask before changing existing points"
+grep -q '^\*\*For scale:\*\* first-time e2e setup' skills/story/rules.md || err "skills/story/rules.md has lost its reference size (**For scale:**)"
+grep -q 'For scale: first-time e2e setup' rules/standard-rules.md || err "rules/standard-rules.md has lost its reference size (For scale)"
+grep -q '^10\. \*\*Story points\.\*\*.*at least 5' rules/standard-rules.md || err "rules/standard-rules.md has lost its story points rule (10)"
+grep -q 'story points with the one-line reason' skills/story/SKILL.md || err "skills/story/SKILL.md must show the points and their reason in the draft"
+grep -q 'fields: { story_points: <n> }' skills/epic/templates/story-brief.md || err "skills/epic/templates/story-brief.md must save the points"
+grep -q 'only after a yes\*\*, separate from the answer' skills/epic/SKILL.md || err "skills/epic/SKILL.md must ask before changing points at the hand-off"
+for s in story epic review security-review e2e; do
+  grep -qi 'story points' "skills/$s/SKILL.md" || err "skills/$s/SKILL.md no longer mentions story points"
+done
 for f in skills/*/SKILL.md; do
   grep -q '^A story is ready only when all of these hold' "$f" && err "$f copies the story rules; point to skills/story/rules.md instead"
 done
