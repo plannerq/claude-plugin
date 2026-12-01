@@ -1,14 +1,24 @@
 # Test case rules
 
-The rules every `Test:` case follows. Both `/plannerq:test-cases` (cases for one story) and `/plannerq:test-cases-init` (cases for a whole product with no stories) write by these rules; this file is the only place they are defined.
+The rules every test case follows. Both `/plannerq:test-cases` (cases for one story) and `/plannerq:test-cases-init` (cases for a whole product with no stories) write by these rules; this file is the only place they are defined. `/plannerq:e2e` and `/plannerq:pr` find cases by them.
 
 ## What a case is
 
-- An ordinary PlannerQ **task** (type `task`), a subtask of what it tests: the story, or the area task (`Test area: <area>`) for `test-cases-init`.
-- **Title:** `Test: <one behaviour>`, in the words users see (e.g. `Test: member exports an empty project`). One behaviour per case.
+- A PlannerQ item of type **test case** (`type: test_case`), a subtask of what it tests: the story, or the area task (`Test area: <area>`) for `test-cases-init`.
+- **Title:** the one behaviour it checks, in the words users see (e.g. `Member exports an empty project`), with no `Test:` in front: the type says what it is. One behaviour per case.
 - **Description** from the case template (`templates/test-case.md` beside this file). The first line is `Automate: yes` or `Automate: no — <one line why not>`.
-- **Checklist:** one entry per step, each with its expected result: `<action> → <expected result>` (e.g. `Click Export → a file named project.csv downloads`). If the checklist is off for tasks in the project, put the steps in the description as a numbered list in the same form, and say so.
+- **Checklist:** one entry per step, each with its expected result: `<action> → <expected result>` (e.g. `Click Export → a file named project.csv downloads`). If the checklist is off for test cases in the project, put the steps in the description as a numbered list in the same form, and say so.
 - **Status:** always `backlog`. Pass `status: backlog` on every `create_item` (PlannerQ defaults to `todo` otherwise). The team moves cases on when they plan testing.
+
+## The Test case type must be on
+
+Before anything else, look at the item types in the project context. If they don't list `test_case`, tell the person: "Test cases are switched off in <project>. A workspace admin can switch them on in PlannerQ: open the project's settings, go to **Item types**, switch on **Test cases** and click **Save item types and fields**. Then run this again." **Stop before writing anything**, in PlannerQ or in the repository. Never write cases as tasks instead.
+
+## Finding cases
+
+- **By type, never by title:** `list_items` with `type: ["test_case"]`, with `parent` where you know what the cases belong to. Page through with `offset`.
+- **Converted cases** may still have `Test:` at the start of their title. They are cases like any other: keep the title, and ignore that prefix when you compare titles.
+- **Old `Test:` tasks.** Older versions of this plugin wrote cases as tasks titled `Test: …`. An item of type `task` with such a title is **not a case**: don't count, reuse, extend, automate or change it. Look for them once, with `list_items` (`type: ["task"]`, `text: "Test:"`, paging with `offset`, with `parent` as each skill says), keeping only titles that start with `Test:`. If there are any, say so **once, before you ask for an approval or save anything**: list them by ID and title and say "These are tasks, not test cases, so they don't count. To convert one, change its Type to Test case in its panel (a task that has subtasks, repeats or sits directly under an epic can't be one)." Converting them is the person's work.
 
 ## Writing the case
 
@@ -18,7 +28,7 @@ The rules every `Test:` case follows. Both `/plannerq:test-cases` (cases for one
 - **Environment:** one from the profile's environments. Never production unless the profile names it as safe for tests.
 - **Expected results come from what the product is meant to do:** the acceptance criteria, the manual, and the code. If the code does something that looks wrong (a missing permission check, a confusing message, data lost), never write that as the expected result: leave the case out or stop it before that step, and raise it as a question for the person.
 - **Closely related checks share one case** with more steps (e.g. the empty state, adding the first item and the counter updating), rather than three cases of one step each. Different roles, different error states and different outcomes are separate cases.
-- **No duplicates.** Read the existing `Test:` cases first. A behaviour already tested gets no second case; extend an existing case only if the person agrees.
+- **No duplicates.** Read the existing test cases first. A behaviour already tested gets no second case; extend an existing case only if the person agrees.
 - **Changing an existing case** (extending it, or updating it because the behaviour changes) only with the person's yes, showing its steps before → after. Keep its title: lists such as an area task's cases name it. If checklist entries are ticked, say so first: someone ran it, and a reworded step loses its tick. If it has an `Automated in` comment, say that this automated test may need updating too.
 
 ## Cover what matters
@@ -30,13 +40,13 @@ For each behaviour, consider: the happy path; edge cases (empty, limits, long te
 - `Automate: yes` for stable flows worth guarding in regression: they can be set up from a clean state with test accounts and test data, and checked by what is on screen.
 - `Automate: no` for one-off checks, visual judgement (layout, design), what can't be set up reliably (emails, third-party services, timing, real devices), and flows that change too often. Say why in one line.
 
-## Not every behaviour is a `Test:` case
+## Not every behaviour is a test case
 
 A behaviour that a unit or database test proves better is not written as a manual case: permission and isolation rules enforced by the database (row-level security tests), pure logic (date maths, recurrence, parsing, formatting), validation that has no screen of its own. Note it where the cases are listed (the story comment or the area task) as "covered by `<test file>`" when that test exists, or as "unit/database test, not written yet" when it doesn't. Writing those tests is someone else's work.
 
 ## Naming items
 
-Whenever a case, a comment, a description or a message to the person mentions another PlannerQ item, give its ID and title together: `PLN-40 Test: member exports an empty project`, never the ID alone.
+Whenever a case, a comment, a description or a message to the person mentions another PlannerQ item, give its ID and title together: `PLN-40 Member exports an empty project`, never the ID alone.
 
 ## Guardrails
 

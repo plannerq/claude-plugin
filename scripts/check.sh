@@ -66,7 +66,7 @@ done
 # test-cases-init writes one wave at a time: the next wave waits until the earlier waves' cases are Done.
 grep -q '^### 7.3 The gate' skills/test-cases-init/SKILL.md || err "skills/test-cases-init/SKILL.md has lost its wave gate (### 7.3 The gate)"
 
-# test-cases-init's next wave doesn't plan behaviour a story's Test: case already tests.
+# test-cases-init's next wave doesn't plan behaviour a story's test case already tests.
 grep -q '^- \*\*Story cases\.\*\* Stories written before this wave' skills/test-cases-init/SKILL.md || err "skills/test-cases-init/SKILL.md has lost the story-case check of 7.4 (- **Story cases.**)"
 
 # test-cases reuses area cases only where test-cases-init wrote them; without them it works as before.
@@ -139,8 +139,30 @@ done
 
 # The test case rules live in one file; other skills point to it instead of copying it.
 for f in skills/*/SKILL.md; do
-  grep -q '^- \*\*Title:\*\* `Test: <one behaviour>`' "$f" && err "$f copies the test case rules; point to skills/test-cases/rules.md instead"
+  grep -q '^- \*\*Title:\*\* the one behaviour it checks' "$f" && err "$f copies the test case rules; point to skills/test-cases/rules.md instead"
 done
+
+# Test cases are items of type test_case: written and found by type, never by a "Test:" title, and the
+# skills stop when the type is off (they never fall back to tasks).
+tc=skills/test-cases/rules.md
+grep -q '^- A PlannerQ item of type \*\*test case\*\* (`type: test_case`)' "$tc" || err "$tc no longer says a case is of type test_case"
+grep -q '^## The Test case type must be on' "$tc" || err "$tc has lost its section (## The Test case type must be on)"
+grep -q 'Never write cases as tasks instead' "$tc" || err "$tc must not fall back to tasks when the type is off"
+grep -q '^- \*\*By type, never by title:\*\* `list_items` with `type: \["test_case"\]`' "$tc" || err "$tc has lost its rule (- **By type, never by title:**)"
+grep -q 'is \*\*not a case\*\*: don'"'"'t count, reuse, extend, automate or change it' "$tc" || err "$tc must say that an old Test: task is not a case"
+for s in test-cases test-cases-init e2e; do
+  f="skills/$s/SKILL.md"
+  grep -q '`test_case` type.*stop.*before writing anything' "$f" || err "$f must stop before writing anything when the Test case type is off"
+  grep -q 'an admin must switch it on' "$f" || err "$f must say that an admin must switch the Test case type on"
+  grep -q 'type: \["test_case"\]' "$f" || err "$f must find cases by type (type: [\"test_case\"])"
+  grep -q 'ld `Test:` tasks' "$f" || err "$f must mention old Test: tasks"
+done
+grep -q '`create_item` (`type: test_case`, `parent` = the story' skills/test-cases/SKILL.md || err "skills/test-cases/SKILL.md must create cases with type: test_case"
+grep -q '`type: "test_case"`, `parent: "<area task ID>"`' skills/test-cases-init/templates/area-brief.md || err "skills/test-cases-init/templates/area-brief.md must create cases with type: test_case"
+grep -q '^\*\*Old `Test:` tasks under area tasks\.\*\*.*and \*\*wait\*\*' skills/test-cases-init/SKILL.md || err "skills/test-cases-init/SKILL.md must wait when old Test: tasks sit under area tasks"
+if grep -rnE '> Test: <|"Test: |`Test: <|[A-Z]+-[0-9]+ Test: |`Test:` (subtasks?|cases?)|one Test: case' skills rules README.md; then
+  err "a test case is named by a Test: title (above); cases have the type, not the prefix"
+fi
 
 # The manual rules live in one file; other skills point to it instead of copying it.
 for f in skills/*/SKILL.md; do

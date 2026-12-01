@@ -15,4 +15,4 @@ Automate: <yes | no — one line why not>
 
 **Environment:** <environment from the profile, e.g. local>
 
-<The steps go in the checklist, one per entry: "<action> → <expected result>". Leave this line out. If the checklist is off for tasks, put the steps here instead as a numbered list in the same form.>
+<The steps go in the checklist, one per entry: "<action> → <expected result>". Leave this line out. If the checklist is off for test cases, put the steps here instead as a numbered list in the same form.>

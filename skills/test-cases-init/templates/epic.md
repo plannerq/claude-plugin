@@ -19,7 +19,7 @@ Wave size: about <30> manual cases.
 - <Answers to the outline's questions, one line each>
 - Kept, already covered by existing cases: <areas with their cases by ID and title | none>.
 - Left out: <feature (why), … | nothing>.
-- Behaviour a unit or database test proves better is noted in its area task, not written as a `Test:` case.
+- Behaviour a unit or database test proves better is noted in its area task, not written as a test case.
 
 ## Open questions
 

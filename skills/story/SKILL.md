@@ -41,7 +41,7 @@ If the person says to write it as one story anyway, do so; it fails "fits one pu
 3. **Ask** up to 5 questions, only where the answer changes the story: who the user is, why they need it, limits, permissions, data. Ask them together, not one by one. If the person can't answer, the question goes under "Open questions".
 4. **Draft** the story from `${CLAUDE_SKILL_DIR}/templates/story.md`, by the rules.
 5. **Check the Definition of Ready** (in the rules) and list what fails. Go through "In scope" line by line: name each line no criterion covers, and propose the criterion or the note why it needs none.
-6. **Estimate** by the rules' Story points section, where the field is in use. For an existing story, read its `Test:` cases first (its subtasks) to count the `Automate: yes` ones. 13 or 21 → suggest a split.
+6. **Estimate** by the rules' Story points section, where the field is in use. For an existing story, read its test cases first (its subtasks of type `test_case`) to count the `Automate: yes` ones. 13 or 21 → suggest a split.
 7. **Show** the draft: title, type, parent, fields, **story points with the one-line reason** (old → new if they would change; "unchanged" if they stay), description, checklist, links. Revise until the person says yes.
 8. **Save** (see Saving).
 

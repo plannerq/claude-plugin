@@ -31,7 +31,7 @@ If any fails, say the story is **not ready** and why; for an in-scope line witho
 
 ## Story points
 
-**When.** Where the project context lists story points for the type, every story, task and bug Claude creates gets points, and so does a story it refines. An existing task or bug gets them only when the person asks. **Never** on epics, parent tasks standing in for an epic, `Test:` cases or `Test area:` tasks. Field off for the type: set none, and don't mention points.
+**When.** Where the project context lists story points for the type, every story, task and bug Claude creates gets points, and so does a story it refines. An existing task or bug gets them only when the person asks. **Never** on epics, parent tasks standing in for an epic, test cases or `Test area:` tasks. Field off for the type: set none, and don't mention points.
 
 **What they cover:** all the work up to the merged PR: code, unit tests, docs, test cases and running them by hand, and writing, running and fixing the e2e tests, also when `/plannerq:e2e` does that as a separate step.
 
@@ -39,7 +39,7 @@ If any fails, say the story is **not ready** and why; for an in-scope line witho
 
 **Counting the e2e work.** Only for an item that changes a user-facing flow; otherwise count none. Look at:
 
-- **cases to automate:** the item's `Test:` cases marked `Automate: yes`. If it has no cases yet, estimate the number from its criteria and say it is an estimate;
+- **cases to automate:** the item's test cases (type `test_case`) marked `Automate: yes`. If it has no cases yet, estimate the number from its criteria and say it is an estimate;
 - **roles** that have to sign in;
 - **hard conditions:** offline, realtime, several users at once;
 - **repeated runs** to get the tests stable, and **CI** changes.
