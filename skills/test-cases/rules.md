@@ -9,7 +9,7 @@ The rules every test case follows. Both `/plannerq:test-cases` (cases for one st
 - **Title:** names the run, in the words users see (e.g. `Member exports a project to CSV`), with no `Test:` in front: the type says what it is. **No two cases of a story or an area have the same title:** when the run is the same, the title names the part that differs (the role, starting state, outcome, stage, environment, or what is checked by hand), e.g. `Member prints the shopping list: page layout`.
 - **Description** from the case template (`templates/test-case.md` beside this file). The first line is `Automate: yes` or `Automate: no — <one line why not>`.
 - **Checklist:** one entry per step, each with its expected result: `<action> → <expected result>` (e.g. `Click Export → a file named project.csv downloads`). If the checklist is off for test cases in the project, put the steps in the description as a numbered list in the same form, and say so.
-- **Status:** always `backlog`. Pass `status: backlog` on every `create_item` (PlannerQ defaults to `todo` otherwise). The team moves cases on when they plan testing.
+- **Status:** always `backlog`. Pass `status: backlog` on every `create_item` (PlannerQ defaults to `todo` otherwise). What happens to it next is the **Case lifecycle** below.
 
 ## The Test case type must be on
 
@@ -21,6 +21,22 @@ Before anything else, look at the item types in the project context. If they don
 - **Cases to delete.** A case whose first line starts with `Automate: no — to delete:` was merged into another case, or repeats one, and waits for a person to delete it. Don't count it as cover, and don't reuse, extend, link, automate or change it. Only the gate of `/plannerq:test-cases-init` still counts it while it is open, and it says so.
 - **Converted cases** may still have `Test:` at the start of their title. They are cases like any other: keep the title, and ignore that prefix when you compare titles.
 - **Old `Test:` tasks.** Older versions of this plugin wrote cases as tasks titled `Test: …`. An item of type `task` with such a title is **not a case**: don't count, reuse, extend, automate or change it. Look for them once, with `list_items` (`type: ["task"]`, `text: "Test:"`, paging with `offset`, with `parent` as each skill says), keeping only titles that start with `Test:`. If there are any, say so **once, before you ask for an approval or save anything**: list them by ID and title and say "These are tasks, not test cases, so they don't count. To convert one, change its Type to Test case in its panel (a task that has subtasks, repeats or sits directly under an epic can't be one)." Converting them is the person's work.
+
+## Case lifecycle
+
+**A story's case is run by a person first, and automated only after it passed.** In this order:
+
+1. **Saved** in Backlog.
+2. **Run by hand** by a tester, on the story's branch, in an environment from the profile. Never one that uses production data without saying so first: a local app that uses production data counts as production.
+3. **Passed:** the tester ticks the steps and moves the case to **Done**. For a story's case, Done means a person ran it and it passed.
+4. **Failed:** the case stays open, and the bug filed for it is linked to it (`relates_to` the case). When the bug is fixed, the tester runs the case again.
+5. **Automated:** `/plannerq:e2e` writes tests for the cases that are Done and marked `Automate: yes`. The case keeps its status; the `Automated in` comment is the record.
+
+Moving a story's case to Done is always the person's: no skill does it. Claude doesn't run the cases.
+
+**An area's case** (its parent is a `Test area:` task) isn't bound to a manual run: `/plannerq:e2e` may automate it while it is open and, after one yes, moves it to Done if its test passes. Cases marked `Automate: no` are run by hand, as above.
+
+**A case is a story's case unless its parent is a `Test area:` task.**
 
 ## One run, one case
 

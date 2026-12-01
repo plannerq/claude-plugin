@@ -68,4 +68,12 @@ Story: $ARGUMENTS
 
 ## Finish
 
-One short summary: cases created (ID and title), how many criteria they cover, how many to automate, area cases reused, extended or updated (ID and title), and criteria not covered. Say the new cases are in Backlog. Suggest `/plannerq:e2e <story ID>` for the new cases marked `Automate: yes`, and name updated area cases whose automated test may need updating (`/plannerq:e2e <case ID>` rewrites it when asked).
+One short summary: cases created (ID and title), how many criteria they cover, how many to automate, area cases reused, extended or updated (ID and title), and criteria not covered. Say the new cases are in Backlog.
+
+**Next: test by hand, then automate** (**Case lifecycle** in the rules). For the story's cases that aren't Done:
+
+1. **Run them by hand** on the story's branch, in an environment from the profile (name it). Read what the profile says about each environment's data before you name one. If it says that the local environment uses production data, **warn first**: "Local runs use production data: what you save while testing is saved in production." Then name the profile's environment that doesn't, with its command or URL; if there is none, ask the person where to test instead of suggesting local.
+2. **Passed:** tick the steps and move the case to Done. **Failed:** leave the case open and link the bug filed for it to the case.
+3. **Then `/plannerq:e2e <story ID>`**: it automates the cases that are Done and marked `Automate: yes`. If none is marked so, say that there is nothing to automate instead.
+
+If the story has no open cases of its own, leave this out. Don't run the cases and don't start `/plannerq:e2e`: say it and stop. Name updated area cases whose automated test may need updating (`/plannerq:e2e <case ID>` rewrites it when asked).
