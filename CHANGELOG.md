@@ -2,6 +2,15 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.16.0 (2026-12-01)
+
+- **Test cases have their own type.** `test-cases` and `test-cases-init` write cases as items of type **Test case**, titled with the behaviour only (no "Test:" in front), so they show up in type filters and in "Tests: 4/6 passed". "Test area:" tasks and "Test cases:" epics stay as they are.
+  - **Found by type.** `test-cases` (existing and area cases), `test-cases-init` (the gate, the next wave, story cases), `e2e` (a story's or an area's cases, or one case) and `pr` find cases with `list_items` type `test_case`, never by title. Converted cases that still have "Test:" in their title count like any other.
+  - **Type switched off:** `test-cases`, `test-cases-init` and `e2e` stop before writing anything and say that a workspace admin must switch on Test cases (project settings, Item types). They don't write tasks instead.
+  - **Old "Test:" tasks** aren't cases. The skills don't count, reuse or automate them, mention them once and say how to convert them. Where some sit under area tasks, `test-cases-init` waits for your answer before it checks the gate, because it could otherwise open the next wave too early or write their cases again. `e2e` doesn't take one as input.
+- **Update everyone's plugin:** an older version still writes "Test:" tasks. They are plain tasks until someone changes their Type to Test case.
+- `scripts/check.sh`: the type rules, the stop when the type is off, finding by type and the old-task rules must stay, and no case may be named by a "Test:" title.
+
 ## 0.15.0 (2026-11-30)
 
 - **Story points by default.** Where the project uses story points for the type, every story, task and bug Claude creates gets points with a one-line reason, with or without a skill running. Epics, parent tasks standing in for an epic, `Test:` cases and `Test area:` tasks get none. Existing tasks and bugs get points only when you ask; a project with the field off gets none.
