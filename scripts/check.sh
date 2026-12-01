@@ -104,6 +104,16 @@ need $e2e '\*\*Don'"'"'t change the case'"'"'s status\*\*' 'a disagreement leave
 need $e2e '^   - \*\*Keep the assertion\*\*' 'keeping the assertion'
 need $e2e 'also `relates_to` \*\*the case itself\*\*' 'linking the bug to the case'
 need $e2e '^8\. \*\*Move passing area cases to Done\.\*\* Only for cases whose parent is a `Test area:` task.*\*\*keeps its status, whatever its test says\*\*.*ask \*\*once\*\*' '8. Move passing area cases to Done, asking once'
+need $e2e '^- \*\*A case marked `Automate: no` is never automated\*\*' 'the Automate: no guardrail'
+need $e2e '^- \*\*A story'"'"'s case is automated, or its test rewritten, only when it is Done\*\*' 'the only-passed-cases guardrail'
+need $e2e '^   - \*\*Nothing to automate:\*\*' 'what to do with nothing to automate'
+need $e2e 'only when \*\*Nothing to automate\*\* doesn'"'"'t apply' 'when no story case has passed yet'
+need $e2e 'rewriting its test needs the yes to the question below' 'rewriting the test of a case open again'
+need $e2e '\*\*Whenever you tell the person to run cases by hand\*\*' 'the environment for a manual run'
+need $e2e 'open cases marked `Automate: no`, to run by hand\*\*' "an area's manual cases in the summary"
+need $tc '^\*\*Where to run by hand\.\*\*.*\*\*warn first\*\*' 'where to run by hand'
+need $tc '^\*\*A Done case whose steps change hasn'"'"'t passed as it now stands\*\*' 'a changed Done case needs a new run'
+need skills/test-cases/SKILL.md '\*\*and every Done case this run changed\*\*' 'changed Done cases in the hand-off'
 need $e2e '^- \*\*This skill never changes the status of a story'"'"'s case\.\*\*' 'the status guardrail'
 need $e2e '^- \*\*An area case moves to Done only when all its tests passed' 'the area case guardrail'
 
@@ -111,7 +121,14 @@ need $e2e '^- \*\*An area case moves to Done only when all its tests passed' 'th
 need $e2e 'for the failing check only\*\*, never for the rest of the case' 'an expected failure is for the failing check only'
 need $e2e '^     - \*\*Split it off:\*\* move the failing check, and only the steps that depend on it' 'splitting off the failing check'
 need $e2e '\*\*Every other check stays in the case'"'"'s main test, unmarked\*\*' 'the other checks keep running'
-need $e2e '^     - \*\*It can'"'"'t be split off\*\*.*name the criteria or planned lines' 'naming the criteria that lose their check'
+need $e2e '^     - \*\*It can'"'"'t be split off\*\*.*only after a yes to the lost criteria or planned lines' 'a yes before a whole test is marked'
+need $e2e '\*\*Before you ask, name the criteria or planned lines\*\*' 'naming the criteria that lose their check'
+need $e2e '\*\*Only once there is a bug for it\*\*' 'no expected failure without a bug'
+need $e2e '\*\*in its body, right before the failing assertion\*\*' 'test.fail() right before the failing assertion'
+need $e2e '\*\*fails at that assertion\*\*' 'checking where the split test fails'
+need $e2e '\*\*For each check marked as expected to fail in step 7\*\*, also when the case was automated in an earlier run' 'recording every expected failure on its case'
+need skills/pr/SKILL.md 'ends in `(expected to fail: ' 'showing expected failures in the PR body'
+need skills/pr/templates/pr-body.md 'expected to fail: <bug ID> <bug title>' 'showing expected failures in the PR body'
 need $e2e 'also one split off in step 7' 'a split-off failure keeps an area case open'
 
 # e2e-init never runs against production: the gate comes before any change, and secrets stay names only.

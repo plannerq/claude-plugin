@@ -27,10 +27,14 @@ Before anything else, look at the item types in the project context. If they don
 **A story's case is run by a person first, and automated only after it passed.** In this order:
 
 1. **Saved** in Backlog.
-2. **Run by hand** by a tester, on the story's branch, in an environment from the profile. Never one that uses production data without saying so first: a local app that uses production data counts as production.
+2. **Run by hand** by a tester, on the story's branch, in an environment from the profile. Never one that uses production data without saying so first: a local app that uses production data counts as production. Whenever a skill tells someone to run a case by hand, it follows **Where to run by hand** below.
 3. **Passed:** the tester ticks the steps and moves the case to **Done**. For a story's case, Done means a person ran it and it passed.
 4. **Failed:** the case stays open, and the bug filed for it is linked to it (`relates_to` the case). When the bug is fixed, the tester runs the case again.
 5. **Automated:** `/plannerq:e2e` writes tests for the cases that are Done and marked `Automate: yes`. The case keeps its status; the `Automated in` comment is the record.
+
+**Where to run by hand.** Read what the profile says about each environment's data, then name one. Local uses production data: **warn first** ("Local runs use production data: what you save while testing is saved in production.") and name the profile's environment that doesn't, with its command or URL; if there is none, ask the person where to test instead of suggesting local. The profile doesn't say what data an environment uses: say so and ask, before suggesting it.
+
+**A Done case whose steps change hasn't passed as it now stands**, even if its earlier steps did. The skill that changes them never moves it: it names the case, says that it needs a new run by hand and asks the person to **move it back to open**, so that it isn't taken as passed. This goes for a story's case, and for an area's case with no automated test (one with a test gets its test rewritten instead).
 
 Moving a story's case to Done is always the person's: no skill does it. Claude doesn't run the cases.
 
@@ -64,7 +68,7 @@ Grouping never drops a check: every behaviour the rest of these rules ask for is
 - **Environment:** one from the profile's environments. Never production unless the profile names it as safe for tests.
 - **Expected results come from what the product is meant to do:** the acceptance criteria, the manual, and the code. If the code does something that looks wrong (a missing permission check, a confusing message, data lost), never write that as the expected result. Leave out **only that step and the steps that depend on it**, keep the run's other checks (in a case of their own if the run can't get to them otherwise), and raise it as a question for the person. A criterion or planned line that no step tests then is **not covered**: list it as not covered, with the reason, and don't name it in any **Covers**. A case is left out only when no check is left in it.
 - **No duplicates.** Read the existing test cases first. A behaviour already tested gets no second case; extend an existing case only if the person agrees.
-- **Changing an existing case** (extending it, or updating it because the behaviour changes) only with the person's yes, showing its steps before → after. Keep its title: lists such as an area task's cases name it. If checklist entries are ticked, say so first: someone ran it, and a reworded step loses its tick. If it has an `Automated in` comment, say that this automated test may need updating too.
+- **Changing an existing case** (extending it, or updating it because the behaviour changes) only with the person's yes, showing its steps before → after. Keep its title: lists such as an area task's cases name it. If checklist entries are ticked, say so first: someone ran it, and a reworded step loses its tick. If the case is Done, say that too: it needs a new run (**Case lifecycle**). If it has an `Automated in` comment, say that this automated test may need updating too.
 
 ## Cover what matters
 

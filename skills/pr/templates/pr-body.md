@@ -29,7 +29,7 @@ Closes [PLN-12](<link to the item>)
 
 | Case | Status | Automated in |
 |---|---|---|
-| PLN-20 <case title> | passed (Done) / not passed yet (<status>) | `<spec file> › "<test title>"` or — |
+| PLN-20 <case title> | passed (Done) / not passed yet (<status>) | `<spec file> › "<test title>"` (one per test; add "expected to fail: <bug ID> <bug title>" where it is) or — |
 
 <Or "No test cases.">
 
