@@ -50,5 +50,5 @@ One short summary: what was reviewed, findings by severity, bugs filed (IDs), an
 
 - **Bugs kept, in a change that isn't merged:** fix them on the item's branch, then `/plannerq:security-review <ID>` again.
 - **Bugs kept, in merged code** (a merged change, or `repo`): `/plannerq:fix <bug ID>` for the most severe one.
-- **None kept, with an item that isn't merged:** `/plannerq:pr <ID>`, if the item's review is current by the rules; if not, `/plannerq:review <ID>`, so that no unreviewed commit reaches the PR. A pull request already open with nothing unpushed: a person reviews and merges it.
+- **None kept, with an item that isn't merged:** `/plannerq:pr <ID>`, if the item's review is current by the rules; if not, `/plannerq:review <ID>`, so that no unreviewed commit reaches the PR. **Before either:** kept findings still open go by **Kept findings** in the rules; anything uncommitted is committed first. A pull request already open with nothing unpushed: a person reviews and merges it.
 - **None kept, merged or no item:** leave the line out.

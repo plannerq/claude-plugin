@@ -88,8 +88,15 @@ One short summary: spec files, tests written (with case IDs), pass or fail for e
 
 **Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started:
 
-- **A story's tests pass** (or are marked as expected to fail): `/plannerq:review <story ID>`. Cases still to test by hand are listed above it, with the environment. A current review on the item: the first unfinished step after it.
+- **The story is merged** (by the rules): a test that shows an app bug → `/plannerq:fix <bug ID>` (no bug yet: file it first); a wrong test → fix it, then `/plannerq:e2e <story ID>` again; cases still open → run them by hand. Otherwise leave the line out. The story lines below are for a story that isn't merged.
+- **A story's tests pass** (or are marked as expected to fail): `/plannerq:review <story ID>`, after committing the specs this run wrote if they aren't. Cases still to test by hand are listed above it, with the environment. A current review on the item: the first unfinished step after it.
 - **A story's test fails** and isn't marked as expected to fail: fix it on the story's branch (the app, or the test), then `/plannerq:e2e <story ID>` again.
 - **Nothing was written because no story case has passed by hand:** run the cases by hand, move the passing ones to Done, then `/plannerq:e2e <story ID>` again.
 - **Nothing to automate in the story**, and no case open: `/plannerq:review <story ID>`.
-- **An area:** a test failed because the app is wrong and its bug is in merged code → `/plannerq:fix <bug ID>`. Otherwise, cases still open → run the manual ones by hand. Every case of the written waves Done and areas pending → `/plannerq:test-cases-init`. Otherwise leave the line out.
+- **An area** (or several). Read the area tasks under the same parent, in its order (`list_items` with `parent`), and their open cases. The first that applies:
+  1. **A test failed or was flaky because of the test:** fix it, then `/plannerq:e2e <Test area ID>` again.
+  2. **A test shows an app bug**, also when marked as expected to fail: in merged code → `/plannerq:fix <bug ID>` (no bug yet: file it first); in code that isn't merged → fix it on its branch, then `/plannerq:e2e <Test area ID>` again. The alternative is the command of 3, if there is one.
+  3. **Another written area has open cases marked `Automate: yes` with no `Automated in` comment:** `/plannerq:e2e <Test area ID>` for the first one.
+  4. **Open cases marked `Automate: no`**, not marked `to delete`: run those by hand, in an environment named by **Where to run by hand**.
+  5. **Only cases marked `to delete` are open:** a person deletes them.
+  6. **Every case of the written waves Done and areas pending:** `/plannerq:test-cases-init`. Otherwise leave the line out.

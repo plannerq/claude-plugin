@@ -44,4 +44,4 @@ Tests go in the repository. PlannerQ: nothing by default; a comment on the item 
 
 One short summary: test files, what they cover, the run result, and anything that looks like a bug.
 
-**Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started: back to the item's flow, `/plannerq:review <ID>` when the code is ready for review. Tests that fail because the code is wrong: fix that first. Without an item, leave the line out.
+**Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started: back to the item's flow, **the first unfinished step of the item's order after `pick` or `fix`**. A story with a change users see and no cases: `/plannerq:test-cases <ID>`; with cases, the manual run, `e2e` or `review`, whichever isn't done. A task, a bug or a story without such a change: `/plannerq:review <ID>`, after committing the tests this run wrote if they aren't. Tests that fail because the code is wrong: fix that first. Without an item, leave the line out.

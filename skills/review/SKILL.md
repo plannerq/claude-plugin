@@ -47,6 +47,7 @@ One short summary: criteria met / not met / can't tell, findings kept and filed 
 
 **Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started (without an item, leave it out):
 
-- **Nothing kept:** `/plannerq:pr <ID>`. Where the change touches login, permissions, user input, payments or data export and no current security review is on the item, the alternative is `/plannerq:security-review <ID>`. A pull request already open with nothing unpushed: a person reviews and merges it.
+- **Nothing kept, not merged yet**, the first that applies: **findings of an earlier review or security review still open** → as **Kept findings** in the rules says (fix them on the item's branch; already fixed, the person moves them to Done); **anything uncommitted on the branch** → commit it, then `/plannerq:review <ID>` again, since this review didn't cover it.
+- **Nothing kept:** `/plannerq:pr <ID>`, only when neither of these applies. Where the change touches login, permissions, user input, payments or data export and no current security review is on the item, the alternative is `/plannerq:security-review <ID>`. A pull request already open with nothing unpushed: a person reviews and merges it.
 - **Findings kept, not merged yet:** fix them on the item's branch, then `/plannerq:review <ID>` again.
-- **The change is already merged:** findings kept → `/plannerq:fix <bug ID>` for the most severe one. Nothing kept → leave the line out.
+- **The change is already merged** (by the rules): findings kept → `/plannerq:fix <bug ID>` for the most severe one. Nothing kept → leave the line out.

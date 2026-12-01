@@ -95,17 +95,36 @@ need $ns '^- \*\*Run the cases by hand:\*\* done when no case of the story is op
 need $ns '\*\*the project has no e2e setup\*\*.*after the manual run the step is then `/plannerq:review <ID>`' 'no e2e setup: review after the manual run'
 need $ns '\*\*newer than the last commit of the item'"'"'s branch, with nothing uncommitted\*\*' 'when a review is current'
 need $ns '^A failed manual case.*\*\*fixed on the item'"'"'s branch\*\*.*Don'"'"'t suggest `/plannerq:fix`' 'a bug in code that is not merged'
+need $ns '^\*\*First: is the item merged?\*\*.*an empty `origin/<default>..<branch>`.*are passed over' 'merged is checked first'
+need $ns '^\*\*Kept findings\.\*\*.*the step is never `review`, `security-review` or `pr`' 'open kept findings before pr'
+need $ns '^\*\*Uncommitted files come first\.\*\*.*\*\*that review again, not `pr`\*\*' 'uncommitted files before review and pr'
+need $ns '\*\*a merge with code of its own does\*\*.*--remerge-diff' 'a merge resolved by hand counts as a commit'
+need skills/security-review/SKILL.md '\*\*Before either:\*\* kept findings still open go by \*\*Kept findings\*\*' 'open findings before pr'
+need $ns '^\*\*Kept findings\.\*\*.*\*\*Already fixed\*\*' 'fixed findings are moved to Done'
+need skills/pr/SKILL.md '\*\*code has to change\*\*.*then `/plannerq:review <ID>`' "a failed check's fix is reviewed"
+need skills/pr/SKILL.md 'never with `/plannerq:fix`' 'no fix skill for unmerged code'
+need skills/e2e/SKILL.md '^- \*\*The story is merged\*\*.*`/plannerq:fix <bug ID>`' 'a merged story'
+need skills/e2e/SKILL.md '^  3\. \*\*Another written area.*`/plannerq:e2e <Test area ID>`' 'the next area to automate'
+need skills/e2e/SKILL.md '^  4\. \*\*Open cases marked `Automate: no`\*\*' 'manual runs after the areas to automate'
+need skills/test-cases/SKILL.md '\*\*The story is merged:\*\* never `review`' 'a merged story'
+need skills/epic/SKILL.md '\*\*Never a command for a pending stub\.\*\*' 'no command for a pending stub'
+need skills/pick/SKILL.md '^2\. \*\*Pending stubs\*\*.*no command is suggested for them' 'no command for a pending stub'
+need skills/pick/SKILL.md '\*\*its tasks as its stories\*\*' 'an epic of tasks'
+need skills/pick/SKILL.md '^4\. \*\*No item under it at all:\*\*.*Never suggest that for an epic that has items' 'epic only for an empty epic'
+need skills/pick/SKILL.md '\*\*In progress and assigned to someone else\*\*' "no teammate's story"
+need skills/unit-tests/SKILL.md "the first unfinished step of the item's order" "unit-tests follows the item's order"
 need $ns 'login, permissions, user input, payments or data export' 'where security-review applies'
 need skills/pick/SKILL.md '^- A \*\*story\*\* with a change users see: `/plannerq:test-cases <ID>`' 'test-cases after a story users see'
 need skills/pick/SKILL.md '^This skill builds one story or task, so an epic is never picked itself\. \*\*Change nothing\*\*' 'an epic changes nothing'
 need skills/pick/SKILL.md '^1\. \*\*List its stories in delivery order\*\*' "an epic's stories in delivery order"
-need skills/pick/SKILL.md '^2\. \*\*Next step:\*\* `/plannerq:pick <story ID>` for the first story' "an epic's first story"
+need skills/pick/SKILL.md '^3\. \*\*Next step:\*\* `/plannerq:pick <story ID>` for the first story' "an epic's first story"
 need skills/fix/SKILL.md '^\*\*Next step\*\*.*`/plannerq:review <ID>`\..*Never `/plannerq:test-cases`' 'review after a fix, never test-cases'
 need skills/story/SKILL.md '^- \*\*Ready:\*\* groom the story.*`/plannerq:pick <ID>`' 'groom, then pick'
 need skills/story/SKILL.md '^- \*\*Not ready:\*\*.*`/plannerq:story <ID>` again' 'what to answer, then story again'
 need skills/test-cases/SKILL.md 'if the project has no e2e setup\*\*.*\*\*`/plannerq:review <story ID>`\*\*' 'review after the manual run without an e2e setup'
 need skills/e2e/SKILL.md '^- \*\*A story'"'"'s tests pass\*\*.*`/plannerq:review <story ID>`' 'review after e2e'
-need skills/review/SKILL.md '^- \*\*Nothing kept:\*\* `/plannerq:pr <ID>`.*`/plannerq:security-review <ID>`' 'pr after a review, security-review as the alternative'
+need skills/review/SKILL.md '^- \*\*Nothing kept, not merged yet\*\*.*still open\*\*.*anything uncommitted on the branch\*\* → commit it, then `/plannerq:review <ID>` again' 'open findings and uncommitted files before pr'
+need skills/review/SKILL.md '^- \*\*Nothing kept:\*\* `/plannerq:pr <ID>`, only when neither.*`/plannerq:security-review <ID>`' 'pr after a review, security-review as the alternative'
 need skills/review/SKILL.md '^- \*\*Findings kept, not merged yet:\*\*.*`/plannerq:review <ID>` again' 'fix and review again'
 need skills/security-review/SKILL.md '^- \*\*None kept, with an item.*is current by the rules; if not, `/plannerq:review <ID>`' 'no unreviewed commit reaches the PR'
 need skills/pr/SKILL.md '^\*\*Next step\*\*.*a person reviews the pull request and merges it' 'a person reviews and merges'

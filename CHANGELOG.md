@@ -5,12 +5,14 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
 ## 0.19.0 (2026-12-01)
 
 - **Every skill ends with the next step.** One command with the item's ID filled in and at most one alternative, chosen from what the skill just saw. It is named and never started. The order: `pick` or `fix` → `test-cases` (stories with a change users see) → run the cases by hand → `e2e` → `review` → `security-review` where it applies → `pr` → a person reviews and merges.
-  - **A step that is already done isn't suggested:** for example, no `test-cases` when the story has cases, and no `review` when the review comment is newer than the branch's last own commit and nothing is uncommitted. The order and these checks are in the new `rules/next-step.md`; standard rule 11 is the short form.
+  - **A step that is already done isn't suggested:** for example, no `test-cases` when the story has cases, and no `review` when the review comment is newer than the branch's last own commit (a merge resolved by hand counts as one), nothing is uncommitted and no kept finding is open. After the item is merged, no `review`, `security-review` or `pr`. The order and these checks are in the new `rules/next-step.md`; standard rule 11 is the short form.
   - `pick` suggests `test-cases` for a story with a change users see, otherwise `review`; `fix` suggests `review`, never `test-cases`. Neither points straight to `pr` any more. `review` with nothing kept suggests `pr`, and `security-review` as the alternative when the change touches login, permissions, user input, payments or data export.
+  - **Nothing unreviewed or unfixed leads to `pr`:** open kept findings are fixed first, uncommitted files are committed and reviewed again, and `pr` sends a code fix for a failing check to `review`.
+  - **`unit-tests`** names the item's first unfinished step, not always `review`. **`e2e` on an area** names a failing test, a bug or the next area to automate before manual runs.
   - **No e2e setup:** after the manual run the next step is `review`, with `e2e-init` as the alternative.
   - **A bug in code that isn't merged** (a failed manual case, an `e2e` or security finding) is fixed on the item's branch and the step is run again; `fix` is suggested only for merged code, because it branches from the default branch.
   - `security-review` with nothing kept suggests `review` first when commits were added since the last review.
-- **`pick` on an epic** lists its stories in delivery order, with what blocks them, suggests `pick` on the first one that can be started and changes nothing. An epic with no stories: it suggests `epic`.
+- **`pick` on an epic** lists its stories in delivery order, with what blocks them, suggests `pick` on the first one that can be started and changes nothing. It treats an epic's tasks as its stories when it has no stories, and passes over stories that are Blocked, blocked, in progress with someone else, or pending stubs. An epic with nothing under it: it suggests `epic`. Neither `pick` nor `epic` suggests a command for a pending stub.
 - `scripts/check.sh`: the next step line in every skill, the order, the "already done" checks and each skill's suggestion must stay. `pick` and `fix` no longer have to suggest `pr`; they must not.
 
 ## 0.18.0 (2026-12-01)
