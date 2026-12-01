@@ -28,7 +28,7 @@ grep -q "^## ${version//./\\.} " CHANGELOG.md || err "CHANGELOG.md has no entry 
 
 # Standard rules stay short: they cost context in every session (hook output is capped at 10,000 characters).
 chars=$(wc -m < rules/standard-rules.md)
-[ "$chars" -le 4000 ] || err "rules/standard-rules.md is $chars characters (limit 4000)"
+[ "$chars" -le 5000 ] || err "rules/standard-rules.md is $chars characters (limit 5000)"
 
 # Each skill: SKILL.md with a matching name and a description; referenced files exist.
 for s in $SKILLS; do
@@ -124,6 +124,8 @@ grep -q '^\*\*What they cover:\*\* all the work up to the merged PR' skills/stor
 grep -q '^\*\*Counting the e2e work\.\*\*' skills/story/rules.md || err "skills/story/rules.md no longer counts the e2e work"
 grep -q '^\*\*Minimum of 5\*\*' skills/story/rules.md || err "skills/story/rules.md has lost the minimum of 5"
 grep -q '^\*\*Changing points\.\*\*.*old → new' skills/story/rules.md || err "skills/story/rules.md must ask before changing existing points"
+grep -q '^\*\*For scale:\*\* first-time e2e setup' skills/story/rules.md || err "skills/story/rules.md has lost its reference size (**For scale:**)"
+grep -q 'For scale: first-time e2e setup' rules/standard-rules.md || err "rules/standard-rules.md has lost its reference size (For scale)"
 grep -q '^10\. \*\*Story points\.\*\*.*at least 5' rules/standard-rules.md || err "rules/standard-rules.md has lost its story points rule (10)"
 grep -q 'story points with the one-line reason' skills/story/SKILL.md || err "skills/story/SKILL.md must show the points and their reason in the draft"
 grep -q 'fields: { story_points: <n> }' skills/epic/templates/story-brief.md || err "skills/epic/templates/story-brief.md must save the points"

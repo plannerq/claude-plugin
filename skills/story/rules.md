@@ -48,6 +48,8 @@ Two special cases: no working e2e setup in the project (nothing in the profile o
 
 **Minimum of 5** for an item that includes first-time e2e setup, or the first real run of a new skill or tool. Ordinary e2e work has no minimum and no multiplier: a one-line UI change with one ordinary test in an existing setup can be a 1 or 2.
 
+**For scale:** first-time e2e setup with login for three roles, test data, CI and about 11 automated cases is a 5. Size other work against that.
+
 **Reason.** Points always come with a one-line reason. It names the e2e work counted (the number of cases, roles and conditions that matter), and says so when the minimum applied. The reason is shown to the person, not saved in the description. Example: "5: three screens and a new permission; e2e: about 4 cases to automate from the criteria, two roles, one with two users at once."
 
 **13 or 21:** say that the item may not fit one pull request, and suggest a split.
