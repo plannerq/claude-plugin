@@ -1,6 +1,6 @@
 ---
 name: fix
-description: Fixes a PlannerQ bug. It reads the bug's steps, expected and actual results, reproduces the problem, writes a failing test first, fixes the cause, runs the checks, commits, comments the cause and fix on the bug and suggests /plannerq:pr to open the pull request. Use when asked to fix a bug by its ID in a PlannerQ project ("fix PLN-31", "look at bug PLN-31").
+description: Fixes a PlannerQ bug. It reads the bug's steps, expected and actual results, reproduces the problem, writes a failing test first, fixes the cause, runs the checks, commits, comments the cause and fix on the bug and suggests /plannerq:review as the next step. Use when asked to fix a bug by its ID in a PlannerQ project ("fix PLN-31", "look at bug PLN-31").
 argument-hint: "<bug ID, e.g. PLN-31>"
 ---
 
@@ -44,7 +44,7 @@ A bug from the public bug form comes back either **held back** ("not reviewed ye
     **Docs:** <pages updated, or "none needed">
     ```
 
-11. **Stop before the pull request.** Don't push and don't open a PR here. End by suggesting `/plannerq:pr <ID>`, which runs the checks again, writes the body (starting `Fixes [PLN-31](…)`) and opens the PR after asking.
+11. **Stop before the pull request.** Don't push and don't open a PR here. Claude's review comes first; `/plannerq:pr` then runs the checks again, writes the body (starting `Fixes [PLN-31](…)`) and opens the PR after asking.
 
 ## Closing
 
@@ -52,4 +52,6 @@ Don't close the bug yourself. When the PR is merged, PlannerQ's GitHub automatio
 
 ## Finish
 
-One short summary: cause, fix, test, checks and their results, docs changed (or none needed), and the bug's ID and title. Last line: the next step, `/plannerq:pr <ID>`.
+One short summary: cause, fix, test, checks and their results, docs changed (or none needed), and the bug's ID and title.
+
+**Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started: `/plannerq:review <ID>`. For a security bug, the alternative is `/plannerq:security-review <ID>`. Never `/plannerq:test-cases` or `/plannerq:e2e`: the fix already has its regression test. The bug wasn't reproduced, or checks still fail: say what is needed first instead.

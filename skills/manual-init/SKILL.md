@@ -103,6 +103,7 @@ When no section is running, check the whole manual and fix what you can:
    - Each section task lists its pages and the slots to capture (id and description): as checklist lines if the checklist is on for tasks in this project, otherwise in the description. It says what to do: read each page against the app, fix or report what's wrong, capture each slot's screenshot in PlannerQ's manual view.
    - Create them only after the person says yes.
 3. **Don't commit.** The person commits, or ask before committing. Remind them that the manual shows in PlannerQ (and the slots become drop zones) once it is on the default branch, or in an open pull request.
+4. **Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started: the testers fill the screenshot slots in PlannerQ. If the project has no test cases (`list_items` with `type: ["test_case"]`, `limit: 1`) and lists that type, the alternative is `/plannerq:test-cases-init`.
 
 ## Guardrails
 

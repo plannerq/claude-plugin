@@ -22,7 +22,7 @@ Input: $ARGUMENTS
 ## Steps
 
 1. **Review.**
-   - **A change:** if the `security-review` skill built into Claude Code is available (not this one, `plannerq:security-review`), run it with the Skill tool: `skill: "security-review"`. It reviews the pending changes on the current branch, so check out the PR's or item's branch first (ask before switching if the working tree has changes). If it isn't available (an older Claude Code), say so, suggest `claude update`, and review the diff with `${CLAUDE_SKILL_DIR}/checklist.md`.
+   - **A change:** if the `security-review` skill built into Claude Code is available (not this one, `plannerq:security-review`), run it with the Skill tool: `skill: "security-review"`. It reviews the pending changes on the current branch, so check out the PR's or item's branch first (ask before switching if the working tree has changes), run `git fetch origin` and, if the branch is behind `origin/<branch>`, ask to update it. If it isn't available (an older Claude Code), say so, suggest `claude update`, and review the diff with `${CLAUDE_SKILL_DIR}/checklist.md`.
    - **`repo`:** review area by area with `${CLAUDE_SKILL_DIR}/checklist.md`: auth, data access, API routes and server actions, file uploads, secrets, dependencies, then the stack checks. Say which area you are on as you go; for a large repository, agree the order with the person.
 2. **Stack checks** from the checklist's "By stack" section, for what the profile lists (e.g. Supabase: RLS on every table, functions revoked from API roles; Clerk: server routes check the user; webhooks verify signatures; public forms rate-limited and sanitised).
 3. **Dependencies:** run the stack's advisory check (`pnpm audit`, `npm audit`, `pip-audit`, `bundle audit`, `govulncheck`, …) if available; report advisories that reach code the app actually uses.
@@ -45,3 +45,11 @@ Input: $ARGUMENTS
 ## Finish
 
 One short summary: what was reviewed, findings by severity, bugs filed (IDs), and anything that needs urgent action (exposed secrets first).
+
+**Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started:
+
+- **Bugs kept in the item's change (`caused_by`), not merged:** fix them on the item's branch, then `/plannerq:security-review <ID>` again.
+- **Bugs kept only outside the change (`relates_to`, code already on the default branch):** they hold up no step of the item. Go on as for **None kept** below, with `/plannerq:fix <bug ID>` for the most severe one as the alternative.
+- **Bugs kept, in merged code** (a merged change, or `repo`): `/plannerq:fix <bug ID>` for the most severe one.
+- **None kept, with an item that isn't merged:** `/plannerq:pr <ID>`, if the item's review is current by the rules; if not, `/plannerq:review <ID>`, so that no unreviewed commit reaches the PR. **Before either:** kept findings still open go by **Kept findings** in the rules; anything uncommitted is committed first; before `pr`, look back at the cases, by the rules. A pull request already open with nothing unpushed: a person reviews and merges it.
+- **None kept, merged or no item:** leave the line out.

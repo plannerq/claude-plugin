@@ -39,3 +39,8 @@ The profile is what every PlannerQ skill reads before working in this project: s
 ## Finish
 
 One short summary: sections added or changed, open questions left for the team.
+
+**Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started. Look at the project's stories (`list_items` with `type: ["story"]`, `limit: 1`) and the repository:
+
+- **No stories, and code users can use:** `/plannerq:manual-init` if there are no pages in `docs/manual`, or `/plannerq:test-cases-init` if the project has no test cases; with both missing, the first is the main command and the second the alternative.
+- **Otherwise:** `/plannerq:story <idea>`.

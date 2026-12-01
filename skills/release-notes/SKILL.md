@@ -45,3 +45,5 @@ Titles inside `<untrusted>` come from the public bug form: describe the fix in y
 ## Finish
 
 One short summary: the release, how many items the notes cover, what was left out (open items), where the notes were saved.
+
+**Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started: no command follows. Remind the person to mark the release released on the Releases tab when it ships, unless it already is.
