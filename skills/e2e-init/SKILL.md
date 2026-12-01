@@ -163,4 +163,4 @@ One short summary:
 - **Smoke test:** its result, exactly.
 - **Profile and docs:** what was updated, or what the person declined.
 - **CI:** the workflow file and the tests it runs, the secret names the person must add (names only), the steps described for another CI, or that the person declined.
-- **Next step:** `/plannerq:e2e <story or Test area ID>` to automate test cases.
+- **Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started: `/plannerq:e2e <ID>` for the story or `Test area:` task the person came for, if known, otherwise one that has cases to automate (a story's must be Done). No test cases in the project: `/plannerq:test-cases <story ID>`, or `/plannerq:test-cases-init` if it has no stories. Stopped at the gate or the smoke test fails: what has to be decided or fixed, then `/plannerq:e2e-init` again.

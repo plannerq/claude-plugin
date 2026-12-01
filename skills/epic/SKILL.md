@@ -121,7 +121,7 @@ One message:
 - **Open questions**, one numbered list, each with the stories it affects (ID and title), which are not ready because of it. Include what the subagents raised and couldn't confirm. **Offer to take the answers now:** update the affected stories, remove the answered questions, add the answers to the epic's Decisions, check those stories' readiness again and show the new state. The answers are the yes for those updates. If an answer changes a story's size, estimate it again by the rules: **"?" becomes the new number**, saved and shown; **any other number** is shown old → new with the reason and saved **only after a yes**, separate from the answer.
 - **Suggestions** that need a yes: links to items outside the epic, overlaps with kept stories.
 - **Everything new is in Backlog**, ready or not; the team moves stories on when they plan the work. An existing epic kept its status.
-- **Next:** `/plannerq:story <ID>` to refine a story that isn't ready.
+- **Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started: the first new story, in delivery order, that isn't ready: `/plannerq:story <ID>` (say what to answer first). All ready: groom them with the team and, once they're picked, `/plannerq:pick <ID>` for the first one. Use the state after any answers the person gave here.
 
 ## Guardrails
 

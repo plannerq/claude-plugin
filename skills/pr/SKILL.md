@@ -51,4 +51,6 @@ This skill opens the PR; it never writes code and never merges. Merging is alway
 
 ## Finish
 
-One short summary: the PR link (or why none was opened), checks and their results, criteria met / not met / can't tell, test cases passed / not passed yet, the review result, and the item's ID and title. Next step: a person reviews and merges the PR.
+One short summary: the PR link (or why none was opened), checks and their results, criteria met / not met / can't tell, test cases passed / not passed yet, the review result, and the item's ID and title.
+
+**Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started: a person reviews the pull request and merges it. No PR opened: what has to be done first (the check to fix, the question to answer), then `/plannerq:pr <ID>` again.

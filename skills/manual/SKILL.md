@@ -40,3 +40,5 @@ Input: $ARGUMENTS (an item ID or a topic). If nothing was given, ask.
 ## Finish
 
 One short summary: pages created and changed, new and outdated slots, and the item comment if one was added.
+
+**Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started: the tester fills the new and outdated screenshot slots in PlannerQ, once the pages are on the default branch or in an open pull request. No such slot: leave the line out.

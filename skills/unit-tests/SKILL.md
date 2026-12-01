@@ -43,3 +43,5 @@ Tests go in the repository. PlannerQ: nothing by default; a comment on the item 
 ## Finish
 
 One short summary: test files, what they cover, the run result, and anything that looks like a bug.
+
+**Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started: back to the item's flow, `/plannerq:review <ID>` when the code is ready for review. Tests that fail because the code is wrong: fix that first. Without an item, leave the line out.

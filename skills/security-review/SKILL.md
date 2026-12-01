@@ -45,3 +45,10 @@ Input: $ARGUMENTS
 ## Finish
 
 One short summary: what was reviewed, findings by severity, bugs filed (IDs), and anything that needs urgent action (exposed secrets first).
+
+**Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started:
+
+- **Bugs kept, in a change that isn't merged:** fix them on the item's branch, then `/plannerq:security-review <ID>` again.
+- **Bugs kept, in merged code** (a merged change, or `repo`): `/plannerq:fix <bug ID>` for the most severe one.
+- **None kept, with an item that isn't merged:** `/plannerq:pr <ID>`, if the item's review is current by the rules; if not, `/plannerq:review <ID>`, so that no unreviewed commit reaches the PR. A pull request already open with nothing unpushed: a person reviews and merges it.
+- **None kept, merged or no item:** leave the line out.

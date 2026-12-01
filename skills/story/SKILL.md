@@ -61,3 +61,8 @@ The rules' guardrails apply: no invented product decisions, nothing saved before
 ## Finish
 
 One short summary: the story created or updated, by ID and title, and its points if it has any, and whether it is ready. If not, list what is missing. Say that a new story is in Backlog, or that a refined one kept its status.
+
+**Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started:
+
+- **Ready:** groom the story with the team and, once it's picked, run `/plannerq:pick <ID>`. If work on it has started (In progress or later, or it has a branch), leave the line out.
+- **Not ready:** what to answer first, then `/plannerq:story <ID>` again.

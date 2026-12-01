@@ -41,3 +41,5 @@ Input: $ARGUMENTS
 ## Finish
 
 One short summary: pages created and changed, and the item comment if one was added.
+
+**Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started: `/plannerq:manual <ID>` when the change alters what users see and `docs/manual` doesn't describe it yet. Otherwise, or without an item, leave the line out.

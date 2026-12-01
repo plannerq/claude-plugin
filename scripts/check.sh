@@ -51,10 +51,10 @@ for s in pick pr manual-init; do
   grep -qx 'disable-model-invocation: true' "skills/$s/SKILL.md" || err "$s must have disable-model-invocation: true"
 done
 
-# Only pr opens pull requests: pick and fix stop before the PR and suggest /plannerq:pr.
+# Only pr opens pull requests: pick and fix stop before the PR.
 for s in pick fix; do
   grep -q 'gh pr create' "skills/$s/SKILL.md" && err "skills/$s/SKILL.md opens a pull request (gh pr create); that is /plannerq:pr's step"
-  grep -q '/plannerq:pr <ID>' "skills/$s/SKILL.md" || err "skills/$s/SKILL.md no longer suggests /plannerq:pr <ID>"
+  grep -q 'Stop before the pull request' "skills/$s/SKILL.md" || err "skills/$s/SKILL.md must stop before the pull request"
 done
 
 # Skills Claude must be able to pick by itself: test-cases-init is the route for projects with no stories,
@@ -72,11 +72,51 @@ grep -q '^- \*\*Story cases\.\*\* Stories written before this wave' skills/test-
 # test-cases reuses area cases only where test-cases-init wrote them; without them it works as before.
 grep -q 'skip every step about area cases: the skill works as before' skills/test-cases/SKILL.md || err "skills/test-cases/SKILL.md has lost its no-area-cases branch (skip every step about area cases)"
 
+# Every skill ends with the next step: named, never started, and never one that is already done. The order
+# and the "already done" checks live in rules/next-step.md; the short form is standard rule 11.
+need() { grep -q -- "$2" "$1" || err "$1 has lost a rule: $3"; }
+ns=rules/next-step.md
+for s in $SKILLS; do
+  need "skills/$s/SKILL.md" '\*\*Next step\*\*, by `\${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started' 'the next step line, by rules/next-step.md, named and never started'
+done
+need rules/standard-rules.md '^11\. \*\*Next step\.\*\*.*It only names it and never starts it\.' 'the next step (11)'
+need rules/standard-rules.md '^11\. .*Never suggest a step that is already done' 'no step that is already done (11)'
+need $ns '^- \*\*Suggest, never start\.\*\*' 'suggest, never start'
+need $ns '\*\*one main command with the ID filled in\*\*.*At most \*\*one alternative\*\*' 'one command and at most one alternative'
+need $ns '^- \*\*Never a step that is already done\*\*' 'never a step that is already done'
+need $ns '^- \*\*Leave the line out\*\*' 'no line when nothing follows'
+need $ns '^Story: `pick` → `test-cases` (a change users see) → run the cases by hand → `e2e` → `review` → `security-review` (only where it applies) → `pr` → a person reviews and merges\.$' "a story's order"
+need $ns '^Task: `pick` → `review` → .*`pr` → a person reviews and merges\. Never `test-cases`' "a task's order"
+need $ns '^Bug: `fix` → `review` → .*`pr` → a person reviews and merges\. Never `test-cases` or `e2e`' "a bug's order"
+for step in test-cases e2e review security-review pr; do
+  need $ns "^- \\*\\*\`$step\`:\\*\\* done when " "when $step is done"
+done
+need $ns '^- \*\*Run the cases by hand:\*\* done when no case of the story is open' 'when the manual run is done'
+need $ns '\*\*the project has no e2e setup\*\*.*after the manual run the step is then `/plannerq:review <ID>`' 'no e2e setup: review after the manual run'
+need $ns '\*\*newer than the last commit of the item'"'"'s branch, with nothing uncommitted\*\*' 'when a review is current'
+need $ns '^A failed manual case.*\*\*fixed on the item'"'"'s branch\*\*.*Don'"'"'t suggest `/plannerq:fix`' 'a bug in code that is not merged'
+need $ns 'login, permissions, user input, payments or data export' 'where security-review applies'
+need skills/pick/SKILL.md '^- A \*\*story\*\* with a change users see: `/plannerq:test-cases <ID>`' 'test-cases after a story users see'
+need skills/pick/SKILL.md '^This skill builds one story or task, so an epic is never picked itself\. \*\*Change nothing\*\*' 'an epic changes nothing'
+need skills/pick/SKILL.md '^1\. \*\*List its stories in delivery order\*\*' "an epic's stories in delivery order"
+need skills/pick/SKILL.md '^2\. \*\*Next step:\*\* `/plannerq:pick <story ID>` for the first story' "an epic's first story"
+need skills/fix/SKILL.md '^\*\*Next step\*\*.*`/plannerq:review <ID>`\..*Never `/plannerq:test-cases`' 'review after a fix, never test-cases'
+need skills/story/SKILL.md '^- \*\*Ready:\*\* groom the story.*`/plannerq:pick <ID>`' 'groom, then pick'
+need skills/story/SKILL.md '^- \*\*Not ready:\*\*.*`/plannerq:story <ID>` again' 'what to answer, then story again'
+need skills/test-cases/SKILL.md 'if the project has no e2e setup\*\*.*\*\*`/plannerq:review <story ID>`\*\*' 'review after the manual run without an e2e setup'
+need skills/e2e/SKILL.md '^- \*\*A story'"'"'s tests pass\*\*.*`/plannerq:review <story ID>`' 'review after e2e'
+need skills/review/SKILL.md '^- \*\*Nothing kept:\*\* `/plannerq:pr <ID>`.*`/plannerq:security-review <ID>`' 'pr after a review, security-review as the alternative'
+need skills/review/SKILL.md '^- \*\*Findings kept, not merged yet:\*\*.*`/plannerq:review <ID>` again' 'fix and review again'
+need skills/security-review/SKILL.md '^- \*\*None kept, with an item.*is current by the rules; if not, `/plannerq:review <ID>`' 'no unreviewed commit reaches the PR'
+need skills/pr/SKILL.md '^\*\*Next step\*\*.*a person reviews the pull request and merges it' 'a person reviews and merges'
+if grep -nE '`/plannerq:pr <ID>`' skills/pick/SKILL.md skills/fix/SKILL.md; then
+  err "pick and fix suggest test-cases or review, not /plannerq:pr <ID> (above)"
+fi
+
 # A story's case is run by hand first; e2e automates it only after it passed and never changes its status.
 # Area cases move to Done only after asking once, and only those whose tests passed.
 tc=skills/test-cases/rules.md
 e2e=skills/e2e/SKILL.md
-need() { grep -q -- "$2" "$1" || err "$1 has lost a rule: $3"; }
 need $tc '^## Case lifecycle' '## Case lifecycle'
 need $tc '^\*\*A story'"'"'s case is run by a person first, and automated only after it passed\.\*\*' 'run by a person first'
 need $tc '^3\. \*\*Passed:\*\* the tester ticks the steps and moves the case to \*\*Done\*\*' 'a passed case moves to Done'
@@ -87,7 +127,7 @@ need $tc 'no skill does it' 'no skill moves a story case to Done'
 need $tc '^\*\*A case is a story'"'"'s case unless its parent is a `Test area:` task\.\*\*' "which cases are a story's"
 sed -n '/^## /p' $tc | sed -n '4p' | grep -qx '## Case lifecycle' || err "$tc: Case lifecycle must stay the fourth section; $e2e reads the first four"
 need $e2e 'first four sections' 'reading the Case lifecycle'
-need skills/test-cases/SKILL.md '^\*\*Next: test by hand, then automate\*\*' 'the manual run before automation'
+need skills/test-cases/SKILL.md '^\*\*Next step\*\*.*test by hand, then automate' 'the manual run before automation'
 need skills/test-cases/SKILL.md 'uses production data, \*\*warn first\*\*' 'the production data warning'
 need skills/test-cases/SKILL.md '^2\. \*\*Passed:\*\* tick the steps and move the case to Done\. \*\*Failed:\*\* leave the case open and link the bug' 'what to do with passed and failed cases'
 need skills/test-cases/SKILL.md '^3\. \*\*Then `/plannerq:e2e <story ID>`\*\*' 'the e2e suggestion comes after the manual run'

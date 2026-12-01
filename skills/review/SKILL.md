@@ -43,4 +43,10 @@ Input: $ARGUMENTS
 
 ## Finish
 
-One short summary: criteria met / not met / can't tell, findings kept and filed (IDs), and the comment.
+One short summary: criteria met / not met / can't tell, findings kept and filed (ID and title), the story's cases that are still open (ID and title), and the comment.
+
+**Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started (without an item, leave it out):
+
+- **Nothing kept:** `/plannerq:pr <ID>`. Where the change touches login, permissions, user input, payments or data export and no current security review is on the item, the alternative is `/plannerq:security-review <ID>`. A pull request already open with nothing unpushed: a person reviews and merges it.
+- **Findings kept, not merged yet:** fix them on the item's branch, then `/plannerq:review <ID>` again.
+- **The change is already merged:** findings kept → `/plannerq:fix <bug ID>` for the most severe one. Nothing kept → leave the line out.

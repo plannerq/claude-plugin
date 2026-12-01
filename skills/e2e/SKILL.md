@@ -85,3 +85,11 @@ If nothing was given, ask. **Anything else** (a bug, another task or epic, an ID
 ## Finish
 
 One short summary: spec files, tests written (with case IDs), pass or fail for each, cases skipped as already automated, bugs offered or filed, and checks marked as expected to fail (with the criteria or planned lines not checked meanwhile). For a story: cases to **test by hand first**, manual-only cases, cases open again, and cases where the manual result and the test disagree. For areas: **cases moved to Done**, cases left open (and why), and the **open cases marked `Automate: no`, to run by hand**. For area cases left open, say that the next wave waits until they are Done.
+
+**Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started:
+
+- **A story's tests pass** (or are marked as expected to fail): `/plannerq:review <story ID>`. Cases still to test by hand are listed above it, with the environment. A current review on the item: the first unfinished step after it.
+- **A story's test fails** and isn't marked as expected to fail: fix it on the story's branch (the app, or the test), then `/plannerq:e2e <story ID>` again.
+- **Nothing was written because no story case has passed by hand:** run the cases by hand, move the passing ones to Done, then `/plannerq:e2e <story ID>` again.
+- **Nothing to automate in the story**, and no case open: `/plannerq:review <story ID>`.
+- **An area:** a test failed because the app is wrong and its bug is in merged code → `/plannerq:fix <bug ID>`. Otherwise, cases still open → run the manual ones by hand. Every case of the written waves Done and areas pending → `/plannerq:test-cases-init`. Otherwise leave the line out.
