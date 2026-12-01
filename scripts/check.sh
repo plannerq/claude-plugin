@@ -139,8 +139,30 @@ done
 
 # The test case rules live in one file; other skills point to it instead of copying it.
 for f in skills/*/SKILL.md; do
-  grep -q '^- \*\*Title:\*\* the one behaviour it checks' "$f" && err "$f copies the test case rules; point to skills/test-cases/rules.md instead"
+  grep -q '^- \*\*Title:\*\* names the run, in the words users see' "$f" && err "$f copies the test case rules; point to skills/test-cases/rules.md instead"
 done
+
+# A case is one run with one setup, not one per criterion; several criteria or planned lines share a case.
+tc=skills/test-cases/rules.md
+grep -q '^- \*\*One run a tester does with one setup:\*\*' "$tc" || err "$tc no longer says a case is one run with one setup"
+grep -q '^- \*\*Title:\*\* names the run' "$tc" || err "$tc: a case's title must name the run"
+grep -q '^## One run, one case' "$tc" || err "$tc has lost its section (## One run, one case)"
+grep -q '^- \*\*Group by setup\.\*\*' "$tc" || err "$tc has lost its rule (- **Group by setup.**)"
+for w in 'the \*\*role\*\*' 'the \*\*starting state\*\*' 'the \*\*outcome\*\*' '\*\*automate or not:\*\*'; do
+  grep -q "^  - $w" "$tc" || err "$tc: the split rule has lost a reason (  - $w)"
+done
+grep -q '^- \*\*About 15 steps at most\.\*\*.*split by stage of the flow' "$tc" || err "$tc has lost its size rule (- **About 15 steps at most.**)"
+grep -q '^- \*\*No screen\*\*.*one case per test run setup' "$tc" || err "$tc has lost its rule for work without a screen (- **No screen**)"
+grep -q '^- \*\*Many to one\.\*\*' "$tc" || err "$tc has lost its rule (- **Many to one.**)"
+grep -q '^Grouping never drops a check' "$tc" || err "$tc must say that grouping never drops a check"
+if grep -rniE 'one behaviour per case|title: "<one behaviour>"' skills/test-cases skills/test-cases-init; then
+  err "a case is one run with one setup, not one behaviour (above)"
+fi
+grep -q '"<n> cases cover <m> criteria"' skills/test-cases/SKILL.md || err "skills/test-cases/SKILL.md must say how many cases cover how many criteria"
+grep -q 'one row per criterion, all of them' skills/test-cases/SKILL.md || err "skills/test-cases/SKILL.md: the comment must map every criterion to its case"
+grep -q '^- <one line per acceptance criterion' skills/test-cases/templates/test-case.md || err "skills/test-cases/templates/test-case.md: Covers must list every criterion"
+grep -q 'share one case, by \*\*One run, one case\*\* in the rules' skills/test-cases-init/templates/area-brief.md || err "skills/test-cases-init/templates/area-brief.md must let lines with the same setup share one case"
+grep -q 'so that every planned line names its case' skills/test-cases-init/templates/area-brief.md || err "skills/test-cases-init/templates/area-brief.md: the area description must name the case for each line"
 
 # Test cases are items of type test_case: written and found by type, never by a "Test:" title, and the
 # skills stop when the type is off (they never fall back to tasks).

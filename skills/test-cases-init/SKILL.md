@@ -12,7 +12,7 @@ You are the **orchestrator**: you find what users can do, plan complete coverage
 
 **Read `${CLAUDE_SKILL_DIR}/../test-cases/rules.md` first.** Every case follows it. The case template is `${CLAUDE_SKILL_DIR}/../test-cases/templates/test-case.md`.
 
-**How coverage is stored.** An epic `Test cases: <product>` (a parent task when epics are off) holds one task per feature area, `Test area: <area>`. Each area task's description holds its plan: its wave and every planned case as one line, `<behaviour> · <level>`, where the level is `manual`, `automate` or `unit/database test`. **Pending cases are lines, never items.** They become test cases (type `test_case`) under the area task when the area's wave is written. An area task whose cases aren't written yet starts its description with the marker line `` `test-cases-init: pending` `` (inline code: PlannerQ keeps it, while it drops HTML comments). A written area has no marker. There is no other progress record.
+**How coverage is stored.** An epic `Test cases: <product>` (a parent task when epics are off) holds one task per feature area, `Test area: <area>`. Each area task's description holds its plan: its wave and every planned case as one line, `<behaviour> · <level>`, where the level is `manual`, `automate` or `unit/database test`. **Pending cases are lines, never items.** They become test cases (type `test_case`) under the area task when the area's wave is written; lines that run with the same setup share one case, so there are usually fewer cases than lines. An area task whose cases aren't written yet starts its description with the marker line `` `test-cases-init: pending` `` (inline code: PlannerQ keeps it, while it drops HTML comments). A written area has no marker. There is no other progress record.
 
 **Waves.** Every area is covered completely; nothing goes on a "later" list. The areas are grouped into waves of about 30 manual cases (the person can change the size). A run writes one wave. The next wave is written only when every case of the previous wave is Done, so the tester's queue stays small.
 
@@ -54,11 +54,11 @@ The result is a working table, not saved: **area · behaviour · roles · screen
 Plan the coverage using `${CLAUDE_SKILL_DIR}/templates/outline.md` and show it with the questions in **one message**:
 
 - **Questions**, numbered, only where the answer changes the cases (e.g. which roles exist in practice, whether a half-finished feature counts). Always ask the **wave size** (default about 30 manual cases).
-- **Areas in risk order:** permissions and workspace or tenant isolation first, then what can lose or leak data, then sign-in and accounts, then the core flows users use most, then the rest. An area is a feature users recognise ("Board", "Sharing"), not a screen and not the whole app. For each area: what users do, roles, screens, and **every planned case as one line: `<behaviour> · <level>`**. Apply the rules: closely related checks share one line; a behaviour a unit or database test proves better gets that level.
-- **Waves:** the areas grouped in risk order into waves, each with its manual case count (lines at level `manual`) near the wave size. An area is never split across waves; an area bigger than one wave is a sign to split the area, so suggest it.
+- **Areas in risk order:** permissions and workspace or tenant isolation first, then what can lose or leak data, then sign-in and accounts, then the core flows users use most, then the rest. An area is a feature users recognise ("Board", "Sharing"), not a screen and not the whole app. For each area: what users do, roles, screens, and **every planned case as one line: `<behaviour> · <level>`**. Keep a line to one behaviour, or a few that belong together; which lines share a case is decided when the wave is written (**One run, one case** in the rules). Apply the rules: a behaviour a unit or database test proves better gets that level.
+- **Waves:** the areas grouped in risk order into waves, each with its manual case count near the wave size. The count is the lines at level `manual`: the most cases it can become, since lines with the same setup share one. An area is never split across waves; an area bigger than one wave is a sign to split the area, so suggest it.
 - **Kept:** areas whose behaviours existing test cases already cover, with those cases by ID and title. They get no area task and no cases.
 - **Left out:** features left out and why.
-- **What approving creates:** the epic (or parent task), one area task per area (all in Backlog), and the test cases of **wave 1 only**, with their count. Later waves stay lines in their area tasks.
+- **What approving creates:** the epic (or parent task), one area task per area (all in Backlog), and the test cases of **wave 1 only**, as "up to <n>". Later waves stay lines in their area tasks.
 
 More than 15 areas: suggest running in parts with scope notes (e.g. one part per section of the navigation), and still let the person approve it as it is. Every area already covered: say so, list the kept areas, point to `/plannerq:test-cases <story ID>` for new stories, and stop.
 
@@ -106,7 +106,8 @@ Give each wave-1 area to a **subagent** (Agent tool) with a brief from `${CLAUDE
 
 When no subagent is running, check and fix what you can (fixes stay within what the person approved):
 
-- **Wave 1 written:** no wave-1 area task still has the marker, unless its subagent failed. Each one's description lists every planned line with a case (ID and title) or a reason (covered by a named test, merged into a named case, dropped because the code no longer has it).
+- **Wave 1 written:** no wave-1 area task still has the marker, unless its subagent failed. Each one's description lists every planned line under the case (ID and title) that covers it, or with a reason (covered by a named test or case elsewhere, dropped because the code no longer has it). Several lines may share one case; each is named in that case's **Covers**.
+- **Grouped:** no two cases of an area share role, starting state, test data, level and kind of outcome, unless together they would be over about 15 steps. Merge the ones written this run: move the steps and **Covers** lines into one (`update_item`, `set_checklist`), take the other off the area task's list, and name it in the hand-off for the person to delete: it stays open until they do, and an open case blocks the next wave.
 - **Cases complete:** every item under each wave-1 area task (`list_items` with `parent` = it, **no** type filter, so a case saved as another type shows up) is of type `test_case` and has no `Test:` in front of its title (a converted case keeps its title), the `Automate:` first line, a **Checked:** line, preconditions, test data, at least one step in `<action> → <expected result>` form, and status Backlog.
 - **No duplicates:** no two cases, across all areas and the kept cases, test the same behaviour. Merge or drop one, and say which.
 - **Terms:** the same terms throughout, the manual's terms when there is one, except labels a subagent took from the screen: keep those.
@@ -117,8 +118,9 @@ When no subagent is running, check and fix what you can (fixes stay within what 
 
 One message:
 
-- **Wave 1:** each area task by ID and title, with its case count and how many to automate.
+- **Wave 1:** each area task by ID and title, with its case count, how many planned lines they cover, and how many to automate.
 - **Checked:** per area by ID and title, the cases checked in the app and those from the code only (by ID). If nothing was checked in the app, say why (the person chose the code, the dev server couldn't run, no browser). Also list screens that needed another role (and which role) and labels taken from the screen because the code said otherwise.
+- **To delete:** cases merged into another one in the consistency pass, by ID and title, each with the case that has its steps now. Leave this out if there are none.
 - **Lines changed against the plan:** behaviours the subagents added because the code has them, and lines they dropped because the code no longer does.
 - **Pending:** the area tasks still to write, by ID and title with their wave, and how many waves are left.
 - **Questions:** behaviour that looked wrong, differed between the screen and the code, or couldn't be confirmed, in one list. None of it is written as an expected result. Offer to file the ones the person confirms as bugs: show each bug (title, steps, expected and actual result) before creating it.
@@ -172,7 +174,7 @@ The wave is the pending areas with the **lowest wave number**. For each of them:
 
   Story cases are never moved or changed.
 
-Show the wave in one message from `${CLAUDE_SKILL_DIR}/templates/next-wave.md`: the wave's areas by ID and title with their refreshed lines and counts, the manual case count against the wave size, the waves left, and what approving writes. Ask for a yes.
+Show the wave in one message from `${CLAUDE_SKILL_DIR}/templates/next-wave.md`: the wave's areas by ID and title with their refreshed lines and counts, the manual case count (lines, so the most it can become) against the wave size, the waves left, and what approving writes. Ask for a yes.
 
 **Wait for approval.** The person may change lines or levels, move areas into or out of this wave, or change the wave size (then regroup the pending areas in risk order into waves of the new size; an area is never split; written areas keep their wave numbers). Revise and show it again. **Until the yes nothing is written.**
 

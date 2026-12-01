@@ -4,8 +4,9 @@ The rules every test case follows. Both `/plannerq:test-cases` (cases for one st
 
 ## What a case is
 
+- **One run a tester does with one setup:** one role, one starting state, one set of test data, one environment. It may check several behaviours and criteria in sequence, and usually does. It is not one case per criterion or per behaviour.
 - A PlannerQ item of type **test case** (`type: test_case`), a subtask of what it tests: the story, or the area task (`Test area: <area>`) for `test-cases-init`.
-- **Title:** the one behaviour it checks, in the words users see (e.g. `Member exports an empty project`), with no `Test:` in front: the type says what it is. One behaviour per case.
+- **Title:** names the run, in the words users see (e.g. `Member exports a project to CSV`), with no `Test:` in front: the type says what it is.
 - **Description** from the case template (`templates/test-case.md` beside this file). The first line is `Automate: yes` or `Automate: no — <one line why not>`.
 - **Checklist:** one entry per step, each with its expected result: `<action> → <expected result>` (e.g. `Click Export → a file named project.csv downloads`). If the checklist is off for test cases in the project, put the steps in the description as a numbered list in the same form, and say so.
 - **Status:** always `backlog`. Pass `status: backlog` on every `create_item` (PlannerQ defaults to `todo` otherwise). The team moves cases on when they plan testing.
@@ -20,6 +21,23 @@ Before anything else, look at the item types in the project context. If they don
 - **Converted cases** may still have `Test:` at the start of their title. They are cases like any other: keep the title, and ignore that prefix when you compare titles.
 - **Old `Test:` tasks.** Older versions of this plugin wrote cases as tasks titled `Test: …`. An item of type `task` with such a title is **not a case**: don't count, reuse, extend, automate or change it. Look for them once, with `list_items` (`type: ["task"]`, `text: "Test:"`, paging with `offset`, with `parent` as each skill says), keeping only titles that start with `Test:`. If there are any, say so **once, before you ask for an approval or save anything**: list them by ID and title and say "These are tasks, not test cases, so they don't count. To convert one, change its Type to Test case in its panel (a task that has subtasks, repeats or sits directly under an epic can't be one)." Converting them is the person's work.
 
+## One run, one case
+
+Every case is something a person sets up and runs, so group what they can check in one run before you write anything.
+
+- **Group by setup.** Checks that share a role, a starting state and test data go into one case, in the order a tester would do them: what only needs looking at first, then what changes data. A state the run itself reaches is not a different starting state: the empty list, adding the first item and the counter going up are one case.
+- **Split only when** one of these differs:
+  - the **role** signed in;
+  - the **starting state** (or test data) the run can't reach by itself, e.g. the project has no tasks, the server is down;
+  - the **outcome**: what works, and what is refused or fails, are separate cases. Several refusals with one setup (e.g. the validation messages of one form) are one case;
+  - **automate or not:** when part of a run is worth automating and the rest isn't, they are two cases, one `Automate: yes` and one `Automate: no`.
+- **About 15 steps at most.** A longer case is split by stage of the flow (e.g. setting up, using, removing), never in the middle of a stage. Each part starts from its own preconditions, so it can be run without the other parts.
+- **No screen** (a plugin skill, a command line, an API): one case per test run setup (the sample project, data, account or input the run starts from), not per criterion. What one run's output or result shows is checked in one case.
+- **Many to one.** One case may cover many criteria (or planned lines), and a criterion that needs two roles or two starting states is covered by two cases that both list it. The **Covers** lines name every one.
+- A story with a single criterion and one setup has one case.
+
+Grouping never drops a check: every behaviour the rest of these rules ask for is still a step with its expected result.
+
 ## Writing the case
 
 - Steps someone new to the product can follow: real screens, the **exact labels** on buttons, menus and fields from the code, and what the person sees after each important step.
@@ -27,7 +45,6 @@ Before anything else, look at the item types in the project context. If they don
 - **Test data:** exact values (names, numbers, files), never "some text".
 - **Environment:** one from the profile's environments. Never production unless the profile names it as safe for tests.
 - **Expected results come from what the product is meant to do:** the acceptance criteria, the manual, and the code. If the code does something that looks wrong (a missing permission check, a confusing message, data lost), never write that as the expected result: leave the case out or stop it before that step, and raise it as a question for the person.
-- **Closely related checks share one case** with more steps (e.g. the empty state, adding the first item and the counter updating), rather than three cases of one step each. Different roles, different error states and different outcomes are separate cases.
 - **No duplicates.** Read the existing test cases first. A behaviour already tested gets no second case; extend an existing case only if the person agrees.
 - **Changing an existing case** (extending it, or updating it because the behaviour changes) only with the person's yes, showing its steps before → after. Keep its title: lists such as an area task's cases name it. If checklist entries are ticked, say so first: someone ran it, and a reworded step loses its tick. If it has an `Automated in` comment, say that this automated test may need updating too.
 

@@ -2,6 +2,16 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.17.0 (2026-12-01)
+
+- **Fewer test cases, grouped by how they're run.** A case is now one run a tester does with one setup (role, starting state, test data, environment), and it checks every criterion that run shows. Before, cases came out at about one per acceptance criterion, all needing the same setup.
+  - **When cases split:** a different role, a starting state the run can't reach by itself, a different outcome (works or refused), or one part to automate and the rest not. A case stays at about 15 steps; a longer one is split by stage of the flow, and each part can be run without the others. For work with no screen (a plugin skill, a command line, an API), one case per test run setup.
+  - **Many to one:** **Covers** lists every criterion a case checks, the title names the run, and the story comment's table has a row for every criterion. What must be checked hasn't changed.
+  - `test-cases` starts the proposed list with "<n> cases cover <m> criteria" and shows each case's setup.
+  - `test-cases-init`: planned lines with the same setup and level share a case, and the area task lists every planned line under its case. Line format, wave size and gate stay the same. Because the counts are lines, the outline and the next wave now say "up to <n>" cases. The consistency pass merges cases that should have been one and names the leftover for you to delete.
+- Existing cases aren't merged or changed.
+- `scripts/check.sh`: the definition of a case, the grouping and split rules, the 15 steps, the count, and the many-to-one mapping must stay.
+
 ## 0.16.0 (2026-12-01)
 
 - **Test cases have their own type.** `test-cases` and `test-cases-init` write cases as items of type **Test case**, titled with the behaviour only (no "Test:" in front), so they show up in type filters and in "Tests: 4/6 passed". "Test area:" tasks and "Test cases:" epics stay as they are.

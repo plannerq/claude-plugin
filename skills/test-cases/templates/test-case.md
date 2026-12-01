@@ -1,6 +1,7 @@
 Automate: <yes | no — one line why not>
 
-**Covers:** <for a story case: acceptance criterion <n> of <story ID> <story title>: <short wording> · for an area case: planned line of <area task ID> <area task title>: <the planned line>>
+**Covers:** <for a story case: `<story ID> <story title>` · for an area case: `<area task ID> <area task title>`>
+- <one line per acceptance criterion: criterion <n>: <short wording> · for an area case, one line per planned line, word for word without its level>
 
 **Source:** <area cases only: the code paths or manual page the expected results come from. Leave this line out of story cases.>
 
