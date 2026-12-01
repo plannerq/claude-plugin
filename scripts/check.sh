@@ -366,7 +366,9 @@ if grep -rnE '> Test: <|"Test: |`Test: <|[A-Z]+-[0-9]+ Test: |`Test:` (subtasks?
 fi
 
 # Items are named as PLN-12 "Export to CSV": the rule and its copies show it, both forms are read, saved
-# text isn't rewritten, and no rule, skill or template writes a title after an ID without quotes.
+# text isn't rewritten, and no rule, skill or template writes a title after an ID (plain, bold or in backticks)
+# without quotes. Example IDs are matched by the keys these files use (PLN, WEB, PQ), so that UTF-8 or SHA-256
+# isn't taken for an item.
 # Not matched: test titles (lower case) and the formats with a colon (PLN-12: Export to CSV).
 need rules/standard-rules.md '^9\. \*\*Name items by ID and title\.\*\*.*PLN-12 "Export to CSV".*the title stays as it is.*read both, and don'"'"'t rewrite text you keep' 'the quoted title, both forms and no rewriting (rule 9)'
 need skills/story/rules.md '(`PLN-12 "Export to CSV"`)' 'the quoted title'
@@ -380,12 +382,22 @@ done
 need $e2e '`<ID> "<title>" passed by hand, but its test fails' 'the quoted title when results disagree'
 need $init '`<ID> "Test area: <area>" was left half-written' 'the quoted title of a half-written area'
 need skills/review/SKILL.md 'the filed findings by ID and title' 'the filed findings by ID and title'
+need skills/security-review/SKILL.md '^- A \*\*summary comment\*\*.*the filed findings by ID and title' 'the filed findings by ID and title'
+need skills/security-review/SKILL.md 'the filed bugs by ID and title' 'the filed bugs by ID and title'
+need $e2e 'first four sections and its \*\*Naming items\*\* section' 'reading how items are named'
+need $tc '^- \*\*Sentences given in backticks\*\* are said as plain text' 'saying sentences in backticks as plain text'
+need $tc 'Markdown escaping is still added' 'escaping titles'
+need skills/story/rules.md 'still escaped as \*\*Writing text to PlannerQ\*\* says' 'escaping titles'
+need skills/pr/templates/pr-body.md 'Titles stay as they are, but escaped' 'escaping titles in the table'
+if grep -rnE '\(IDs\)|\(by ID\)|with case IDs' skills; then
+  err 'items are listed by ID only (above); write "by ID and title"'
+fi
 need skills/epic/templates/epic.md '^1\. <ID> "<title>"$' 'the quoted title in the Stories list'
 need skills/test-cases/templates/test-case.md '^\*\*Covers:\*\*.*`<story ID> "<story title>"`.*`<area task ID> "<area task title>"`' 'the quoted titles in Covers'
-if grep -rnE '<([a-z]+ )*ID> (\*\*)?(<([a-z]+ )*title>|Test area:|Test cases:)|\b[A-Z]{2,5}-[0-9]+ (\*\*)?[A-Z<]' rules skills README.md hooks; then
+if grep -rnE '<([a-z]+ )*ID>[`*]* [`*]*(<([a-z]+ )*title>|Test area:|Test cases:)|\b(PLN|WEB|PQ)-[0-9]+[`*]* [`*]*[A-Z0-9<]' rules skills README.md hooks; then
   err 'an item is named by ID and a title without quotes (above); write PLN-12 "Export to CSV"'
 fi
-if grep -rnE '"<([a-z]+ )*ID> "<' rules skills README.md; then
+if grep -rnE '"(<([a-z]+ )*ID>|(PLN|WEB|PQ)-[0-9]+) "' rules skills README.md hooks; then
   err "a sentence that names an item is in quotes itself (above); only the title has quotes"
 fi
 

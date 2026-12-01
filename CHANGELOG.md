@@ -8,7 +8,8 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - A title that contains quotes stays as it is inside the outer quotes. ID and title in separate table columns need no quotes. Sentences the skills give word for word have only the title's quotes.
   - Text written before is read in both forms (for example an `Automate: no — to delete: merged into …` mark or a Stories list), and a skill never rewrites text it keeps.
   - Branch names, commit messages, PR titles and Playwright test names are unchanged.
-  - `review`'s summary comment lists the filed findings by ID and title, no longer by ID only.
+  - The comments and summaries that listed items by ID only now list them by ID and title: `review` and `security-review` (filed findings), `e2e` (automated cases), `test-cases-init` (cases checked from the code only).
+  - Markdown escaping is still added to titles, so that `<`, `*` and a `|` in a table cell show unchanged. `e2e` reads the naming rules, and sentences given in backticks are said as plain text.
 
 ## 0.19.0 (2026-12-01)
 

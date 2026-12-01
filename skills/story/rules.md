@@ -60,7 +60,7 @@ Two special cases: no working e2e setup in the project (nothing in the profile o
 
 Refer to an item of any type by its **ID and title together, the title in double quotes** (`PLN-12 "Export to CSV"`), never by the ID alone: in questions, the outline or draft, progress lines, the summary, and in every description the skill writes. If you only have the ID, read the item (`get_item`) first. For many items, use a list or a table with an ID column and a title column. Titles in a column of their own need no quotes; a cell or list entry that holds both has them.
 
-- **The title stays exactly as it is** inside the quotes, also when it contains quotes itself: `PLN-12 "Rename "Export" to "Download""`. The title's quotes are the only ones around the item: no quotes around the whole sentence.
+- **The title stays exactly as it is** inside the quotes, also when it contains quotes itself: `PLN-12 "Rename "Export" to "Download""`. In text saved to PlannerQ it is still escaped as **Writing text to PlannerQ** says, so that it shows unchanged. The title's quotes are the only ones around the item: no quotes around the whole sentence.
 - **Text written before has titles without quotes.** Read both forms. Text you keep is never rewritten to add the quotes: only text you write new has them.
 - Branch names, commit messages, PR titles and test names keep their own formats.
 

@@ -27,6 +27,8 @@ Closes [PLN-12](<link to the item>)
 
 ## Test cases
 
+<!-- Titles stay as they are, but escaped so that they show unchanged: `\|` for a literal `|` in a cell, and outside code `\<` for `<` and `\*` for `*`. Leave out this comment. -->
+
 | Case | Status | Automated in |
 |---|---|---|
 | PLN-20 "<case title>" | passed (Done) / not passed yet (<status>) | `<spec file> › "<test title>"` (one per test; add `expected to fail: <bug ID> "<bug title>"` where it is) or — |

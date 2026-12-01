@@ -39,6 +39,6 @@ Write only to this area task and its cases. Don't change code, configuration or 
 - cases created: ID, title, automate yes or no, how many planned lines they cover (and, when finishing an area, the existing cases kept);
 - lines added (behaviour the code has that the plan missed) and lines dropped (behaviour no longer in the code);
 - lines covered elsewhere and why (story cases by ID and title), and lines not covered and why;
-- checked in the app: the cases checked on screen and those from the code only (by ID); screens the signed-in role couldn't open and the role they need; labels you took from the screen because the code said otherwise; any request that changed data, if one was sent;
+- checked in the app: the cases checked on screen and those from the code only, by ID and title; screens the signed-in role couldn't open and the role they need; labels you took from the screen because the code said otherwise; any request that changed data, if one was sent;
 - behaviour that looked wrong, differed between the screen and the code, or couldn't be confirmed, as questions for the person;
 - any write that failed, with PlannerQ's error.

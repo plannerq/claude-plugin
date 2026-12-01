@@ -13,7 +13,7 @@ Input: $ARGUMENTS
 - A **`Test cases:` epic ID** (or the `Test cases:` parent task, when epics are off) → it lists the areas and asks which to automate (step 1).
 - A **test case ID** (an item of type `test_case`) → that one case. A case marked `Automate: no` is never automated, and an open case of a story only after a yes for that case (step 1). Several IDs, or a story ID followed by case IDs, work too.
 
-Cases are found by type, as **Finding cases** in `${CLAUDE_SKILL_DIR}/../test-cases/rules.md` says. Read that file's first four sections before you start: the last of them, **Case lifecycle**, says why a story's cases are tested by hand first and which cases count as an area's. **Whenever you tell the person to run cases by hand** (step 1 or the summary), name the environment, with the production data warning, as its **Where to run by hand** says.
+Cases are found by type, as **Finding cases** in `${CLAUDE_SKILL_DIR}/../test-cases/rules.md` says. Read that file's first four sections and its **Naming items** section before you start: the last of the four, **Case lifecycle**, says why a story's cases are tested by hand first and which cases count as an area's. **Whenever you tell the person to run cases by hand** (step 1 or the summary), name the environment, with the production data warning, as its **Where to run by hand** says.
 
 If nothing was given, ask. **Anything else** (a bug, another task or epic, an ID that doesn't exist): say it accepts a story, a `Test area:` task, a `Test cases:` epic or one test case, and stop. A **task titled `Test: …`** isn't a test case: say so, say how to convert it (see the rules), and stop.
 
@@ -84,7 +84,7 @@ If nothing was given, ask. **Anything else** (a bug, another task or epic, an ID
 
 ## Finish
 
-One short summary: spec files, tests written (with case IDs), pass or fail for each, cases skipped as already automated, bugs offered or filed, and checks marked as expected to fail (with the criteria or planned lines not checked meanwhile). For a story: cases to **test by hand first**, manual-only cases, cases open again, and cases where the manual result and the test disagree. For areas: **cases moved to Done**, cases left open (and why), and the **open cases marked `Automate: no`, to run by hand**. For area cases left open, say that the next wave waits until they are Done.
+One short summary: spec files, tests written (with their cases by ID and title), pass or fail for each, cases skipped as already automated, bugs offered or filed, and checks marked as expected to fail (with the criteria or planned lines not checked meanwhile). For a story: cases to **test by hand first**, manual-only cases, cases open again, and cases where the manual result and the test disagree. For areas: **cases moved to Done**, cases left open (and why), and the **open cases marked `Automate: no`, to run by hand**. For area cases left open, say that the next wave waits until they are Done.
 
 **Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started:
 

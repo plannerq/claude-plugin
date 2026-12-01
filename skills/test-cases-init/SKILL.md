@@ -123,7 +123,7 @@ When no subagent is running, check and fix what you can (fixes stay within what 
 One message:
 
 - **Wave 1:** each area task by ID and title, with its case count, how many planned lines they cover, and how many to automate.
-- **Checked:** per area by ID and title, the cases checked in the app and those from the code only (by ID). If nothing was checked in the app, say why (the person chose the code, the dev server couldn't run, no browser). Also list screens that needed another role (and which role) and labels taken from the screen because the code said otherwise.
+- **Checked:** per area by ID and title, the cases checked in the app and those from the code only, by ID and title. If nothing was checked in the app, say why (the person chose the code, the dev server couldn't run, no browser). Also list screens that needed another role (and which role) and labels taken from the screen because the code said otherwise.
 - **To delete:** every case marked `to delete` (merged into another case, or dropped because it repeats one), by ID and title, each with the case that has its checks now. Say that each one blocks the next wave until it is deleted. Leave this out if there are none.
 - **Lines changed against the plan:** behaviours the subagents added because the code has them, and lines they dropped because the code no longer does. Then the lines **not covered** because the behaviour looks wrong, each with its area and reason.
 - **Pending:** the area tasks still to write, by ID and title with their wave, and how many waves are left.
