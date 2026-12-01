@@ -1,6 +1,6 @@
 `test-cases-init: pending`
 
-**Wave:** <n> of <W> · **Parent:** <ID> Test cases: <product>
+**Wave:** <n> of <W> · **Parent:** <ID> "Test cases: <product>"
 
 ## What users do
 

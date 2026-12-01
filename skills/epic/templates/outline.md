@@ -42,7 +42,7 @@ Answer what you can, or say "as suggested". What stays unanswered goes into the 
 
 ## Approving creates
 
-- <A new epic **<title>** in Backlog (or: a parent task, because epics are off) | Decisions and Stories below the text of <ID> <title>>.
+- <A new epic **<title>** in Backlog (or: a parent task, because epics are off) | Decisions and Stories below the text of <ID> "<title>">.
 - <N> stub stories under it, in Backlog, which are then written in full one by one.
 - <L> "blocks" links between them.
 

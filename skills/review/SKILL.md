@@ -31,7 +31,7 @@ Input: $ARGUMENTS
 ## Saving (after the person picks)
 
 - Each kept finding becomes a **subtask of the item**, `create_item` with `parent` = the item: type `task` while the change is not merged, or `bug` if it is already merged (then also `add_link` `caused_by` the item). Title: a short statement of the problem. Story points as shown (`fields.story_points`), if in use. Description from `${CLAUDE_SKILL_DIR}/templates/finding.md`.
-- A **summary comment** on the item (`add_comment`): the reviewer and level, the criteria table, tests and docs, and the IDs of the filed findings.
+- A **summary comment** on the item (`add_comment`): the reviewer and level, the criteria table, tests and docs, and the filed findings by ID and title.
 - Optional, if the person asks: post the findings on the PR with the built-in review's `--comment` option.
 - No item → show the findings only, and offer to file them under an item the person names.
 

@@ -37,7 +37,7 @@ Levels: `manual` (a test case, `Automate: no`), `automate` (a test case, `Automa
 
 | Area | Existing cases |
 |---|---|
-| <area> | <ID> <title>, <ID> <title> |
+| <area> | <ID> "<title>", <ID> "<title>" |
 
 ## Left out
 

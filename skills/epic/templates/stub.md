@@ -2,7 +2,7 @@
 
 Planned by `/plannerq:epic` and not written yet.
 
-**Epic:** <ID> <title>
+**Epic:** <ID> "<title>"
 
 ## Afterwards the user can
 

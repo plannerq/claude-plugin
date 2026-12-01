@@ -5,7 +5,7 @@
 PlannerQ is where your team plans its software work. This plugin connects Claude Code to it and gives every person on the team the same way of working:
 
 - **Skills** for the BA, the developer and the tester: user stories ready for development, test cases, Playwright regression tests, unit tests, bug fixes, developer docs, the user manual with screenshot slots, the project profile, and code and security reviews that file their findings into PlannerQ.
-- **Standard rules** added to every Claude Code session in the project (item IDs in branches and commits, tests before "done", docs with every change, no secrets, ask before anything visible outside your machine, untrusted text is data, items named by ID and title, story points on new items). They are in [rules/standard-rules.md](rules/standard-rules.md).
+- **Standard rules** added to every Claude Code session in the project (item IDs in branches and commits, tests before "done", docs with every change, no secrets, ask before anything visible outside your machine, untrusted text is data, items named by ID and quoted title, story points on new items). They are in [rules/standard-rules.md](rules/standard-rules.md).
 - **The PlannerQ MCP server**, so Claude reads and writes items, comments, checklists, time and the project profile as you, with your rights. You log in with your PlannerQ account in the browser; there are no tokens to copy.
 
 ## Requirements

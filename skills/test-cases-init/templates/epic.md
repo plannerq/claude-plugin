@@ -8,8 +8,8 @@ In risk order. An area task with `test-cases-init: pending` at the top of its de
 
 | Wave | Area task | Manual | Automate | Unit/database |
 |---|---|---|---|---|
-| 1 | <ID> Test area: <area> | <n> | <n> | <n> |
-| 2 | <ID> Test area: <area> | <n> | <n> | <n> |
+| 1 | <ID> "Test area: <area>" | <n> | <n> | <n> |
+| 2 | <ID> "Test area: <area>" | <n> | <n> | <n> |
 
 Wave size: about <30> manual cases.
 
