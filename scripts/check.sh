@@ -228,6 +228,22 @@ need $e2e '^- \*\*An area case moves to Done only when all its tests passed' 'th
 need $e2e 'for the failing check only\*\*, never for the rest of the case' 'an expected failure is for the failing check only'
 need $e2e '^     - \*\*Split it off:\*\* move the failing check, and only the steps that depend on it' 'splitting off the failing check'
 need $e2e '\*\*Every other check stays in the case'"'"'s main test, unmarked\*\*' 'the other checks keep running'
+
+# e2e hands a missing or blocked Playwright setup over to e2e-init: it suggests it and stops, writes no test,
+# and never starts e2e-init or sets Playwright up itself.
+need $e2e '^2\. \*\*Check the setup\*\* before writing anything.*a missing or blocked setup runs nothing' '2. Check the setup, before any test is written or run'
+need $e2e '^   - \*\*No Playwright setup\*\*.*\*\*suggest `/plannerq:e2e-init`\*\*, and stop\. Write no test' 'no setup: suggest e2e-init, stop, write no test'
+need $e2e '^   - \*\*Setup present, but blocked:\*\*.*\*\*is production or shares production data\*\*.*\*\*suggest `/plannerq:e2e-init`\*\*.*Write no test and run none' 'a blocked setup: suggest e2e-init, write and run nothing'
+need $e2e 'It only \*\*suggests\*\* that skill: it never starts it' 'suggesting e2e-init, never starting it'
+need $e2e '^- \*\*Never start `/plannerq:e2e-init`\*\*' 'the never-start-e2e-init guardrail'
+need $e2e '^- \*\*Never run tests against production\*\* or anything that shares production data, whatever the profile' 'never production, no exceptions'
+need $e2e '^- \*\*Stopped at step 2\*\*.*`/plannerq:e2e-init`' 'the next step after a missing or blocked setup'
+if grep -niE 'minimal setup|propose .*(config|setup)' $e2e; then
+  err "$e2e sets Playwright up itself again (above); it suggests /plannerq:e2e-init instead"
+fi
+if grep -niE '(run|start|invoke|call|launch)(s|ing)? (the )?(skill )?`?(/plannerq:)?e2e-init|Skill.*e2e-init' $e2e | grep -viE 'never'; then
+  err "$e2e starts e2e-init (above); it only suggests it"
+fi
 need $e2e '^     - \*\*It can'"'"'t be split off\*\*.*only after a yes to the lost criteria or planned lines' 'a yes before a whole test is marked'
 need $e2e '\*\*Before you ask, name the criteria or planned lines\*\*' 'naming the criteria that lose their check'
 need $e2e '\*\*Only once there is a bug for it\*\*' 'no expected failure without a bug'
