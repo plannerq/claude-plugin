@@ -270,6 +270,13 @@ grep -qF 'url: `${base.origin}<page that needs no sign-in' skills/e2e-init/templ
 node scripts/check-config-template.mjs >&2 || err "skills/e2e-init/templates/playwright.config.ts: scripts/check-config-template.mjs failed (above)"
 grep -q 'E2E_PORT' skills/e2e-init/templates/playwright.config.ts && err "skills/e2e-init/templates/playwright.config.ts sets the server port apart from the base URL (E2E_PORT)"
 need skills/e2e-init/SKILL.md "the dev command on \*\*the base URL's port\*\*" 'the dev server starts on the base URL'"'"'s port'
+
+# Saved sessions stay out of git also in a monorepo package: a .gitignore pattern with a slash in the middle
+# (playwright/.auth/) matches only next to that .gitignore, so the entry is **/playwright/.auth/, and the
+# skill checks with git check-ignore once the login setup has saved its files (PQ-201).
+need skills/e2e-init/SKILL.md '^- \*\*`.gitignore`:\*\* `\*\*/playwright/.auth/`' 'the .gitignore entry **/playwright/.auth/'
+need skills/e2e-init/checklist.md '^14\. \*\*`.gitignore`:\*\* `\*\*/playwright/.auth/`' 'check mode expects **/playwright/.auth/'
+need skills/e2e-init/SKILL.md '^6\. \*\*Check that the saved sessions are ignored\*\*.*`git check-ignore -v`' 'checking the saved sessions with git check-ignore'
 grep -q 'a page that needs no sign-in' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md must say webServer waits on a page that needs no sign-in"
 grep -q 'needs no sign-in' skills/e2e-init/checklist.md || err "skills/e2e-init/checklist.md must check that webServer waits on a page that needs no sign-in"
 

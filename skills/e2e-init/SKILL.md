@@ -84,7 +84,7 @@ Show **one plan** and wait for a yes. Use the templates in this skill's `templat
 - **Scripts** in the manifest: `test:e2e` (`playwright test`), and `test:e2e:smoke` (`playwright test --grep @smoke`). Keep an existing `test:e2e` script if it already runs Playwright.
 - **Packages**, if missing: `@playwright/test` (dev), the login recipe's package (e.g. `@clerk/testing`), and `dotenv` if the config loads an env file and the Node version has no `process.loadEnvFile`. Say the install command.
 - **Browsers:** Chromium only by default (`playwright install chromium`; add `--with-deps` on Linux CI). More browsers only if the person asks.
-- **`.gitignore`:** `playwright/.auth/`, `test-results/`, `playwright-report/`, `blob-report/`, and the test env file if it isn't ignored yet.
+- **`.gitignore`:** `**/playwright/.auth/`, `test-results/`, `playwright-report/`, `blob-report/`, and the test env file if it isn't ignored yet. Keep the `**/`: a pattern with a slash in the middle (`playwright/.auth/`) matches only next to the `.gitignore` it is in, so in the repository root it misses `packages/web/playwright/.auth/` and the saved sessions can be committed.
 - **Login:** the recipe (step 5), the roles and the **names** of their variables.
 - **Conventions doc** (step 7) and **the smoke test** (step 8).
 - **Later, each with its own yes:** the test data helpers (step 6) and the CI workflow (step 10).
@@ -130,9 +130,10 @@ Write a short `e2e/README.md` from `${CLAUDE_SKILL_DIR}/templates/conventions.md
 3. **Check the migrations again** as step 3.8 says, now that the variables are set. If any is missing, **name each one and stop** before running a test; run the smoke test only once the check shows none missing (applied after a yes). If it still can't be checked, say why and ask whether to run anyway.
 4. **Install browsers** if needed (after the yes from step 4).
 5. **Run** `test:e2e:smoke`. Read the result from the report: passed, failed, flaky (passed only on a retry) or skipped.
-6. **Fix until it passes:** the config, the login setup and the test, never by weakening the assertion or by pointing at another environment. If the failure is outside the setup (the environment is paused or down, a test account doesn't exist, the app is broken), say what you found and stop.
-7. **Check the test data helpers** as step 6.7 says, if they were added.
-8. **Report the results exactly**, with the failing step and error when something didn't pass.
+6. **Check that the saved sessions are ignored**, once the login setup has saved them: run `git check-ignore -v` on each `playwright/.auth/<role>.json` and on the test env file, from the app's folder. A file it doesn't print is not ignored (`git status` lists it as untracked): fix the `.gitignore` entry (shown first) and check again before going on. Never commit these files.
+7. **Fix until it passes:** the config, the login setup and the test, never by weakening the assertion or by pointing at another environment. If the failure is outside the setup (the environment is paused or down, a test account doesn't exist, the app is broken), say what you found and stop.
+8. **Check the test data helpers** as step 6.7 says, if they were added.
+9. **Report the results exactly**, with the failing step and error when something didn't pass.
 
 ## 9. Profile and docs (ask first)
 

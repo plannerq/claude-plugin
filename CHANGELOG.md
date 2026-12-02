@@ -2,6 +2,14 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.23.7 (2026-12-02)
+
+- **`/plannerq:e2e-init`: saved sessions stay out of git in a monorepo package (PQ-201).** The suggested `.gitignore` entry `playwright/.auth/` has a slash in the middle, so git matches it only next to the `.gitignore` it is in. In the repository root it missed `packages/web/playwright/.auth/`, and the saved sessions showed up as untracked files that could be committed.
+  - The proposal now suggests `**/playwright/.auth/`, and says why the `**/` stays.
+  - After the smoke run has saved the sessions, the skill runs `git check-ignore -v` on each `playwright/.auth/<role>.json` and on the test env file; one that isn't ignored gets its entry fixed (shown first) before anything else.
+  - Check mode expects `**/playwright/.auth/` and flags a root `playwright/.auth/` entry with the app in a package folder as risky.
+- `scripts/check.sh`: e2e-init must keep the `**/playwright/.auth/` entry and the `git check-ignore` step.
+
 ## 0.23.6 (2026-12-02)
 
 - **`/plannerq:e2e-init`: the dev server starts on the port the tests use (PQ-200).** The config template took the server's port from `E2E_PORT` (default 3100) and the tests' URL from `E2E_BASE_URL`, so with `E2E_BASE_URL=http://localhost:3000` the server started on 3100 while Playwright waited for, and tested, port 3000.
