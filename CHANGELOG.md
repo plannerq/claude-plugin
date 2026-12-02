@@ -2,6 +2,14 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.23.10 (2026-12-02)
+
+- **`/plannerq:e2e` repeats new tests before Done and checks why a `test.fail()` test failed (PQ-207).** Automating PQ-117's cases on PlannerQ, 9 cases looked ready after one run, but repeats showed two flaky tests; and in 2 of 3 full runs a `test.fail()` test failed for another bug than the one it names, while the run was green. Playwright counts any error after `test.fail()` as the expected failure, and its list output doesn't show that error.
+  - Once new or changed tests pass, step 6 runs them again with `--repeat-each=3 --retries=0`. A test that fails in any repeat is flaky and doesn't count as passing.
+  - In every run, each `test.fail()` test's `errorLocation` and message are read from the JSON reporter. Only a failure at the assertion its mark is for, with the result its bug describes, is the expected one; anything else is a failing test, and the run isn't green. A `test.fail()` above earlier steps is moved right before the failing assertion.
+  - Step 8 offers area cases for Done only after the repeats, and only those whose tests passed in every run.
+- `scripts/check.sh`: e2e must keep the repeats, the `test.fail()` error check and offering Done only after the repeats.
+
 ## 0.23.9 (2026-12-02)
 
 - **`/plannerq:e2e-init` says when installing Chromium would remove other browser builds (PQ-205).** Every `playwright install`, also one with nothing to download, first deletes the builds in the shared cache (`~/.cache/ms-playwright`) that no Playwright installation on the machine still references. On PlannerQ it removed two builds ("Removing unused browser") and the proposal hadn't said so.
