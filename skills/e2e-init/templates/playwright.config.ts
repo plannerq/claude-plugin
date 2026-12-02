@@ -35,9 +35,12 @@ const REQUIRED = ['<DATABASE_OR_AUTH_URL_VARIABLE>', '<AUTH_KEY_VARIABLE>']
 // CI sets it from its run number.
 process.env.E2E_RUN_ID ??= `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
-const PORT = Number(process.env.E2E_PORT ?? 3100)
-const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`
-const isLocal = new URL(baseURL).hostname === 'localhost'
+// Where the tests point. For a local URL the dev server starts on that URL's own port: one setting,
+// so the server and the tests can't use different ports.
+const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3100'
+const base = new URL(baseURL)
+const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname)
+const PORT = Number(base.port || (base.protocol === 'https:' ? 443 : 80))
 
 const missing = REQUIRED.filter((name) => !process.env[name])
 if (missing.length) {
@@ -74,7 +77,7 @@ export default defineConfig({
         // The server counts as up once this page answers 200-403. A page that needs no sign-in: an auth
         // middleware answers a signed-out request for a protected page with an error (Clerk's protect()
         // gives 404), which Playwright reads as "not up yet" until the timeout.
-        url: `${baseURL}<page that needs no sign-in, e.g. /sign-in>`,
+        url: `${base.origin}<page that needs no sign-in, e.g. /sign-in>`,
         reuseExistingServer: false,
         timeout: 180_000,
       }

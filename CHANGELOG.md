@@ -2,6 +2,13 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.23.6 (2026-12-02)
+
+- **`/plannerq:e2e-init`: the dev server starts on the port the tests use (PQ-200).** The config template took the server's port from `E2E_PORT` (default 3100) and the tests' URL from `E2E_BASE_URL`, so with `E2E_BASE_URL=http://localhost:3000` the server started on 3100 while Playwright waited for, and tested, port 3000.
+  - The template now takes the port from a local base URL itself (default `http://localhost:3100`); there is no second port variable. `127.0.0.1` and `[::1]` count as local too: before, such a base URL started no server of its own, so the tests ran against whatever was already listening there.
+  - Check mode flags a server port set apart from the base URL, and a local base URL the config doesn't count as local, as risky.
+- `scripts/check-config-template.mjs` (run by `scripts/check.sh`): loads the config template with stand-ins for `@playwright/test` and `dotenv` for several base URLs and checks that a local one's port is where the server starts and what it waits on.
+
 ## 0.23.5 (2026-12-02)
 
 - **`/plannerq:e2e-init` pins the CI runner** to an Ubuntu version the installed Playwright supports. The workflow template ran on `ubuntu-latest`, and when GitHub moved it to Ubuntu 26.04, "Install Chromium" failed with Playwright 1.59 ("does not support chromium on ubuntu26.04-x64") before any test ran.

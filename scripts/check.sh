@@ -265,7 +265,11 @@ grep -q 'reuseExistingServer: false' skills/e2e-init/templates/playwright.config
 if grep -nE '^\s*url: (baseURL|`\$\{baseURL\}`),?\s*$' skills/e2e-init/templates/playwright.config.ts; then
   err "skills/e2e-init/templates/playwright.config.ts waits on the base URL (above); wait on a page that needs no sign-in"
 fi
-grep -qF 'url: `${baseURL}<page that needs no sign-in' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts must wait on a page that needs no sign-in"
+grep -qF 'url: `${base.origin}<page that needs no sign-in' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts must wait on a page that needs no sign-in"
+# The config template, loaded for several base URLs: a local base URL's port is the dev server's port (PQ-200).
+node scripts/check-config-template.mjs >&2 || err "skills/e2e-init/templates/playwright.config.ts: scripts/check-config-template.mjs failed (above)"
+grep -q 'E2E_PORT' skills/e2e-init/templates/playwright.config.ts && err "skills/e2e-init/templates/playwright.config.ts sets the server port apart from the base URL (E2E_PORT)"
+need skills/e2e-init/SKILL.md "the dev command on \*\*the base URL's port\*\*" 'the dev server starts on the base URL'"'"'s port'
 grep -q 'a page that needs no sign-in' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md must say webServer waits on a page that needs no sign-in"
 grep -q 'needs no sign-in' skills/e2e-init/checklist.md || err "skills/e2e-init/checklist.md must check that webServer waits on a page that needs no sign-in"
 
