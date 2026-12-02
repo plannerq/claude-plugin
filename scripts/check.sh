@@ -279,6 +279,15 @@ fi
 grep -q 'loads `.env.local` and `.env`' skills/e2e-init/references/login.md || err "skills/e2e-init/references/login.md must warn that @clerk/testing loads .env.local and .env"
 grep -q 'clerkSetup()` with its defaults' skills/e2e-init/checklist.md || err "skills/e2e-init/checklist.md must flag clerkSetup() with its defaults as risky"
 
+# e2e-init's gate compares the repository's migrations with the test database (read only), names the missing
+# ones and runs no test until they are applied; it never applies them without a yes.
+need skills/e2e-init/SKILL.md '^8\. \*\*Migrations\.\*\*.*\*\*read only\*\*' 'the gate compares migrations with the test database, read only'
+need skills/e2e-init/SKILL.md '\*\*name each missing migration\*\*' 'the gate names each missing migration'
+need skills/e2e-init/SKILL.md '\*\*No test runs\*\* until the test database has every migration' 'no test runs while migrations are missing'
+need skills/e2e-init/SKILL.md 'Applying them is a migration against a shared database:.*only after a yes' 'migrations applied only after a yes'
+need skills/e2e-init/SKILL.md '^3\. \*\*Check the migrations again\*\*' 'the smoke test step checks the migrations again'
+need skills/e2e-init/checklist.md 'test database is behind the repository'"'"'s migrations' 'check mode reports a test database that is behind'
+
 # e2e-init's test data never deletes what the tests didn't create; its CI step never sets secrets.
 grep -q '^- \*\*Never delete data the tests didn'"'"'t create\.\*\*' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its rule (- **Never delete data the tests didn't create.**)"
 grep -q '^## 6\. Test data' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its test data step (## 6. Test data)"

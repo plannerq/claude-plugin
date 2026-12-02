@@ -2,6 +2,13 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.23.3 (2026-12-02)
+
+- **`/plannerq:e2e-init`: the gate checks that the test database has every migration (PQ-204).** A run went through with 2 of 34 migrations missing, noticed only later by hand.
+  - Where the repository has migrations, the gate (step 3.8) compares them with the chosen environment's database, read only, with the migration tool's status command (e.g. `supabase migration list --db-url "$<VAR>"`, `prisma migrate status`), never with one that applies, resets or seeds. It names each missing migration ("32 of 34; missing: …"), and no test runs until they are applied: that is a migration against a shared database, so only after a yes and never against production. Migrations the database has and the repository doesn't are named and asked about. When it can't check yet (the URL variable isn't set, the database is paused), it says so.
+  - The smoke test step checks again once the variables are set, before any test runs. Check mode flags a test database that is behind as risky, and the summary says whether every migration is there.
+- `scripts/check.sh`: e2e-init must keep the read-only migration check, name missing migrations, run no test while they are missing and apply them only after a yes.
+
 ## 0.23.2 (2026-12-02)
 
 - **`/plannerq:e2e-init`: nothing falls back to `.env` or `.env.local` (PQ-202).** `@clerk/testing`'s `clerkSetup()` loads `.env.local` and `.env` by default and takes every value the test run hasn't set from them; it also prefers `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` over `CLERK_PUBLISHABLE_KEY`, so a production key in `.env` beat the test key the old recipe copied to `CLERK_PUBLISHABLE_KEY`.

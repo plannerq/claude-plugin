@@ -6,6 +6,7 @@ Setup mode builds every item; check mode reports each one as **present**, **miss
 
 1. **Safe environment.** Tests run against an environment that is not production and shares no production data: database, auth instance, storage, email or payment services.
    - Risky: a base URL or env file that can point at production; a local dev server whose env uses the hosted production database.
+   - Risky: the test database is behind the repository's migrations (the gate's read-only check, step 3.8, names the missing ones).
 2. **Production guard.** The config refuses to run when the base URL or the database or auth URL contains a production marker (the production host, the production database's project ref or host).
    - Risky: no guard, or a guard that checks only the base URL while the app's data comes from another variable.
 3. **No production fallback.** Every variable the app needs for the test run is set for it (test env file or CI secrets), so nothing falls back to a production env file. The config lists them (the auth provider's keys too) and fails when one is missing, and it empties every name in the framework's env files (`.env`, `.env.local`, …) that the test run doesn't set.

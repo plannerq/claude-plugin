@@ -62,6 +62,11 @@ Nothing else happens until there is a safe environment.
 5. **Record the decision** (the chosen environment, or the options given): as a comment on the item named in the input (`add_comment` after showing it), or, with no item, in the summary. Name the item by ID and title.
 6. **Production markers.** Agree with the person one or more strings that only production has: the production host (e.g. `app.example.com`) and, for a hosted database, its project ref or host. They aren't secrets. The config refuses to run when the base URL or the database or auth URL contains one of them (`${CLAUDE_SKILL_DIR}/templates/playwright.config.ts`).
 7. **Shared with people?** Note whether people also use the chosen environment (testers clicking around, demos, a team's shared test project), from the profile or by asking. Step 6 depends on it.
+8. **Migrations.** If the repository has database migrations (e.g. `supabase/migrations/`, `prisma/migrations/`, `db/migrate/`, `alembic/versions/`, Django `migrations/` folders, Drizzle or Knex migration folders), compare them with the chosen environment's database, **read only**: the migration tool's status command, with the test database's URL taken from its variable and never printed, e.g. `supabase migration list --db-url "$<VAR>"`, `prisma migrate status`, `rails db:migrate:status`, `python manage.py showmigrations`, `alembic current`. Never find out with a command that applies, resets or seeds anything (`db push`, `migrate dev`, `migrate deploy`, `db:migrate`, `upgrade`, `reset`).
+   - **Behind:** **name each missing migration** (file name or version) and say how many of the repository's the test database has (e.g. "32 of 34; missing: …"). **No test runs** until the test database has every migration: a run against an older schema fails for the wrong reason or passes against code that isn't there. Applying them is a migration against a shared database: give the profile's command for the test database (ask if it has none) and run it only after a yes, never against production. Setting up files may go on meanwhile.
+   - **Ahead** (the database has migrations the repository doesn't): name them and ask before going on; they may come from a branch that isn't merged.
+   - **Can't check** (no status command, the database URL variable isn't set yet, the database is paused or unreachable): say so and what is missing. The check runs again in step 8 before any test.
+   - **No migrations** in the repository: say so and go on.
 
 ## 4. Proposal
 
@@ -122,11 +127,12 @@ Write a short `e2e/README.md` from `${CLAUDE_SKILL_DIR}/templates/conventions.md
 
 1. Write one `@smoke` test from `${CLAUDE_SKILL_DIR}/templates/smoke.spec.ts`: open the app signed in as one role and see the home page (an element found by role or label that only signed-in users see).
 2. **Check the variables before running.** Run a command that loads the test env file the way the config does and prints only the **names** of the agreed variables that are missing, e.g. `node -e "require('dotenv').config({ path: '<file>', quiet: true }); for (const n of [<names>]) if (!process.env[n]) console.log(n)"`. If any is missing, **name each one and stop**: say where to set it (the test env file or the shell) and to run the skill again. Never print a value.
-3. **Install browsers** if needed (after the yes from step 4).
-4. **Run** `test:e2e:smoke`. Read the result from the report: passed, failed, flaky (passed only on a retry) or skipped.
-5. **Fix until it passes:** the config, the login setup and the test, never by weakening the assertion or by pointing at another environment. If the failure is outside the setup (the environment is paused or down, a test account doesn't exist, the app is broken), say what you found and stop.
-6. **Check the test data helpers** as step 6.7 says, if they were added.
-7. **Report the results exactly**, with the failing step and error when something didn't pass.
+3. **Check the migrations again** as step 3.8 says, now that the variables are set. If any is missing, **name each one and stop** before running a test; run the smoke test only once the check shows none missing (applied after a yes). If it still can't be checked, say why and ask whether to run anyway.
+4. **Install browsers** if needed (after the yes from step 4).
+5. **Run** `test:e2e:smoke`. Read the result from the report: passed, failed, flaky (passed only on a retry) or skipped.
+6. **Fix until it passes:** the config, the login setup and the test, never by weakening the assertion or by pointing at another environment. If the failure is outside the setup (the environment is paused or down, a test account doesn't exist, the app is broken), say what you found and stop.
+7. **Check the test data helpers** as step 6.7 says, if they were added.
+8. **Report the results exactly**, with the failing step and error when something didn't pass.
 
 ## 9. Profile and docs (ask first)
 
@@ -157,7 +163,7 @@ Last, ask on its own: "Run the e2e tests on every pull request?" If the person s
 One short summary:
 
 - **Mode:** setup or check.
-- **Environment:** the one chosen and why it is safe, whether people share it, the production markers, and where the decision is recorded (item by ID and title, or here).
+- **Environment:** the one chosen and why it is safe, whether people share it, the production markers, whether its database has every migration (or which are missing), and where the decision is recorded (item by ID and title, or here).
 - **Added or changed:** files, scripts, packages, browsers, `.gitignore` entries (in check mode: the items fixed and the items left as they were).
 - **Login:** the recipe, the roles and the variable names.
 - **Test data:** how records are created, the helpers added and the result of their check, or that the person declined.
