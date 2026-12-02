@@ -260,16 +260,55 @@ grep -q 'stop \*\*without changing any file\*\*' skills/e2e-init/SKILL.md || err
 grep -q '^- \*\*Secrets are names only\.\*\*' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its names-only rule (- **Secrets are names only.**)"
 grep -q 'PRODUCTION_MARKERS' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts has lost its production guard"
 grep -q 'reuseExistingServer: false' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts must not reuse a running dev server"
+# The dev server counts as up only when the page it waits on answers 200-403. An auth middleware answers a
+# signed-out request for a protected page (Clerk: 404), so waiting on the bare base URL times out (PQ-199).
+if grep -nE '^\s*url: (baseURL|`\$\{baseURL\}`),?\s*$' skills/e2e-init/templates/playwright.config.ts; then
+  err "skills/e2e-init/templates/playwright.config.ts waits on the base URL (above); wait on a page that needs no sign-in"
+fi
+grep -qF 'url: `${baseURL}<page that needs no sign-in' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts must wait on a page that needs no sign-in"
+grep -q 'a page that needs no sign-in' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md must say webServer waits on a page that needs no sign-in"
+grep -q 'needs no sign-in' skills/e2e-init/checklist.md || err "skills/e2e-init/checklist.md must check that webServer waits on a page that needs no sign-in"
+
+# Nothing falls back to a local env file: the config empties the names the test run doesn't set, and the
+# Clerk recipe turns off clerkSetup()'s own .env.local / .env loading and passes the keys itself.
+grep -q 'FALLBACK_ENV_FILES' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts must empty the env files' names the test run doesn't set (FALLBACK_ENV_FILES)"
+grep -q 'clerkSetup({ dotenv: false, publishableKey, secretKey })' skills/e2e-init/references/login.md || err "skills/e2e-init/references/login.md must call clerkSetup({ dotenv: false, publishableKey, secretKey })"
+if grep -n 'clerkSetup()' skills/e2e-init/references/login.md | grep -v '`clerkSetup()`'; then
+  err "skills/e2e-init/references/login.md calls clerkSetup() with its defaults (above), which load .env.local and .env"
+fi
+grep -q 'loads `.env.local` and `.env`' skills/e2e-init/references/login.md || err "skills/e2e-init/references/login.md must warn that @clerk/testing loads .env.local and .env"
+grep -q 'clerkSetup()` with its defaults' skills/e2e-init/checklist.md || err "skills/e2e-init/checklist.md must flag clerkSetup() with its defaults as risky"
+
+# e2e-init's gate compares the repository's migrations with the test database (read only), names the missing
+# ones and runs no test until they are applied; it never applies them without a yes.
+need skills/e2e-init/SKILL.md '^8\. \*\*Migrations\.\*\*.*\*\*read only\*\*' 'the gate compares migrations with the test database, read only'
+need skills/e2e-init/SKILL.md '\*\*name each missing migration\*\*' 'the gate names each missing migration'
+need skills/e2e-init/SKILL.md '\*\*No test runs\*\* until the test database has every migration' 'no test runs while migrations are missing'
+need skills/e2e-init/SKILL.md 'Applying them is a migration against a shared database:.*only after a yes' 'migrations applied only after a yes'
+need skills/e2e-init/SKILL.md '^3\. \*\*Check the migrations again\*\*' 'the smoke test step checks the migrations again'
+need skills/e2e-init/checklist.md 'test database is behind the repository'"'"'s migrations' 'check mode reports a test database that is behind'
 
 # e2e-init's test data never deletes what the tests didn't create; its CI step never sets secrets.
 grep -q '^- \*\*Never delete data the tests didn'"'"'t create\.\*\*' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its rule (- **Never delete data the tests didn't create.**)"
 grep -q '^## 6\. Test data' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its test data step (## 6. Test data)"
 grep -q 'Never delete by searching for a name, a prefix or all records of a kind' skills/e2e-init/templates/fixtures.ts || err "skills/e2e-init/templates/fixtures.ts must remove only the records it created"
+# A secret key goes out with Node's fetch (Playwright's request sends the browser's user agent and
+# Supabase refuses it), sb_secret_ keys in apikey only; a failed cleanup shows in the run's output.
+grep -q 'await fetch(' skills/e2e-init/templates/fixtures.ts || err "skills/e2e-init/templates/fixtures.ts must send a secret key with Node's fetch"
+grep -q 'never with `page.request` or the `request` fixture' skills/e2e-init/templates/fixtures.ts || err "skills/e2e-init/templates/fixtures.ts must keep secret keys out of Playwright's request"
+grep -q 'sb_secret_… keys go in `apikey` only' skills/e2e-init/templates/fixtures.ts || err "skills/e2e-init/templates/fixtures.ts must put sb_secret_ keys in apikey only"
+grep -q 'console.error(`cleanup failed' skills/e2e-init/templates/fixtures.ts || err "skills/e2e-init/templates/fixtures.ts must print a failed cleanup, not only annotate it"
+grep -q "with Node's \`fetch\`, never Playwright's \`request\`" skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md's test data step must send secret keys with Node's fetch"
+grep -q 'printed in the run.s output' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md's test data step must print failed cleanups"
 grep -q 'the skill never sets them' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md must say the skill never sets CI secrets"
 grep -q '\*\*The skill never sets a secret and never prints a value\.\*\*' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md's CI step must list secret names only and never set one"
 grep -q "\*\*don't write a file\.\*\*" skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md's CI step must describe the steps, not write a file, for a CI other than GitHub Actions"
 grep -q '^  pull_request:' skills/e2e-init/templates/e2e.yml || err "skills/e2e-init/templates/e2e.yml must run on pull requests"
 grep -q 'if: failure()' skills/e2e-init/templates/e2e.yml || err "skills/e2e-init/templates/e2e.yml must upload the report and traces on failure"
+# The runner is pinned: ubuntu-latest moves to versions the installed Playwright may not support.
+grep -qE '^    runs-on: ubuntu-[0-9]+\.[0-9]+$' skills/e2e-init/templates/e2e.yml || err "skills/e2e-init/templates/e2e.yml must pin the runner to an Ubuntu version (runs-on: ubuntu-NN.NN), not ubuntu-latest"
+need skills/e2e-init/SKILL.md 'Ubuntu versions the installed Playwright supports' 'pin the CI runner to an Ubuntu version Playwright supports'
+need skills/e2e-init/checklist.md '`ubuntu-latest`' 'an unpinned CI runner is risky'
 if grep -nE '^\s+[A-Z_]+: [^$<]' skills/e2e-init/templates/e2e.yml | grep -v 'E2E_RUN_ID'; then
   err "skills/e2e-init/templates/e2e.yml sets a variable to something other than a secret (above)"
 fi

@@ -13,7 +13,12 @@ Common rules:
 
 Package: `@clerk/testing` (dev dependency). It bypasses Clerk's bot protection with testing tokens. It needs a **development instance** (keys starting `pk_test_` / `sk_test_`) with the sign-in method you use turned on. Refuse production keys: the gate already rules them out.
 
-Variables in the test run: `CLERK_PUBLISHABLE_KEY` (or the framework's public name, e.g. `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, copied to `CLERK_PUBLISHABLE_KEY` in the config) and `CLERK_SECRET_KEY`, plus each role's email (and password for the password form).
+Variables in the test run: the publishable key under the **name the app reads** (e.g. `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` in Next.js, `VITE_CLERK_PUBLISHABLE_KEY` in Vite; `CLERK_PUBLISHABLE_KEY` otherwise) and `CLERK_SECRET_KEY`, plus each role's email (and password for the password form). Don't copy the key to a second name: the app and the tests must use the same value. Put both keys in the config's required list, so a missing one stops the run.
+
+**`@clerk/testing` loads `.env.local` and `.env`.** By default `clerkSetup()` reads both files from the working directory (the output says `injecting env (n) from .env.local,.env`) and takes every variable the test run hasn't set from them. In many projects those files hold the development or production keys. It also looks for the publishable key under the framework names first (`NEXT_PUBLIC_…`, then `VITE_…`, then `CLERK_PUBLISHABLE_KEY`), so a key under another name in `.env` wins over the one the test run set. So:
+
+- Call `clerkSetup({ dotenv: false, publishableKey, secretKey })`: no env files, and the keys passed in from `requireEnv`.
+- The config empties every name in the framework's env files that the test run doesn't set (`FALLBACK_ENV_FILES` in the config template), so neither the dev server nor `clerk.signIn()` (which reads `CLERK_SECRET_KEY` itself) can fall back to them. An emptied name counts as set but empty: if those files set `CLERK_API_URL`, set it for the test run too (`https://api.clerk.com` unless the instance uses another), because `clerkSetup()` fails with `Invalid URL` on an empty one.
 
 - `clerkSetup()` must run in a **setup project**, not in a function `globalSetup`: it sets `CLERK_FAPI` and `CLERK_TESTING_TOKEN` for the workers, and a function `globalSetup` runs in another process.
 - Before `clerk.signIn()`, `page.goto()` a page that loads Clerk and doesn't need a login (e.g. `/` or the sign-in page).
@@ -30,8 +35,10 @@ import { requireEnv } from './env'
 setup.describe.configure({ mode: 'serial' })
 
 setup('clerk', async () => {
-  requireEnv(['CLERK_PUBLISHABLE_KEY', 'CLERK_SECRET_KEY'])
-  await clerkSetup()
+  // The publishable key under the name the app reads.
+  const [publishableKey, secretKey] = requireEnv(['NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY', 'CLERK_SECRET_KEY'])
+  // dotenv: false: never fill missing values from .env.local or .env.
+  await clerkSetup({ dotenv: false, publishableKey, secretKey })
 })
 
 for (const role of ['admin', 'member'] as const) {

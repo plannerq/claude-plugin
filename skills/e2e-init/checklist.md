@@ -6,16 +6,19 @@ Setup mode builds every item; check mode reports each one as **present**, **miss
 
 1. **Safe environment.** Tests run against an environment that is not production and shares no production data: database, auth instance, storage, email or payment services.
    - Risky: a base URL or env file that can point at production; a local dev server whose env uses the hosted production database.
+   - Risky: the test database is behind the repository's migrations (the gate's read-only check, step 3.8, names the missing ones).
 2. **Production guard.** The config refuses to run when the base URL or the database or auth URL contains a production marker (the production host, the production database's project ref or host).
    - Risky: no guard, or a guard that checks only the base URL while the app's data comes from another variable.
-3. **No production fallback.** Every variable the app needs for the test run is set for it (test env file or CI secrets), so nothing falls back to a production env file. The config lists them and fails when one is missing.
+3. **No production fallback.** Every variable the app needs for the test run is set for it (test env file or CI secrets), so nothing falls back to a production env file. The config lists them (the auth provider's keys too) and fails when one is missing, and it empties every name in the framework's env files (`.env`, `.env.local`, …) that the test run doesn't set.
+   - Risky: env files whose names the config doesn't empty; with Clerk, `clerkSetup()` with its defaults, which fills missing values from `.env.local` and `.env` (use `clerkSetup({ dotenv: false, publishableKey, secretKey })`).
 4. **Own dev server.** With `webServer`, the dev server runs on its own port with the test values, and `reuseExistingServer` is `false`.
    - Risky: `reuseExistingServer: true` (or `!process.env.CI`) on the normal dev port, which reuses a dev server that may use production data.
 
 ## Config
 
 5. **Base URL from an environment variable** (e.g. `E2E_BASE_URL`), with the local URL as the default.
-6. **`webServer`** when tests run locally: the dev command, the URL to wait for, a timeout long enough for the first build.
+6. **`webServer`** when tests run locally: the dev command, the URL to wait for (a page that needs no sign-in, e.g. the sign-in page), a timeout long enough for the first build.
+   - Risky: a `url` whose page needs a sign-in (often the bare base URL). An auth middleware answers the signed-out request with an error (Clerk's `protect()` gives 404), which Playwright reads as "not up yet", so every run times out.
 7. **Retries in CI only:** `retries: process.env.CI ? 2 : 0`.
    - Risky: retries locally, which hide flaky tests.
 8. **Trace on first retry:** `trace: 'on-first-retry'`.
@@ -52,6 +55,7 @@ Setup mode builds every item; check mode reports each one as **present**, **miss
 24. **Unique names per run:** a run ID set once per run (`E2E_RUN_ID`, from the CI run number in CI) in every name the tests create.
 25. **Cleanup deletes only what was created:** the IDs the fixture recorded, never a search by name or prefix.
     - Risky: cleanup or a "reset" that deletes by name pattern, truncates tables or runs a seed or reset script.
+    - Risky: a secret or service role key sent with Playwright's `request` (`page.request` or the `request` fixture) instead of Node's `fetch` (Supabase refuses it from a browser user agent, so records stay behind), or a Supabase `sb_secret_…` key in an `Authorization` header; a failed cleanup that only goes into the test's annotations and isn't printed in the run's output.
 26. **Shared environment respected:** where people use the environment too, tests touch only their own records and don't expect empty lists or exact counts.
 
 ## Flaky tests
@@ -61,7 +65,8 @@ Setup mode builds every item; check mode reports each one as **present**, **miss
 
 ## CI
 
-28. **Workflow on pull requests** (GitHub Actions, or the same steps in the repository's CI) running `@smoke` (or `@regression` when quick), skipping pull requests from forks.
+28. **Workflow on pull requests** (GitHub Actions, or the same steps in the repository's CI) running `@smoke` (or `@regression` when quick), skipping pull requests from forks, on a runner pinned to an Ubuntu version the installed Playwright supports (`runs-on: ubuntu-24.04`; SKILL.md step 10.4 prints the supported versions).
+    - Risky: `ubuntu-latest` (it moves to versions Playwright doesn't support yet, and installing Chromium then fails), or a pinned version newer than the installed Playwright supports.
 29. **Browsers cached** by Playwright version; only the system packages installed when the cache hits.
 30. **Variables from the CI's secrets, by name.** The workflow holds names only; every variable the app needs is set, so nothing falls back to a committed env file with production values.
     - Risky: a value in the workflow file, or a committed env file with production values that the CI run falls back to.

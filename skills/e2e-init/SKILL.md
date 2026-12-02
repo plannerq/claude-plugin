@@ -62,6 +62,11 @@ Nothing else happens until there is a safe environment.
 5. **Record the decision** (the chosen environment, or the options given): as a comment on the item named in the input (`add_comment` after showing it), or, with no item, in the summary. Name the item by ID and title.
 6. **Production markers.** Agree with the person one or more strings that only production has: the production host (e.g. `app.example.com`) and, for a hosted database, its project ref or host. They aren't secrets. The config refuses to run when the base URL or the database or auth URL contains one of them (`${CLAUDE_SKILL_DIR}/templates/playwright.config.ts`).
 7. **Shared with people?** Note whether people also use the chosen environment (testers clicking around, demos, a team's shared test project), from the profile or by asking. Step 6 depends on it.
+8. **Migrations.** If the repository has database migrations (e.g. `supabase/migrations/`, `prisma/migrations/`, `db/migrate/`, `alembic/versions/`, Django `migrations/` folders, Drizzle or Knex migration folders), compare them with the chosen environment's database, **read only**: the migration tool's status command, with the test database's URL taken from its variable and never printed, e.g. `supabase migration list --db-url "$<VAR>"`, `prisma migrate status`, `rails db:migrate:status`, `python manage.py showmigrations`, `alembic current`. Never find out with a command that applies, resets or seeds anything (`db push`, `migrate dev`, `migrate deploy`, `db:migrate`, `upgrade`, `reset`).
+   - **Behind:** **name each missing migration** (file name or version) and say how many of the repository's the test database has (e.g. "32 of 34; missing: …"). **No test runs** until the test database has every migration: a run against an older schema fails for the wrong reason or passes against code that isn't there. Applying them is a migration against a shared database: give the profile's command for the test database (ask if it has none) and run it only after a yes, never against production. Setting up files may go on meanwhile.
+   - **Ahead** (the database has migrations the repository doesn't): name them and ask before going on; they may come from a branch that isn't merged.
+   - **Can't check** (no status command, the database URL variable isn't set yet, the database is paused or unreachable): say so and what is missing. The check runs again in step 8 before any test.
+   - **No migrations** in the repository: say so and go on.
 
 ## 4. Proposal
 
@@ -69,8 +74,9 @@ Show **one plan** and wait for a yes. Use the templates in this skill's `templat
 
 - **`playwright.config.*`** in the app's package:
   - base URL from an environment variable (the profile's name, e.g. `E2E_BASE_URL`), with the local URL as the default;
-  - `webServer` when testing locally: the dev command on its own port (so a normal dev server that may use production data is never reused), `reuseExistingServer: false`, and the test env file loaded so the server gets the test values;
-  - the production guard (step 3.6) and the list of variables that must be set;
+  - `webServer` when testing locally: the dev command on its own port (so a normal dev server that may use production data is never reused), `reuseExistingServer: false`, and the test env file loaded so the server gets the test values. Its `url` is a page that needs no sign-in (e.g. the sign-in page), not the bare base URL: an auth middleware answers a signed-out request for a protected page with an error (Clerk's `protect()` gives 404), and Playwright waits until its timeout;
+  - the production guard (step 3.6) and the list of variables that must be set (the auth provider's keys too);
+  - every name in the framework's env files (`.env`, `.env.local`, …) that the test run doesn't set emptied, so neither the dev server nor a test library (e.g. `@clerk/testing`, which loads `.env.local` and `.env`) falls back to them;
   - the run ID (`E2E_RUN_ID`), set once so every worker of a run shares it (step 6);
   - `retries` in CI only, `trace: 'on-first-retry'`, the HTML reporter (`open: 'never'`);
   - a `setup` project for login and the test projects depending on it.
@@ -99,11 +105,11 @@ Tests that make their own data and clean it up are reliable and safe to rerun. P
 
 1. **How to create records.** From step 1.4, pick the way the tests create what they need, in this order:
    - **The app's own API** (route handlers, server actions behind a route, a REST or GraphQL endpoint) with the signed-in role's session: the records get the same permissions and defaults as a user's.
-   - **The database or provider client the app uses**, with the **test environment's** keys from the test env file. Add its URL variable to the config's required list so the production guard checks it. A key that bypasses access rules (e.g. a service role key) stays in fixture code that runs in Node, never in the browser page.
+   - **The database or provider client the app uses**, with the **test environment's** keys from the test env file. Add its URL variable to the config's required list so the production guard checks it. A key that bypasses access rules (e.g. a service role key) stays in fixture code that runs in Node, never in the browser page, and goes out with Node's `fetch`, never Playwright's `request` (`page.request` or the `request` fixture): it sends the browser's user agent, and Supabase refuses a secret key from a browser (401 "Forbidden use of secret API key in browser"). Supabase's `sb_secret_…` keys go in the `apikey` header only, never in `Authorization` (the template's `secretFetch`).
    - **Seed code** only where it can create one record at a time. Never run a whole seed or reset script: it can wipe or overwrite records other people use.
    Say which you chose and why. If none works without changing app code, say so and propose the smallest option; app changes need their own yes.
 2. **Unique names per run.** Every record a test creates is named `e2e-<run id>-<label>-<worker>-<n>`. The config sets `E2E_RUN_ID` once per run (CI sets it from its run number), so parallel workers, parallel runs and reruns never collide, and leftovers are easy to recognise.
-3. **Clean up only what was created.** The fixture records the ID of everything it creates and, after each test, deletes those IDs, newest first (children before parents). A record already gone is fine. A delete that fails is reported in the test's annotations with its kind and ID; it doesn't fail the test. **Never** delete by searching for a name, a prefix or "all records of a kind". Leftovers from a crashed run keep their prefix and are listed for the person, not swept. If the person asks for a sweep anyway, it may delete only records that carry the `e2e-` prefix **and** belong to a test account or the test workspace, and it lists them for a yes before its first delete.
+3. **Clean up only what was created.** The fixture records the ID of everything it creates and, after each test, deletes those IDs, newest first (children before parents). A record already gone is fine. A delete that fails is printed in the run's output and added to the test's annotations, with its kind, ID and the error; it doesn't fail the test (annotations alone show only in the HTML report). **Never** delete by searching for a name, a prefix or "all records of a kind". Leftovers from a crashed run keep their prefix and are listed for the person, not swept. If the person asks for a sweep anyway, it may delete only records that carry the `e2e-` prefix **and** belong to a test account or the test workspace, and it lists them for a yes before its first delete.
 4. **Where records live.** In the role's test workspace or organisation, owned by the test account, so they never show up in someone else's workspace.
 5. **Shared environment** (step 3.7): if people use it too, say so plainly and propose tests that only touch their own records: they never edit or delete a record they didn't create, never expect a list to be empty or to have a given number of rows, and find their records by the unique name. Two CI runs at once share the environment the same way.
 6. **Show the proposal:** the fixture file with its first helpers (only for the kinds of records the smoke test or the person's first test cases need; `/plannerq:e2e` adds more later), any config change (the data client's URL variable in the required list), and the conventions section (step 7). Wait for a yes, then write it.
@@ -121,11 +127,12 @@ Write a short `e2e/README.md` from `${CLAUDE_SKILL_DIR}/templates/conventions.md
 
 1. Write one `@smoke` test from `${CLAUDE_SKILL_DIR}/templates/smoke.spec.ts`: open the app signed in as one role and see the home page (an element found by role or label that only signed-in users see).
 2. **Check the variables before running.** Run a command that loads the test env file the way the config does and prints only the **names** of the agreed variables that are missing, e.g. `node -e "require('dotenv').config({ path: '<file>', quiet: true }); for (const n of [<names>]) if (!process.env[n]) console.log(n)"`. If any is missing, **name each one and stop**: say where to set it (the test env file or the shell) and to run the skill again. Never print a value.
-3. **Install browsers** if needed (after the yes from step 4).
-4. **Run** `test:e2e:smoke`. Read the result from the report: passed, failed, flaky (passed only on a retry) or skipped.
-5. **Fix until it passes:** the config, the login setup and the test, never by weakening the assertion or by pointing at another environment. If the failure is outside the setup (the environment is paused or down, a test account doesn't exist, the app is broken), say what you found and stop.
-6. **Check the test data helpers** as step 6.7 says, if they were added.
-7. **Report the results exactly**, with the failing step and error when something didn't pass.
+3. **Check the migrations again** as step 3.8 says, now that the variables are set. If any is missing, **name each one and stop** before running a test; run the smoke test only once the check shows none missing (applied after a yes). If it still can't be checked, say why and ask whether to run anyway.
+4. **Install browsers** if needed (after the yes from step 4).
+5. **Run** `test:e2e:smoke`. Read the result from the report: passed, failed, flaky (passed only on a retry) or skipped.
+6. **Fix until it passes:** the config, the login setup and the test, never by weakening the assertion or by pointing at another environment. If the failure is outside the setup (the environment is paused or down, a test account doesn't exist, the app is broken), say what you found and stop.
+7. **Check the test data helpers** as step 6.7 says, if they were added.
+8. **Report the results exactly**, with the failing step and error when something didn't pass.
 
 ## 9. Profile and docs (ask first)
 
@@ -143,6 +150,13 @@ Last, ask on its own: "Run the e2e tests on every pull request?" If the person s
    - **Preview deployments** the host reports to GitHub (Vercel, Netlify): only if each preview uses a test database (the gate, step 3). The workflow runs on `deployment_status` when the state is `success` (so it waits until the preview is up) and takes the base URL from `github.event.deployment_status.environment_url`; the config skips `webServer` for a non-local URL. Protected previews need the host's bypass token as a secret (e.g. Vercel's `VERCEL_AUTOMATION_BYPASS_SECRET`), sent to the preview host only. If the host doesn't report deployments to GitHub, use the dev server instead.
 4. **Propose the workflow** from `${CLAUDE_SKILL_DIR}/templates/e2e.yml` as `.github/workflows/e2e.yml`, adapted to the package manager, the app's folder and the agreed names. It:
    - runs on pull requests (or `deployment_status` for previews), skips pull requests from forks (they get no secrets) and cancels an older run of the same branch;
+   - runs on a **pinned** runner, never `ubuntu-latest`: GitHub moves it to new Ubuntu versions before Playwright supports them, and then installing Chromium fails before any test runs. Pick the newest GitHub-hosted `ubuntu-NN.NN` runner among the Ubuntu versions the installed Playwright supports, which this prints from the app's folder:
+
+     ```bash
+     node -e "const p=require('path'),fs=require('fs');let r=require.resolve('@playwright/test/package.json');for(const n of ['playwright','playwright-core'])r=require.resolve(n+'/package.json',{paths:[p.dirname(r)]});const s=new Set();(function w(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){const q=p.join(d,f.name);if(f.isDirectory())w(q);else if(f.name.endsWith('.js'))for(const m of fs.readFileSync(q,'utf8').matchAll(/ubuntu(\d+\.\d+)-x64/g))s.add(m[1])}})(p.join(p.dirname(r),'lib'));console.log([...s].sort().join(' '))"
+     ```
+
+     If it prints nothing, say so and ask which version to pin. Tell the person to check the pin again when they upgrade Playwright;
    - installs dependencies with the package manager's cache, and Chromium with the browser cache (`~/.cache/ms-playwright`, keyed by the Playwright version), installing only the system packages when the cache hits;
    - takes every variable from repository secrets **by name**, the same name on both sides (`E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}`), and sets `E2E_RUN_ID` from the run number;
    - runs the tests from item 2;
@@ -156,7 +170,7 @@ Last, ask on its own: "Run the e2e tests on every pull request?" If the person s
 One short summary:
 
 - **Mode:** setup or check.
-- **Environment:** the one chosen and why it is safe, whether people share it, the production markers, and where the decision is recorded (item by ID and title, or here).
+- **Environment:** the one chosen and why it is safe, whether people share it, the production markers, whether its database has every migration (or which are missing), and where the decision is recorded (item by ID and title, or here).
 - **Added or changed:** files, scripts, packages, browsers, `.gitignore` entries (in check mode: the items fixed and the items left as they were).
 - **Login:** the recipe, the roles and the variable names.
 - **Test data:** how records are created, the helpers added and the result of their check, or that the person declined.

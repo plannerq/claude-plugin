@@ -2,6 +2,41 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.23.5 (2026-12-02)
+
+- **`/plannerq:e2e-init` pins the CI runner** to an Ubuntu version the installed Playwright supports. The workflow template ran on `ubuntu-latest`, and when GitHub moved it to Ubuntu 26.04, "Install Chromium" failed with Playwright 1.59 ("does not support chromium on ubuntu26.04-x64") before any test ran.
+  - The template now has `runs-on: ubuntu-24.04`. When proposing the workflow, the skill lists the Ubuntu versions the installed Playwright supports (a `node -e` command run from the app's folder) and pins the newest GitHub-hosted runner among them, and tells the person to check the pin again when they upgrade Playwright.
+  - Check mode reports `ubuntu-latest`, or a pin newer than Playwright supports, as risky (checklist item 28).
+- `scripts/check.sh`: the template must pin `ubuntu-NN.NN`, and SKILL.md and the checklist must keep the pin rule.
+
+## 0.23.4 (2026-12-02)
+
+- **`/plannerq:e2e-init`: cleanup with a secret key works, and a failed cleanup shows (PQ-206).** On PlannerQ, Supabase refused every cleanup with 401 "Forbidden use of secret API key in browser": the fixture template's only way to call an API was `page.request`, which sends the browser's user agent. Six records stayed behind and the list output didn't say so.
+  - The fixture template has a `secretFetch` helper: a key that bypasses access rules goes out with Node's `fetch`, never `page.request` or the `request` fixture. Supabase's `sb_secret_…` keys go in `apikey` only, never in `Authorization` (a legacy `service_role` key goes in both). Step 6 says the same.
+  - A failed cleanup is printed in the run's output (`console.error`) as well as added to the test's annotations, which only the HTML report shows. It still doesn't fail the test.
+  - Check mode flags a secret key sent through Playwright's `request`, an `sb_secret_` key in `Authorization`, and cleanup failures that are only annotated, as risky.
+- `scripts/check.sh`: the fixture template must send secret keys with Node's `fetch`, keep `sb_secret_` keys in `apikey` and print failed cleanups; step 6 must say so.
+
+## 0.23.3 (2026-12-02)
+
+- **`/plannerq:e2e-init`: the gate checks that the test database has every migration (PQ-204).** A run went through with 2 of 34 migrations missing, noticed only later by hand.
+  - Where the repository has migrations, the gate (step 3.8) compares them with the chosen environment's database, read only, with the migration tool's status command (e.g. `supabase migration list --db-url "$<VAR>"`, `prisma migrate status`), never with one that applies, resets or seeds. It names each missing migration ("32 of 34; missing: …"), and no test runs until they are applied: that is a migration against a shared database, so only after a yes and never against production. Migrations the database has and the repository doesn't are named and asked about. When it can't check yet (the URL variable isn't set, the database is paused), it says so.
+  - The smoke test step checks again once the variables are set, before any test runs. Check mode flags a test database that is behind as risky, and the summary says whether every migration is there.
+- `scripts/check.sh`: e2e-init must keep the read-only migration check, name missing migrations, run no test while they are missing and apply them only after a yes.
+
+## 0.23.2 (2026-12-02)
+
+- **`/plannerq:e2e-init`: nothing falls back to `.env` or `.env.local` (PQ-202).** `@clerk/testing`'s `clerkSetup()` loads `.env.local` and `.env` by default and takes every value the test run hasn't set from them; it also prefers `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` over `CLERK_PUBLISHABLE_KEY`, so a production key in `.env` beat the test key the old recipe copied to `CLERK_PUBLISHABLE_KEY`.
+  - The Clerk recipe (`references/login.md`) warns about this and calls `clerkSetup({ dotenv: false, publishableKey, secretKey })` with the keys from `requireEnv`, under the name the app reads (no copy to a second name). An emptied `CLERK_API_URL` makes `clerkSetup()` fail with `Invalid URL`, so the recipe says to set it for the test run when the env files have it.
+  - The config template empties every name in the framework's env files (`FALLBACK_ENV_FILES`: `.env`, `.env.local`, `.env.development`, `.env.development.local`) that the test run doesn't set, so neither the dev server nor a test library can fill it in from them. Its comments ask for the auth provider's keys in the required list and Clerk's `pk_live_` / `sk_live_` as production markers.
+  - Check mode flags env files whose names the config doesn't empty, and `clerkSetup()` with its defaults, as risky.
+- `scripts/check.sh`: the config template must keep emptying the env files' names, and the Clerk recipe must keep `dotenv: false` and its warning.
+
+## 0.23.1 (2026-12-02)
+
+- **`/plannerq:e2e-init`: the dev server no longer times out behind a sign-in.** The config template's `webServer` waited on the base URL. Where `/` needs a sign-in, an auth middleware answers Playwright's signed-out check with an error (Clerk's `protect()` gives 404), which Playwright reads as "not up yet", so the run stopped with "Timed out waiting … from config.webServer". It now waits on a page that needs no sign-in (e.g. the sign-in page) and says why; the setup step and the check-mode checklist say the same.
+- `scripts/check.sh`: the template must not wait on the bare base URL.
+
 ## 0.23.0 (2026-12-02)
 
 - **`/plannerq:epic` resumes a run that stopped.** Run again on an epic whose stories still start with `` `epic: pending` `` (closed session, outage, stopped on purpose), it says how many are written and pending ("3 of 7 stories written, 4 pending") and asks one yes, so two runs never write the same stories. It doesn't ask the outline questions or show the outline again: the stubs and the epic's Decisions hold them.
