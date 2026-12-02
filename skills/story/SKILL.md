@@ -36,7 +36,7 @@ If the person says to write it as one story anyway, do so; it fails "fits one pu
 
 ## Steps
 
-1. **Read.** For an ID: `get_item` on it, its parent, and its linked items; `list_items` with `parent` for its siblings. An epic ID → hand over (above). For an idea: `list_items` with `text` to find stories that already cover it; if one does, offer to refine that one instead. An idea that needs several stories → hand over (above).
+1. **Read.** For an ID: `get_item` on it, its parent, and its linked items; `list_items` with `parent` for its siblings. An epic ID → hand over (above). **A pending stub** (its description starts with `` `epic: pending` ``): change nothing and stop. Say that `/plannerq:epic` planned it and is either still writing it or stopped, and suggest `/plannerq:epic <parent ID>`, which writes only that epic's pending stories (wait if a run is still open). This is not a handover: don't start it. For an idea: `list_items` with `text` to find stories that already cover it; if one does, offer to refine that one instead. An idea that needs several stories → hand over (above).
 2. **Look at the code** only as far as needed to know what exists today (screens, data, permissions), so the story fits the product. Check feasibility against the profile's stack.
 3. **Ask** up to 5 questions, only where the answer changes the story: who the user is, why they need it, limits, permissions, data. Ask them together, not one by one. If the person can't answer, the question goes under "Open questions".
 4. **Draft** the story from `${CLAUDE_SKILL_DIR}/templates/story.md`, by the rules.
