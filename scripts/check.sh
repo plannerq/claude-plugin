@@ -5,9 +5,10 @@ cd "$(dirname "$0")/.."
 
 fail=0
 err() { echo "FAIL: $*" >&2; fail=1; }
+need() { grep -q -- "$2" "$1" || err "$1 has lost a rule: $3"; }
 
 OFFICIAL_MCP="https://app.plannerq.com/mcp"
-SKILLS="pick fix pr story epic test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile review security-review"
+SKILLS="pick fix pr flow story epic test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile review security-review"
 
 # JSON files parse.
 for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json .mcp.json hooks/hooks.json; do
@@ -46,8 +47,9 @@ for d in skills/*/; do
   case " $SKILLS " in *" $s "*) ;; *) err "skills/$s is not in the list in scripts/check.sh" ;; esac
 done
 
-# Typed-only skills: pick creates branches; pr pushes and opens PRs; manual-init writes a whole manual.
-for s in pick pr manual-init; do
+# Typed-only skills: pick creates branches; pr pushes and opens PRs; flow runs every step without asking;
+# manual-init writes a whole manual.
+for s in pick pr flow manual-init; do
   grep -qx 'disable-model-invocation: true' "skills/$s/SKILL.md" || err "$s must have disable-model-invocation: true"
 done
 
@@ -56,6 +58,34 @@ for s in pick fix; do
   grep -q 'gh pr create' "skills/$s/SKILL.md" && err "skills/$s/SKILL.md opens a pull request (gh pr create); that is /plannerq:pr's step"
   grep -q 'Stop before the pull request' "skills/$s/SKILL.md" || err "skills/$s/SKILL.md must stop before the pull request"
 done
+
+# flow runs the whole flow without check-ins, but never merges or deploys, files no items, stops for manual
+# testing and at its gates, and records every stop on the item.
+fl=skills/flow/SKILL.md
+if grep -rn 'gh pr merge' skills rules; then
+  err "a skill merges a pull request (gh pr merge, above); merging is always the person's"
+fi
+need $fl '^\*\*Typing this command is the person'"'"'s yes\*\* for every step it runs for this item' 'typing it is the yes, for this item only'
+need $fl '\*\*It is never a yes for:\*\* merging, deploying, a migration against a shared database, anything in production, a force-push, filing items' 'what typing it never allows'
+need $fl '\*\*It never merges\*\*' 'never merges'
+need $fl '^- \*\*Never merge\*\* a pull request' 'never merges (guardrail)'
+need $fl '^- \*\*It files no items\*\*' 'files no items'
+need $fl '^- \*\*Story:\*\* `pick` → `test-cases`.*→ \*\*stop for manual testing\*\* → on the next run: `e2e` → `review` → `pr`' "a story's steps with the manual testing stop"
+need $fl '^- \*\*Bug:\*\* `fix` → `review` → `pr`\. No test cases, no manual testing stop' "a bug's steps"
+need $fl '^- \*\*Manual testing stop:\*\*.*The flow never runs the cases and never moves them' 'the manual testing stop'
+need $fl '\*\*The plan isn'"'"'t waited on:\*\* save it as a comment on the item.*\*\*before any code\*\*' 'the plan saved before any code'
+need $fl 'keep every finding \*\*within the item'"'"'s scope\*\*.*\*\*left for the PR body\*\*' 'review findings: fix in scope, list the rest'
+need $fl '^## Gates' '## Gates'
+for g in '1\. \*\*Not ready:\*\*' '2\. \*\*Blocked:\*\*' '3\. \*\*Uncommitted changes\*\*' '5\. \*\*A public report:\*\*' '8\. \*\*The plan needs\*\*' '10\. \*\*Behaviour looks wrong:\*\*' '11\. \*\*Checks still fail\*\*' '13\. \*\*A criterion isn'"'"'t met\*\*' '16\. \*\*Manual testing is due\*\*'; do
+  need $fl "^$g" "the gate $g"
+done
+need $fl '^Before the first step, every run (nothing has changed yet' 'readiness and blockers before anything changes'
+need $fl '^## The record' '## The record'
+need $fl '^At every stop and at the end, \*\*one comment on the item\*\*' 'a comment at every stop'
+need $fl '^## Where to start' '## Where to start (resume)'
+need $fl '^The flow runs one item at a time\. \*\*Change nothing\*\*' 'an epic changes nothing'
+need rules/standard-rules.md '`pick`, `pr`, `flow` and `manual-init` run only when typed' 'flow runs only when typed'
+need rules/standard-rules.md 'tell the person to type `/plannerq:pr <ID>` or `/plannerq:flow <ID>`' 'tell the person to type flow'
 
 # Skills Claude must be able to pick by itself: test-cases-init is the route for projects with no stories,
 # e2e-init the route for projects with no Playwright setup, epic the route for features with several stories.
@@ -74,7 +104,6 @@ grep -q 'skip every step about area cases: the skill works as before' skills/tes
 
 # Every skill ends with the next step: named, never started, and never one that is already done. The order
 # and the "already done" checks live in rules/next-step.md; the short form is standard rule 11.
-need() { grep -q -- "$2" "$1" || err "$1 has lost a rule: $3"; }
 ns=rules/next-step.md
 for s in $SKILLS; do
   need "skills/$s/SKILL.md" '\*\*Next step\*\*, by `\${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started' 'the next step line, by rules/next-step.md, named and never started'

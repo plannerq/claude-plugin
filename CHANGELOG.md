@@ -2,6 +2,18 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.21.0 (2026-12-02)
+
+- **New `/plannerq:flow <ID>`: the whole flow for one item without check-ins.** Runs only when typed; typing it is the yes for every step it runs for that item, including pushing its branch and opening or updating its pull request. It never merges, deploys, runs a migration against a shared database, touches production or force-pushes.
+  - **Steps**, each by its own skill's `SKILL.md`, the heavy ones in subagents one at a time: a story goes `pick` → `test-cases` → **stop for manual testing**, and on the next run `e2e` → `review` → `pr`; a task `pick` → `review` → `pr`; a bug `fix` → `review` → `pr`. `e2e` is passed over, and named in the summary, when the project has no e2e setup or nothing to automate.
+  - **Overrides** stand in for the person's answers: the plan is saved as a `**Flow: plan**` comment before any code instead of being waited on; test cases are saved without the show-and-revise round (an area case is extended by a new case under the story, and an area case update waits for the person); review findings within the item's scope are fixed and the checks run again, the rest are listed in the PR body. **It files no items.**
+  - **Gates:** it stops and hands back when the item isn't ready, is blocked, is someone else's or is a public report (those go to `/plannerq:fix`), there are uncommitted changes or open kept findings, the plan needs something in "things not to touch", a shared migration, a deploy or production, a command is missing, behaviour looks wrong, checks still fail, git or GitHub refuses, a criterion isn't met, a question isn't covered, a PlannerQ write is refused, or manual testing is due.
+  - **Resume:** every run finds the first unfinished step by `rules/next-step.md` and its own comments, so a run stopped at a gate, or interrupted, carries on from there.
+  - **Record:** at every stop and at the end, one `**Flow**` comment on the item with the steps done, where it stopped and why, what to do next and the PR link.
+  - **An epic:** lists its stories as `pick` does, with `/plannerq:flow <story ID>` for the first one, and changes nothing.
+- Standard rules: `flow` is in the skill list and runs only when typed; asked in plain words to do an item end to end, Claude tells you to type it.
+- `scripts/check.sh`: `flow` must stay typed-only, never merge, keep its gates, its manual testing stop and its record, and file no items. No skill may run `gh pr merge`.
+
 ## 0.20.0 (2026-12-01)
 
 - **Items are named as ID and title in quotes:** `PLN-12 "Export to CSV"`, for every item type, in messages to the person and in text written to PlannerQ. Standard rule 9, its copies in the `story` and `test-cases` rules, and every example and template have the new form.
