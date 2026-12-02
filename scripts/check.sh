@@ -292,6 +292,14 @@ need skills/e2e-init/checklist.md 'test database is behind the repository'"'"'s 
 grep -q '^- \*\*Never delete data the tests didn'"'"'t create\.\*\*' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its rule (- **Never delete data the tests didn't create.**)"
 grep -q '^## 6\. Test data' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its test data step (## 6. Test data)"
 grep -q 'Never delete by searching for a name, a prefix or all records of a kind' skills/e2e-init/templates/fixtures.ts || err "skills/e2e-init/templates/fixtures.ts must remove only the records it created"
+# A secret key goes out with Node's fetch (Playwright's request sends the browser's user agent and
+# Supabase refuses it), sb_secret_ keys in apikey only; a failed cleanup shows in the run's output.
+grep -q 'await fetch(' skills/e2e-init/templates/fixtures.ts || err "skills/e2e-init/templates/fixtures.ts must send a secret key with Node's fetch"
+grep -q 'never with `page.request` or the `request` fixture' skills/e2e-init/templates/fixtures.ts || err "skills/e2e-init/templates/fixtures.ts must keep secret keys out of Playwright's request"
+grep -q 'sb_secret_… keys go in `apikey` only' skills/e2e-init/templates/fixtures.ts || err "skills/e2e-init/templates/fixtures.ts must put sb_secret_ keys in apikey only"
+grep -q 'console.error(`cleanup failed' skills/e2e-init/templates/fixtures.ts || err "skills/e2e-init/templates/fixtures.ts must print a failed cleanup, not only annotate it"
+grep -q "with Node's \`fetch\`, never Playwright's \`request\`" skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md's test data step must send secret keys with Node's fetch"
+grep -q 'printed in the run.s output' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md's test data step must print failed cleanups"
 grep -q 'the skill never sets them' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md must say the skill never sets CI secrets"
 grep -q '\*\*The skill never sets a secret and never prints a value\.\*\*' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md's CI step must list secret names only and never set one"
 grep -q "\*\*don't write a file\.\*\*" skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md's CI step must describe the steps, not write a file, for a CI other than GitHub Actions"

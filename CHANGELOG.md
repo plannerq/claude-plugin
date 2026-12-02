@@ -2,6 +2,14 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.23.4 (2026-12-02)
+
+- **`/plannerq:e2e-init`: cleanup with a secret key works, and a failed cleanup shows (PQ-206).** On PlannerQ, Supabase refused every cleanup with 401 "Forbidden use of secret API key in browser": the fixture template's only way to call an API was `page.request`, which sends the browser's user agent. Six records stayed behind and the list output didn't say so.
+  - The fixture template has a `secretFetch` helper: a key that bypasses access rules goes out with Node's `fetch`, never `page.request` or the `request` fixture. Supabase's `sb_secret_…` keys go in `apikey` only, never in `Authorization` (a legacy `service_role` key goes in both). Step 6 says the same.
+  - A failed cleanup is printed in the run's output (`console.error`) as well as added to the test's annotations, which only the HTML report shows. It still doesn't fail the test.
+  - Check mode flags a secret key sent through Playwright's `request`, an `sb_secret_` key in `Authorization`, and cleanup failures that are only annotated, as risky.
+- `scripts/check.sh`: the fixture template must send secret keys with Node's `fetch`, keep `sb_secret_` keys in `apikey` and print failed cleanups; step 6 must say so.
+
 ## 0.23.3 (2026-12-02)
 
 - **`/plannerq:e2e-init`: the gate checks that the test database has every migration (PQ-204).** A run went through with 2 of 34 migrations missing, noticed only later by hand.

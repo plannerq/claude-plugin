@@ -55,6 +55,7 @@ Setup mode builds every item; check mode reports each one as **present**, **miss
 24. **Unique names per run:** a run ID set once per run (`E2E_RUN_ID`, from the CI run number in CI) in every name the tests create.
 25. **Cleanup deletes only what was created:** the IDs the fixture recorded, never a search by name or prefix.
     - Risky: cleanup or a "reset" that deletes by name pattern, truncates tables or runs a seed or reset script.
+    - Risky: a secret or service role key sent with Playwright's `request` (`page.request` or the `request` fixture) instead of Node's `fetch` (Supabase refuses it from a browser user agent, so records stay behind), or a Supabase `sb_secret_…` key in an `Authorization` header; a failed cleanup that only goes into the test's annotations and isn't printed in the run's output.
 26. **Shared environment respected:** where people use the environment too, tests touch only their own records and don't expect empty lists or exact counts.
 
 ## Flaky tests
