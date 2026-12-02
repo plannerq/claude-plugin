@@ -65,7 +65,8 @@ Setup mode builds every item; check mode reports each one as **present**, **miss
 
 ## CI
 
-28. **Workflow on pull requests** (GitHub Actions, or the same steps in the repository's CI) running `@smoke` (or `@regression` when quick), skipping pull requests from forks.
+28. **Workflow on pull requests** (GitHub Actions, or the same steps in the repository's CI) running `@smoke` (or `@regression` when quick), skipping pull requests from forks, on a runner pinned to an Ubuntu version the installed Playwright supports (`runs-on: ubuntu-24.04`; SKILL.md step 10.4 prints the supported versions).
+    - Risky: `ubuntu-latest` (it moves to versions Playwright doesn't support yet, and installing Chromium then fails), or a pinned version newer than the installed Playwright supports.
 29. **Browsers cached** by Playwright version; only the system packages installed when the cache hits.
 30. **Variables from the CI's secrets, by name.** The workflow holds names only; every variable the app needs is set, so nothing falls back to a committed env file with production values.
     - Risky: a value in the workflow file, or a committed env file with production values that the CI run falls back to.

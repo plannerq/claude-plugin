@@ -150,6 +150,13 @@ Last, ask on its own: "Run the e2e tests on every pull request?" If the person s
    - **Preview deployments** the host reports to GitHub (Vercel, Netlify): only if each preview uses a test database (the gate, step 3). The workflow runs on `deployment_status` when the state is `success` (so it waits until the preview is up) and takes the base URL from `github.event.deployment_status.environment_url`; the config skips `webServer` for a non-local URL. Protected previews need the host's bypass token as a secret (e.g. Vercel's `VERCEL_AUTOMATION_BYPASS_SECRET`), sent to the preview host only. If the host doesn't report deployments to GitHub, use the dev server instead.
 4. **Propose the workflow** from `${CLAUDE_SKILL_DIR}/templates/e2e.yml` as `.github/workflows/e2e.yml`, adapted to the package manager, the app's folder and the agreed names. It:
    - runs on pull requests (or `deployment_status` for previews), skips pull requests from forks (they get no secrets) and cancels an older run of the same branch;
+   - runs on a **pinned** runner, never `ubuntu-latest`: GitHub moves it to new Ubuntu versions before Playwright supports them, and then installing Chromium fails before any test runs. Pick the newest GitHub-hosted `ubuntu-NN.NN` runner among the Ubuntu versions the installed Playwright supports, which this prints from the app's folder:
+
+     ```bash
+     node -e "const p=require('path'),fs=require('fs');let r=require.resolve('@playwright/test/package.json');for(const n of ['playwright','playwright-core'])r=require.resolve(n+'/package.json',{paths:[p.dirname(r)]});const s=new Set();(function w(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){const q=p.join(d,f.name);if(f.isDirectory())w(q);else if(f.name.endsWith('.js'))for(const m of fs.readFileSync(q,'utf8').matchAll(/ubuntu(\d+\.\d+)-x64/g))s.add(m[1])}})(p.join(p.dirname(r),'lib'));console.log([...s].sort().join(' '))"
+     ```
+
+     If it prints nothing, say so and ask which version to pin. Tell the person to check the pin again when they upgrade Playwright;
    - installs dependencies with the package manager's cache, and Chromium with the browser cache (`~/.cache/ms-playwright`, keyed by the Playwright version), installing only the system packages when the cache hits;
    - takes every variable from repository secrets **by name**, the same name on both sides (`E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}`), and sets `E2E_RUN_ID` from the run number;
    - runs the tests from item 2;

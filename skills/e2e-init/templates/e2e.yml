@@ -21,7 +21,9 @@ jobs:
   e2e:
     # Pull requests from forks get no secrets: skip them instead of failing.
     if: github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    # Pinned, never ubuntu-latest: that moves to new Ubuntu versions before Playwright supports them.
+    # The newest GitHub runner the installed Playwright supports; check again when Playwright is upgraded.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       # Test data names start with e2e-<run id>-, so parallel runs and reruns never collide.

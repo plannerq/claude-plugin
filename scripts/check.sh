@@ -305,6 +305,10 @@ grep -q '\*\*The skill never sets a secret and never prints a value\.\*\*' skill
 grep -q "\*\*don't write a file\.\*\*" skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md's CI step must describe the steps, not write a file, for a CI other than GitHub Actions"
 grep -q '^  pull_request:' skills/e2e-init/templates/e2e.yml || err "skills/e2e-init/templates/e2e.yml must run on pull requests"
 grep -q 'if: failure()' skills/e2e-init/templates/e2e.yml || err "skills/e2e-init/templates/e2e.yml must upload the report and traces on failure"
+# The runner is pinned: ubuntu-latest moves to versions the installed Playwright may not support.
+grep -qE '^    runs-on: ubuntu-[0-9]+\.[0-9]+$' skills/e2e-init/templates/e2e.yml || err "skills/e2e-init/templates/e2e.yml must pin the runner to an Ubuntu version (runs-on: ubuntu-NN.NN), not ubuntu-latest"
+need skills/e2e-init/SKILL.md 'Ubuntu versions the installed Playwright supports' 'pin the CI runner to an Ubuntu version Playwright supports'
+need skills/e2e-init/checklist.md '`ubuntu-latest`' 'an unpinned CI runner is risky'
 if grep -nE '^\s+[A-Z_]+: [^$<]' skills/e2e-init/templates/e2e.yml | grep -v 'E2E_RUN_ID'; then
   err "skills/e2e-init/templates/e2e.yml sets a variable to something other than a secret (above)"
 fi
