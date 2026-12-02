@@ -253,6 +253,12 @@ need $e2e '\*\*For each check marked as expected to fail in step 7\*\*, also whe
 need skills/pr/SKILL.md 'ends in `(expected to fail: <bug ID> "<bug title>")` (older comments have the title without quotes)' 'showing expected failures in the PR body, in both forms'
 need skills/pr/templates/pr-body.md 'expected to fail: <bug ID> "<bug title>"' 'showing expected failures in the PR body'
 need $e2e 'also one split off in step 7' 'a split-off failure keeps an area case open'
+# One green run isn't enough: new and changed tests run again with --repeat-each before Done is offered, and
+# every test.fail() test's error is read and compared with its bug (PQ-207).
+need $e2e '\*\*Run new and changed tests several times\*\*.*--repeat-each=3 --retries=0' 'repeating new tests before saying they pass'
+need $e2e '\*\*Check why each `test.fail()` test failed\*\*.*`errorLocation`' 'checking why a test.fail() test failed'
+need $e2e 'After the repeated runs of step 6' 'offering Done only after the repeats'
+need $e2e 'failed for another reason than its bug' 'a test.fail() test that failed for another reason keeps its case open'
 
 # e2e-init never runs against production: the gate comes before any change, and secrets stay names only.
 grep -q '^## 3\. Environment: the gate' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its environment gate (## 3. Environment: the gate)"
@@ -265,7 +271,28 @@ grep -q 'reuseExistingServer: false' skills/e2e-init/templates/playwright.config
 if grep -nE '^\s*url: (baseURL|`\$\{baseURL\}`),?\s*$' skills/e2e-init/templates/playwright.config.ts; then
   err "skills/e2e-init/templates/playwright.config.ts waits on the base URL (above); wait on a page that needs no sign-in"
 fi
-grep -qF 'url: `${baseURL}<page that needs no sign-in' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts must wait on a page that needs no sign-in"
+grep -qF 'url: `${base.origin}<page that needs no sign-in' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts must wait on a page that needs no sign-in"
+# The config template, loaded for several base URLs: a local base URL's port is the dev server's port (PQ-200).
+node scripts/check-config-template.mjs >&2 || err "skills/e2e-init/templates/playwright.config.ts: scripts/check-config-template.mjs failed (above)"
+grep -q 'E2E_PORT' skills/e2e-init/templates/playwright.config.ts && err "skills/e2e-init/templates/playwright.config.ts sets the server port apart from the base URL (E2E_PORT)"
+need skills/e2e-init/SKILL.md "the dev command on \*\*the base URL's port\*\*" 'the dev server starts on the base URL'"'"'s port'
+# A dev server compiles routes on first visit: one worker and longer timeouts with it (PQ-203; the script
+# above checks the template's values).
+need skills/e2e-init/SKILL.md '\*\*time for first-visit compiles\*\*.*\*\*one worker\*\*, 60 s per test, 120 s for the login setup' 'time for first-visit compiles with a dev server'
+need skills/e2e-init/checklist.md "Playwright's default timeouts.*several workers against such a dev server" 'check mode flags default timeouts with a dev server'
+
+# Every `playwright install` first deletes the cached browser builds no Playwright installation references
+# any more ("Removing unused browser"): skip it when the build is there, else name what it would remove (PQ-205).
+need skills/e2e-init/SKILL.md '`playwright install --dry-run chromium`' 'checking for the browser build before installing'
+need skills/e2e-init/SKILL.md 'PLAYWRIGHT_SKIP_BROWSER_GC=1' 'keeping other builds with PLAYWRIGHT_SKIP_BROWSER_GC'
+need skills/e2e-init/SKILL.md '^4\. \*\*Install browsers\*\* only if step 4 found the build missing' 'installing only a missing build'
+
+# Saved sessions stay out of git also in a monorepo package: a .gitignore pattern with a slash in the middle
+# (playwright/.auth/) matches only next to that .gitignore, so the entry is **/playwright/.auth/, and the
+# skill checks with git check-ignore once the login setup has saved its files (PQ-201).
+need skills/e2e-init/SKILL.md '^- \*\*`.gitignore`:\*\* `\*\*/playwright/.auth/`' 'the .gitignore entry **/playwright/.auth/'
+need skills/e2e-init/checklist.md '^14\. \*\*`.gitignore`:\*\* `\*\*/playwright/.auth/`' 'check mode expects **/playwright/.auth/'
+need skills/e2e-init/SKILL.md '^6\. \*\*Check that the saved sessions are ignored\*\*.*`git check-ignore -v`' 'checking the saved sessions with git check-ignore'
 grep -q 'a page that needs no sign-in' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md must say webServer waits on a page that needs no sign-in"
 grep -q 'needs no sign-in' skills/e2e-init/checklist.md || err "skills/e2e-init/checklist.md must check that webServer waits on a page that needs no sign-in"
 

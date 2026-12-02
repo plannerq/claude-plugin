@@ -2,6 +2,44 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.23.10 (2026-12-02)
+
+- **`/plannerq:e2e` repeats new tests before Done and checks why a `test.fail()` test failed (PQ-207).** Automating PQ-117's cases on PlannerQ, 9 cases looked ready after one run, but repeats showed two flaky tests; and in 2 of 3 full runs a `test.fail()` test failed for another bug than the one it names, while the run was green. Playwright counts any error after `test.fail()` as the expected failure, and its list output doesn't show that error.
+  - Once new or changed tests pass, step 6 runs them again with `--repeat-each=3 --retries=0`. A test that fails in any repeat is flaky and doesn't count as passing.
+  - In every run, each `test.fail()` test's `errorLocation` and message are read from the JSON reporter. Only a failure at the assertion its mark is for, with the result its bug describes, is the expected one; anything else is a failing test, and the run isn't green. A `test.fail()` above earlier steps is moved right before the failing assertion.
+  - Step 8 offers area cases for Done only after the repeats, and only those whose tests passed in every run.
+- `scripts/check.sh`: e2e must keep the repeats, the `test.fail()` error check and offering Done only after the repeats.
+
+## 0.23.9 (2026-12-02)
+
+- **`/plannerq:e2e-init` says when installing Chromium would remove other browser builds (PQ-205).** Every `playwright install`, also one with nothing to download, first deletes the builds in the shared cache (`~/.cache/ms-playwright`) that no Playwright installation on the machine still references. On PlannerQ it removed two builds ("Removing unused browser") and the proposal hadn't said so.
+  - Before proposing an install, the skill runs `playwright install --dry-run chromium` (changes nothing). If the build's folders are there, it proposes no install.
+  - Otherwise it compares the cache with `playwright install --list`, names the folders the install would remove, and offers to keep them by installing with `PLAYWRIGHT_SKIP_BROWSER_GC=1`. The smoke test step installs only a missing build, as agreed, and reports any "Removing unused browser" lines.
+  - Check mode checks the browsers with `--dry-run`, never by installing.
+- `scripts/check.sh`: e2e-init must keep the dry-run check, the `PLAYWRIGHT_SKIP_BROWSER_GC` offer and installing only a missing build.
+
+## 0.23.8 (2026-12-02)
+
+- **`/plannerq:e2e-init` allows for first-visit compiles (PQ-203).** The config template kept Playwright's defaults, which don't fit a dev server that compiles each route on its first visit: on PlannerQ (`next dev`) `/dashboard` took 26 s to compile, so the first sign-in ran into the 30 s test timeout, and with 6 workers sharing one dev server page loads ran into a 60 s timeout.
+  - With the dev server it starts, the template now sets one worker, 60 s per test, 120 s for the login setup project and 10 s per assertion, with the reason in a comment. Against a built app or a deployed URL it keeps Playwright's defaults. The proposal says the same, and that these values are never raised later to hide a slow or flaky test.
+  - Check mode flags default timeouts or several workers against such a dev server as risky.
+- `scripts/check-config-template.mjs` checks those values for every local base URL; `scripts/check.sh` keeps the rule in SKILL.md and the checklist.
+
+## 0.23.7 (2026-12-02)
+
+- **`/plannerq:e2e-init`: saved sessions stay out of git in a monorepo package (PQ-201).** The suggested `.gitignore` entry `playwright/.auth/` has a slash in the middle, so git matches it only next to the `.gitignore` it is in. In the repository root it missed `packages/web/playwright/.auth/`, and the saved sessions showed up as untracked files that could be committed.
+  - The proposal now suggests `**/playwright/.auth/`, and says why the `**/` stays.
+  - After the smoke run has saved the sessions, the skill runs `git check-ignore -v` on each `playwright/.auth/<role>.json` and on the test env file; one that isn't ignored gets its entry fixed (shown first) before anything else.
+  - Check mode expects `**/playwright/.auth/` and flags a root `playwright/.auth/` entry with the app in a package folder as risky.
+- `scripts/check.sh`: e2e-init must keep the `**/playwright/.auth/` entry and the `git check-ignore` step.
+
+## 0.23.6 (2026-12-02)
+
+- **`/plannerq:e2e-init`: the dev server starts on the port the tests use (PQ-200).** The config template took the server's port from `E2E_PORT` (default 3100) and the tests' URL from `E2E_BASE_URL`, so with `E2E_BASE_URL=http://localhost:3000` the server started on 3100 while Playwright waited for, and tested, port 3000.
+  - The template now takes the port from a local base URL itself (default `http://localhost:3100`); there is no second port variable. `127.0.0.1` and `[::1]` count as local too: before, such a base URL started no server of its own, so the tests ran against whatever was already listening there.
+  - Check mode flags a server port set apart from the base URL, and a local base URL the config doesn't count as local, as risky.
+- `scripts/check-config-template.mjs` (run by `scripts/check.sh`): loads the config template with stand-ins for `@playwright/test` and `dotenv` for several base URLs and checks that a local one's port is where the server starts and what it waits on.
+
 ## 0.23.5 (2026-12-02)
 
 - **`/plannerq:e2e-init` pins the CI runner** to an Ubuntu version the installed Playwright supports. The workflow template ran on `ubuntu-latest`, and when GitHub moved it to Ubuntu 26.04, "Install Chromium" failed with Playwright 1.59 ("does not support chromium on ubuntu26.04-x64") before any test ran.

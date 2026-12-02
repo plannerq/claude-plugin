@@ -74,7 +74,8 @@ Show **one plan** and wait for a yes. Use the templates in this skill's `templat
 
 - **`playwright.config.*`** in the app's package:
   - base URL from an environment variable (the profile's name, e.g. `E2E_BASE_URL`), with the local URL as the default;
-  - `webServer` when testing locally: the dev command on its own port (so a normal dev server that may use production data is never reused), `reuseExistingServer: false`, and the test env file loaded so the server gets the test values. Its `url` is a page that needs no sign-in (e.g. the sign-in page), not the bare base URL: an auth middleware answers a signed-out request for a protected page with an error (Clerk's `protect()` gives 404), and Playwright waits until its timeout;
+  - `webServer` when the base URL is local (`localhost`, `127.0.0.1`): the dev command on **the base URL's port**, taken from the URL and never from a second variable or default, so the server and the tests can't use different ports; on its own port (so a normal dev server that may use production data is never reused), `reuseExistingServer: false`, and the test env file loaded so the server gets the test values. Its `url` is a page that needs no sign-in (e.g. the sign-in page), not the bare base URL: an auth middleware answers a signed-out request for a protected page with an error (Clerk's `protect()` gives 404), and Playwright waits until its timeout;
+  - **time for first-visit compiles** when the config starts a dev server that compiles each route on its first visit (`next dev`, Vite…; 20-30 s per route on a larger app): **one worker**, 60 s per test, 120 s for the login setup project and 10 s per assertion. Playwright's defaults (30 s, 5 s, several workers sharing one dev server) fail there for the wrong reason. Against a built app or a deployed URL keep the defaults. These are set once with their reason in a comment, never raised later to hide a slow or flaky test (step 7);
   - the production guard (step 3.6) and the list of variables that must be set (the auth provider's keys too);
   - every name in the framework's env files (`.env`, `.env.local`, …) that the test run doesn't set emptied, so neither the dev server nor a test library (e.g. `@clerk/testing`, which loads `.env.local` and `.env`) falls back to them;
   - the run ID (`E2E_RUN_ID`), set once so every worker of a run shares it (step 6);
@@ -83,8 +84,10 @@ Show **one plan** and wait for a yes. Use the templates in this skill's `templat
 - **The test folder** (e.g. `e2e/`), with `e2e/env.ts` (`requireEnv`), `e2e/auth.setup.ts` and `e2e/smoke.spec.ts`.
 - **Scripts** in the manifest: `test:e2e` (`playwright test`), and `test:e2e:smoke` (`playwright test --grep @smoke`). Keep an existing `test:e2e` script if it already runs Playwright.
 - **Packages**, if missing: `@playwright/test` (dev), the login recipe's package (e.g. `@clerk/testing`), and `dotenv` if the config loads an env file and the Node version has no `process.loadEnvFile`. Say the install command.
-- **Browsers:** Chromium only by default (`playwright install chromium`; add `--with-deps` on Linux CI). More browsers only if the person asks.
-- **`.gitignore`:** `playwright/.auth/`, `test-results/`, `playwright-report/`, `blob-report/`, and the test env file if it isn't ignored yet.
+- **Browsers:** Chromium only by default (`playwright install chromium`; add `--with-deps` on Linux CI). More browsers only if the person asks. Every `playwright install`, also one with nothing to download, first **deletes the browser builds in the shared cache** (`~/.cache/ms-playwright`, or `PLAYWRIGHT_BROWSERS_PATH`) that no Playwright installation on this machine still references ("Removing unused browser at …"): other projects' builds whose `node_modules` was removed or upgraded go too. So before proposing it, look (both commands change nothing; run them with the installed Playwright, from the app's folder):
+  - `playwright install --dry-run chromium` prints each build's `Install location`. If every one of those folders exists, **don't propose an install**: say the build is already there.
+  - Otherwise, compare the cache folder's contents with `playwright install --list` (the builds still referenced). Name the folders it doesn't list: the install would remove them. If there are any, say so in the proposal and offer to keep them by installing with `PLAYWRIGHT_SKIP_BROWSER_GC=1`; the person picks.
+- **`.gitignore`:** `**/playwright/.auth/`, `test-results/`, `playwright-report/`, `blob-report/`, and the test env file if it isn't ignored yet. Keep the `**/`: a pattern with a slash in the middle (`playwright/.auth/`) matches only next to the `.gitignore` it is in, so in the repository root it misses `packages/web/playwright/.auth/` and the saved sessions can be committed.
 - **Login:** the recipe (step 5), the roles and the **names** of their variables.
 - **Conventions doc** (step 7) and **the smoke test** (step 8).
 - **Later, each with its own yes:** the test data helpers (step 6) and the CI workflow (step 10).
@@ -128,11 +131,12 @@ Write a short `e2e/README.md` from `${CLAUDE_SKILL_DIR}/templates/conventions.md
 1. Write one `@smoke` test from `${CLAUDE_SKILL_DIR}/templates/smoke.spec.ts`: open the app signed in as one role and see the home page (an element found by role or label that only signed-in users see).
 2. **Check the variables before running.** Run a command that loads the test env file the way the config does and prints only the **names** of the agreed variables that are missing, e.g. `node -e "require('dotenv').config({ path: '<file>', quiet: true }); for (const n of [<names>]) if (!process.env[n]) console.log(n)"`. If any is missing, **name each one and stop**: say where to set it (the test env file or the shell) and to run the skill again. Never print a value.
 3. **Check the migrations again** as step 3.8 says, now that the variables are set. If any is missing, **name each one and stop** before running a test; run the smoke test only once the check shows none missing (applied after a yes). If it still can't be checked, say why and ask whether to run anyway.
-4. **Install browsers** if needed (after the yes from step 4).
+4. **Install browsers** only if step 4 found the build missing, after the yes from step 4 and as agreed there (with `PLAYWRIGHT_SKIP_BROWSER_GC=1` if the person chose to keep the other builds). Report any "Removing unused browser" lines the install prints.
 5. **Run** `test:e2e:smoke`. Read the result from the report: passed, failed, flaky (passed only on a retry) or skipped.
-6. **Fix until it passes:** the config, the login setup and the test, never by weakening the assertion or by pointing at another environment. If the failure is outside the setup (the environment is paused or down, a test account doesn't exist, the app is broken), say what you found and stop.
-7. **Check the test data helpers** as step 6.7 says, if they were added.
-8. **Report the results exactly**, with the failing step and error when something didn't pass.
+6. **Check that the saved sessions are ignored**, once the login setup has saved them: run `git check-ignore -v` on each `playwright/.auth/<role>.json` and on the test env file, from the app's folder. A file it doesn't print is not ignored (`git status` lists it as untracked): fix the `.gitignore` entry (shown first) and check again before going on. Never commit these files.
+7. **Fix until it passes:** the config, the login setup and the test, never by weakening the assertion or by pointing at another environment. If the failure is outside the setup (the environment is paused or down, a test account doesn't exist, the app is broken), say what you found and stop.
+8. **Check the test data helpers** as step 6.7 says, if they were added.
+9. **Report the results exactly**, with the failing step and error when something didn't pass.
 
 ## 9. Profile and docs (ask first)
 
