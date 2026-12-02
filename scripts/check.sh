@@ -275,6 +275,12 @@ need skills/e2e-init/SKILL.md "the dev command on \*\*the base URL's port\*\*" '
 need skills/e2e-init/SKILL.md '\*\*time for first-visit compiles\*\*.*\*\*one worker\*\*, 60 s per test, 120 s for the login setup' 'time for first-visit compiles with a dev server'
 need skills/e2e-init/checklist.md "Playwright's default timeouts.*several workers against such a dev server" 'check mode flags default timeouts with a dev server'
 
+# Every `playwright install` first deletes the cached browser builds no Playwright installation references
+# any more ("Removing unused browser"): skip it when the build is there, else name what it would remove (PQ-205).
+need skills/e2e-init/SKILL.md '`playwright install --dry-run chromium`' 'checking for the browser build before installing'
+need skills/e2e-init/SKILL.md 'PLAYWRIGHT_SKIP_BROWSER_GC=1' 'keeping other builds with PLAYWRIGHT_SKIP_BROWSER_GC'
+need skills/e2e-init/SKILL.md '^4\. \*\*Install browsers\*\* only if step 4 found the build missing' 'installing only a missing build'
+
 # Saved sessions stay out of git also in a monorepo package: a .gitignore pattern with a slash in the middle
 # (playwright/.auth/) matches only next to that .gitignore, so the entry is **/playwright/.auth/, and the
 # skill checks with git check-ignore once the login setup has saved its files (PQ-201).

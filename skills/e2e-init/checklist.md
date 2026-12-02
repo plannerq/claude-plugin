@@ -31,7 +31,7 @@ Setup mode builds every item; check mode reports each one as **present**, **miss
 
 11. **Test folder** set as `testDir`, holding the specs, the login setup and the conventions doc.
 12. **Scripts:** `test:e2e` runs Playwright; `test:e2e:smoke` runs `--grep @smoke`.
-13. **Browsers** installed for the projects in the config (Chromium by default).
+13. **Browsers** installed for the projects in the config (Chromium by default). Check with `playwright install --dry-run`, never by installing: every install also deletes the cached builds no Playwright installation references any more.
 14. **`.gitignore`:** `**/playwright/.auth/`, `test-results/`, `playwright-report/`, `blob-report/`, and the test env file; `git check-ignore -v` prints each saved session file and the test env file.
    - Risky: storage state or the test env file not ignored, e.g. `playwright/.auth/` in the repository root's `.gitignore` while the app is in a package folder (a pattern with a slash in the middle matches only next to its `.gitignore`).
 

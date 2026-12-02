@@ -2,6 +2,14 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.23.9 (2026-12-02)
+
+- **`/plannerq:e2e-init` says when installing Chromium would remove other browser builds (PQ-205).** Every `playwright install`, also one with nothing to download, first deletes the builds in the shared cache (`~/.cache/ms-playwright`) that no Playwright installation on the machine still references. On PlannerQ it removed two builds ("Removing unused browser") and the proposal hadn't said so.
+  - Before proposing an install, the skill runs `playwright install --dry-run chromium` (changes nothing). If the build's folders are there, it proposes no install.
+  - Otherwise it compares the cache with `playwright install --list`, names the folders the install would remove, and offers to keep them by installing with `PLAYWRIGHT_SKIP_BROWSER_GC=1`. The smoke test step installs only a missing build, as agreed, and reports any "Removing unused browser" lines.
+  - Check mode checks the browsers with `--dry-run`, never by installing.
+- `scripts/check.sh`: e2e-init must keep the dry-run check, the `PLAYWRIGHT_SKIP_BROWSER_GC` offer and installing only a missing build.
+
 ## 0.23.8 (2026-12-02)
 
 - **`/plannerq:e2e-init` allows for first-visit compiles (PQ-203).** The config template kept Playwright's defaults, which don't fit a dev server that compiles each route on its first visit: on PlannerQ (`next dev`) `/dashboard` took 26 s to compile, so the first sign-in ran into the 30 s test timeout, and with 6 workers sharing one dev server page loads ran into a 60 s timeout.
