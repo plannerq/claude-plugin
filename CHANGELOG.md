@@ -2,6 +2,15 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.22.0 (2026-12-02)
+
+- **`/plannerq:e2e` hands a missing or unsafe Playwright setup over to `/plannerq:e2e-init`.** It no longer proposes a minimal setup of its own.
+  - **No Playwright setup** (no `playwright.config.*`): it says so, suggests `/plannerq:e2e-init` and stops without writing a test, config or script. Once e2e-init has finished and its smoke test passes, run `/plannerq:e2e <ID>` again. It no longer asks for a missing e2e command first.
+  - **A setup that is blocked:** the base URL, or a dev server the config starts or reuses, is production or shares production data (by the profile's environments and the config's production markers). It names the file and line, suggests `/plannerq:e2e-init` (which checks an existing setup item by item) and writes and runs nothing, also not the existing tests it would otherwise run again.
+  - It **never starts** `/plannerq:e2e-init` itself. The next step line names it, with `/plannerq:review <story ID>` as the alternative for a story that isn't merged.
+  - **Never production, without exceptions:** the old exception for an environment the profile named safe for tests is gone, as in e2e-init.
+- `scripts/check.sh`: e2e must keep the setup check, the e2e-init suggestion and its "never starts it" rule; it fails if e2e proposes a setup of its own again or tells Claude to run e2e-init.
+
 ## 0.21.0 (2026-12-02)
 
 - **New `/plannerq:flow <ID>`: the whole flow for one item without check-ins.** Runs only when typed; typing it is the yes for every step it runs for that item, including pushing its branch and opening or updating its pull request. It never merges, deploys, runs a migration against a shared database, touches production or force-pushes.
