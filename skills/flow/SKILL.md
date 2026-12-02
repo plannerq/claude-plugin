@@ -13,7 +13,7 @@ No ID given: ask for one. Nothing else starts without it.
 
 You are the **orchestrator**: you run the steps of the item's order one after another, each by **its own skill's `SKILL.md`**, and stop only at a **gate** (below). You don't copy the skills' rules: you read them and apply the **Overrides** below where a skill would ask the person.
 
-**Typing this command is the person's yes** for every step it runs for this item: the plan, the item's status and assignee, commits on its branch, its test cases, pushing its branch, and opening or updating its pull request. **It is never a yes for:** merging, deploying, a migration against a shared database, anything in production, a force-push, filing items (bugs, tasks), or changing another item's work. **It never merges**: merging is always the person's.
+**Typing this command is the person's yes** for every step it runs for this item: the plan, the item's status and assignee, commits on its branch, its test cases, pushing its branch, and opening or updating its pull request. **It is never a yes for:** merging, deploying, a migration against a shared database, anything in production, a force-push, filing items (bugs, tasks), or changing another item's work. **It never merges**: merging is always the person's. This is the yes that standard rule 6 asks for before pushing and opening a pull request, for this item only.
 
 ## Start
 

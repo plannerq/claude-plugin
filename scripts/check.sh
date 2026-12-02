@@ -68,6 +68,7 @@ fi
 need $fl '^\*\*Typing this command is the person'"'"'s yes\*\* for every step it runs for this item' 'typing it is the yes, for this item only'
 need $fl '\*\*It is never a yes for:\*\* merging, deploying, a migration against a shared database, anything in production, a force-push, filing items' 'what typing it never allows'
 need $fl '\*\*It never merges\*\*' 'never merges'
+need $fl 'This is the yes that standard rule 6 asks for before pushing and opening a pull request, for this item only' 'the yes for rule 6, for this item only'
 need $fl '^- \*\*Never merge\*\* a pull request' 'never merges (guardrail)'
 need $fl '^- \*\*It files no items\*\*' 'files no items'
 need $fl '^- \*\*Story:\*\* `pick` → `test-cases`.*→ \*\*stop for manual testing\*\* → on the next run: `e2e` → `review` → `pr`' "a story's steps with the manual testing stop"
