@@ -270,6 +270,10 @@ grep -qF 'url: `${base.origin}<page that needs no sign-in' skills/e2e-init/templ
 node scripts/check-config-template.mjs >&2 || err "skills/e2e-init/templates/playwright.config.ts: scripts/check-config-template.mjs failed (above)"
 grep -q 'E2E_PORT' skills/e2e-init/templates/playwright.config.ts && err "skills/e2e-init/templates/playwright.config.ts sets the server port apart from the base URL (E2E_PORT)"
 need skills/e2e-init/SKILL.md "the dev command on \*\*the base URL's port\*\*" 'the dev server starts on the base URL'"'"'s port'
+# A dev server compiles routes on first visit: one worker and longer timeouts with it (PQ-203; the script
+# above checks the template's values).
+need skills/e2e-init/SKILL.md '\*\*time for first-visit compiles\*\*.*\*\*one worker\*\*, 60 s per test, 120 s for the login setup' 'time for first-visit compiles with a dev server'
+need skills/e2e-init/checklist.md "Playwright's default timeouts.*several workers against such a dev server" 'check mode flags default timeouts with a dev server'
 
 # Saved sessions stay out of git also in a monorepo package: a .gitignore pattern with a slash in the middle
 # (playwright/.auth/) matches only next to that .gitignore, so the entry is **/playwright/.auth/, and the

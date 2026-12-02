@@ -42,6 +42,13 @@ const base = new URL(baseURL)
 const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname)
 const PORT = Number(base.port || (base.protocol === 'https:' ? 443 : 80))
 
+// A dev server (next dev, vite…) compiles each route on its first visit, 20-30 s on a larger app: that
+// eats Playwright's defaults (30 s per test, 5 s per assertion), and several workers make one dev server
+// compile several routes at once until page loads time out. So with the dev server: one worker, 60 s
+// per test, 120 s for the login setup (it opens the first pages), 10 s per assertion. Against a built
+// app or a deployed URL the defaults fit. Not a cover for slow or flaky tests: see the flaky rule.
+const devServer = isLocal
+
 const missing = REQUIRED.filter((name) => !process.env[name])
 if (missing.length) {
   throw new Error(`e2e: set these variables for the test run: ${missing.join(', ')}`)
@@ -54,6 +61,9 @@ for (const value of [baseURL, ...REQUIRED.map((name) => process.env[name] ?? '')
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
+  workers: devServer ? 1 : undefined,
+  timeout: devServer ? 60_000 : undefined,
+  expect: { timeout: devServer ? 10_000 : undefined },
   forbidOnly: !!process.env.CI,
   // Retries only in CI. A test that passes only on a retry is flaky: fix it or file a bug, never raise this.
   retries: process.env.CI ? 2 : 0,
@@ -63,7 +73,7 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [
-    { name: 'setup', testMatch: /.*\.setup\.ts/ },
+    { name: 'setup', testMatch: /.*\.setup\.ts/, timeout: devServer ? 120_000 : undefined },
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], storageState: 'playwright/.auth/<role>.json' },

@@ -17,7 +17,8 @@ Setup mode builds every item; check mode reports each one as **present**, **miss
 ## Config
 
 5. **Base URL from an environment variable** (e.g. `E2E_BASE_URL`), with the local URL as the default.
-6. **`webServer`** when tests run locally: the dev command, the URL to wait for (a page that needs no sign-in, e.g. the sign-in page), a timeout long enough for the first build.
+6. **`webServer`** when tests run locally: the dev command, the URL to wait for (a page that needs no sign-in, e.g. the sign-in page), a timeout long enough for the first build. With a dev server that compiles routes on their first visit (`next dev`, Vite…): one worker, 60 s per test, 120 s for the login setup and 10 s per assertion, with the reason in a comment.
+   - Risky: Playwright's default timeouts (30 s per test, 5 s per assertion) or several workers against such a dev server: the first visit to a route runs into the timeout, so tests fail for the wrong reason.
    - Risky: a server port set apart from the base URL (e.g. its own `E2E_PORT` variable or default), so the server can start on one port while the tests use another; a local base URL (`127.0.0.1`) the config doesn't count as local, so it starts no server of its own and tests whatever already runs there.
    - Risky: a `url` whose page needs a sign-in (often the bare base URL). An auth middleware answers the signed-out request with an error (Clerk's `protect()` gives 404), which Playwright reads as "not up yet", so every run times out.
 7. **Retries in CI only:** `retries: process.env.CI ? 2 : 0`.

@@ -57,6 +57,12 @@ try {
         if (config.use.baseURL.replace(/\/$/, '') !== new URL(ws.url.replace(/<[^>]*>/g, '')).origin)
           failures.push(`${label}: tests use ${config.use.baseURL}, the server is waited for at ${ws.url}`)
       }
+      // PQ-203: a dev server compiles routes on first visit; the defaults (30 s, 5 s, several workers) fail.
+      if (!(config.timeout >= 60_000)) failures.push(`${label}: test timeout ${config.timeout ?? 'default 30 s'}, expected at least 60 s with a dev server`)
+      if (!(config.expect?.timeout >= 10_000)) failures.push(`${label}: assertion timeout ${config.expect?.timeout ?? 'default 5 s'}, expected at least 10 s with a dev server`)
+      if (config.workers !== 1) failures.push(`${label}: workers ${config.workers ?? 'default (half the CPUs)'}, expected 1 with a dev server`)
+      const setup = config.projects.find((p) => p.name === 'setup')
+      if (!(setup?.timeout >= 120_000)) failures.push(`${label}: login setup timeout ${setup?.timeout ?? 'the test timeout'}, expected at least 120 s with a dev server`)
     } else if (config.webServer) {
       failures.push(`${label}: starts a dev server for a non-local base URL`)
     }

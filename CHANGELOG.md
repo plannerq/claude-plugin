@@ -2,6 +2,13 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.23.8 (2026-12-02)
+
+- **`/plannerq:e2e-init` allows for first-visit compiles (PQ-203).** The config template kept Playwright's defaults, which don't fit a dev server that compiles each route on its first visit: on PlannerQ (`next dev`) `/dashboard` took 26 s to compile, so the first sign-in ran into the 30 s test timeout, and with 6 workers sharing one dev server page loads ran into a 60 s timeout.
+  - With the dev server it starts, the template now sets one worker, 60 s per test, 120 s for the login setup project and 10 s per assertion, with the reason in a comment. Against a built app or a deployed URL it keeps Playwright's defaults. The proposal says the same, and that these values are never raised later to hide a slow or flaky test.
+  - Check mode flags default timeouts or several workers against such a dev server as risky.
+- `scripts/check-config-template.mjs` checks those values for every local base URL; `scripts/check.sh` keeps the rule in SKILL.md and the checklist.
+
 ## 0.23.7 (2026-12-02)
 
 - **`/plannerq:e2e-init`: saved sessions stay out of git in a monorepo package (PQ-201).** The suggested `.gitignore` entry `playwright/.auth/` has a slash in the middle, so git matches it only next to the `.gitignore` it is in. In the repository root it missed `packages/web/playwright/.auth/`, and the saved sessions showed up as untracked files that could be committed.
