@@ -20,8 +20,8 @@
 
 In delivery order.
 
-1. <ID> <title>
-2. <ID> <title> (after <ID> <title>)
+1. <ID> "<title>"
+2. <ID> "<title>" (after <ID> "<title>")
 
 ## Open questions
 

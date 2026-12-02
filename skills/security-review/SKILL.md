@@ -33,7 +33,7 @@ Input: $ARGUMENTS
 
 - Each kept finding becomes a **bug** (`create_item` with `type: bug`) in the project. Description from `${CLAUDE_SKILL_DIR}/templates/finding.md`. Fields, only those the project uses for bugs: `severity`, `steps_to_reproduce` (or the proof), `expected_result`, `actual_result`, `environment` (local), `story_points` (as shown). Title: the weakness and where, e.g. "Export route returns other workspaces' items".
 - If an item was given: `add_link` from each bug, `caused_by` the item when the finding is in its change, otherwise `relates_to`.
-- A **summary comment** (`add_comment`) on the item, if one was given: scope reviewed, reviewer, findings filed (IDs), what was checked and found fine.
+- A **summary comment** (`add_comment`) on the item, if one was given: scope reviewed, reviewer, the filed findings by ID and title, what was checked and found fine.
 
 ## Guardrails
 
@@ -44,7 +44,7 @@ Input: $ARGUMENTS
 
 ## Finish
 
-One short summary: what was reviewed, findings by severity, bugs filed (IDs), and anything that needs urgent action (exposed secrets first).
+One short summary: what was reviewed, findings by severity, the filed bugs by ID and title, and anything that needs urgent action (exposed secrets first).
 
 **Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started:
 

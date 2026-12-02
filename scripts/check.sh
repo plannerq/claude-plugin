@@ -204,8 +204,8 @@ need $e2e '\*\*Only once there is a bug for it\*\*' 'no expected failure without
 need $e2e '\*\*in its body, right before the failing assertion\*\*' 'test.fail() right before the failing assertion'
 need $e2e '\*\*fails at that assertion\*\*' 'checking where the split test fails'
 need $e2e '\*\*For each check marked as expected to fail in step 7\*\*, also when the case was automated in an earlier run' 'recording every expected failure on its case'
-need skills/pr/SKILL.md 'ends in `(expected to fail: ' 'showing expected failures in the PR body'
-need skills/pr/templates/pr-body.md 'expected to fail: <bug ID> <bug title>' 'showing expected failures in the PR body'
+need skills/pr/SKILL.md 'ends in `(expected to fail: <bug ID> "<bug title>")` (older comments have the title without quotes)' 'showing expected failures in the PR body, in both forms'
+need skills/pr/templates/pr-body.md 'expected to fail: <bug ID> "<bug title>"' 'showing expected failures in the PR body'
 need $e2e 'also one split off in step 7' 'a split-off failure keeps an area case open'
 
 # e2e-init never runs against production: the gate comes before any change, and secrets stay names only.
@@ -323,8 +323,8 @@ grep -q 'its setup (role, starting state and environment)' skills/test-cases/SKI
 for n in '1. \*\*The case that stays\*\*' '2. \*\*The area task:\*\*' '3. \*\*The other case:\*\*' '4. \*\*Check again\*\*'; do
   grep -q "^  $n" "$init" || err "$init: merging has lost a step (  $n)"
 done
-grep -q '`Automate: no — to delete: merged into <ID> <title>`' "$init" || err "$init must mark a merged-away case to delete"
-grep -q '`Automate: no — to delete: repeats <ID> <title>`' "$init" || err "$init must mark a dropped duplicate to delete"
+grep -q '`Automate: no — to delete: merged into <ID> "<title>"`' "$init" || err "$init must mark a merged-away case to delete"
+grep -q '`Automate: no — to delete: repeats <ID> "<title>"`' "$init" || err "$init must mark a dropped duplicate to delete"
 grep -q "^- \*\*Cases to delete\.\*\*.*don't reuse, extend, link, automate or change it" "$tc" || err "$tc has lost its rule (- **Cases to delete.**)"
 [ "$(grep -c '^- \*\*To delete:\*\*' "$init")" -eq 2 ] || err "$init: both hand-offs (6 and 7.7) must list the cases to delete"
 
@@ -339,9 +339,9 @@ for f in "$init" skills/test-cases-init/templates/outline.md skills/test-cases-i
 done
 
 # A criterion in an area case's Covers names its story; the PR body names a case by its title.
-grep -q '^\*\*Also covers:\*\* <story ID> <story title>' skills/test-cases/templates/test-case.md || err "skills/test-cases/templates/test-case.md: an extended area case must name the story of each criterion"
+grep -q '^\*\*Also covers:\*\* <story ID> "<story title>"$' skills/test-cases/templates/test-case.md || err "skills/test-cases/templates/test-case.md: an extended area case must name the story of each criterion"
 grep -q '\*\*Also covers:\*\* group for this story' skills/test-cases/SKILL.md || err "skills/test-cases/SKILL.md must add an Also covers group when it changes an area case"
-grep -q '<case title>' skills/pr/templates/pr-body.md || err "skills/pr/templates/pr-body.md must name a case by its title"
+grep -q '^| PLN-20 "<case title>" |' skills/pr/templates/pr-body.md || err "skills/pr/templates/pr-body.md must name a case by its title"
 
 # Test cases are items of type test_case: written and found by type, never by a "Test:" title, and the
 # skills stop when the type is off (they never fall back to tasks).
@@ -363,6 +363,42 @@ grep -q '`type: "test_case"`, `parent: "<area task ID>"`' skills/test-cases-init
 grep -q '^\*\*Old `Test:` tasks under area tasks\.\*\*.*and \*\*wait\*\*' skills/test-cases-init/SKILL.md || err "skills/test-cases-init/SKILL.md must wait when old Test: tasks sit under area tasks"
 if grep -rnE '> Test: <|"Test: |`Test: <|[A-Z]+-[0-9]+ Test: |`Test:` (subtasks?|cases?)|one Test: case' skills rules README.md; then
   err "a test case is named by a Test: title (above); cases have the type, not the prefix"
+fi
+
+# Items are named as PLN-12 "Export to CSV": the rule and its copies show it, both forms are read, saved
+# text isn't rewritten, and no rule, skill or template writes a title after an ID (plain, bold or in backticks)
+# without quotes. Example IDs are matched by the keys these files use (PLN, WEB, PQ), so that UTF-8 or SHA-256
+# isn't taken for an item.
+# Not matched: test titles (lower case) and the formats with a colon (PLN-12: Export to CSV).
+need rules/standard-rules.md '^9\. \*\*Name items by ID and title\.\*\*.*PLN-12 "Export to CSV".*the title stays as it is.*read both, and don'"'"'t rewrite text you keep' 'the quoted title, both forms and no rewriting (rule 9)'
+need skills/story/rules.md '(`PLN-12 "Export to CSV"`)' 'the quoted title'
+need skills/test-cases/rules.md '`PLN-40 "Member exports an empty project"`' 'the quoted title'
+for f in skills/story/rules.md $tc; do
+  need $f '^- \*\*The title stays exactly as it is\*\*' 'titles with quotes'
+  need $f 'Read both forms' 'reading both forms'
+  need $f 'Text you keep is never rewritten' 'not rewriting saved text'
+  need $f 'PR titles and \(Playwright \)\?test names keep their own formats' 'the formats that stay'
+done
+need $e2e '`<ID> "<title>" passed by hand, but its test fails' 'the quoted title when results disagree'
+need $init '`<ID> "Test area: <area>" was left half-written' 'the quoted title of a half-written area'
+need skills/review/SKILL.md 'the filed findings by ID and title' 'the filed findings by ID and title'
+need skills/security-review/SKILL.md '^- A \*\*summary comment\*\*.*the filed findings by ID and title' 'the filed findings by ID and title'
+need skills/security-review/SKILL.md 'the filed bugs by ID and title' 'the filed bugs by ID and title'
+need $e2e 'first four sections and its \*\*Naming items\*\* section' 'reading how items are named'
+need $tc '^- \*\*Sentences given in backticks\*\* are said as plain text' 'saying sentences in backticks as plain text'
+need $tc 'Markdown escaping is still added' 'escaping titles'
+need skills/story/rules.md 'still escaped as \*\*Writing text to PlannerQ\*\* says' 'escaping titles'
+need skills/pr/templates/pr-body.md 'Titles stay as they are, but escaped' 'escaping titles in the table'
+if grep -rnE '\(IDs\)|\(by ID\)|with case IDs' skills; then
+  err 'items are listed by ID only (above); write "by ID and title"'
+fi
+need skills/epic/templates/epic.md '^1\. <ID> "<title>"$' 'the quoted title in the Stories list'
+need skills/test-cases/templates/test-case.md '^\*\*Covers:\*\*.*`<story ID> "<story title>"`.*`<area task ID> "<area task title>"`' 'the quoted titles in Covers'
+if grep -rnE '<([a-z]+ )*ID>[`*]* [`*]*(<([a-z]+ )*title>|Test area:|Test cases:)|\b(PLN|WEB|PQ)-[0-9]+[`*]* [`*]*[A-Z0-9<]' rules skills README.md hooks; then
+  err 'an item is named by ID and a title without quotes (above); write PLN-12 "Export to CSV"'
+fi
+if grep -rnE '"(<([a-z]+ )*ID>|(PLN|WEB|PQ)-[0-9]+) "' rules skills README.md hooks; then
+  err "a sentence that names an item is in quotes itself (above); only the title has quotes"
 fi
 
 # The manual rules live in one file; other skills point to it instead of copying it.

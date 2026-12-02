@@ -85,7 +85,12 @@ A behaviour that a unit or database test proves better is not written as a manua
 
 ## Naming items
 
-Whenever a case, a comment, a description or a message to the person mentions another PlannerQ item, give its ID and title together: `PLN-40 Member exports an empty project`, never the ID alone.
+Whenever a case, a comment, a description or a message to the person mentions another PlannerQ item, give its ID and title together, the title in double quotes: `PLN-40 "Member exports an empty project"`, never the ID alone. Titles in a table column of their own need no quotes; a cell, list entry or heading that holds both has them.
+
+- **The title stays exactly as it is** inside the quotes, also when it contains quotes itself: `PLN-40 "Member renames "Export" to "Download""`. Markdown escaping is still added, so that the title shows unchanged: in text saved to PlannerQ or GitHub, outside code, write `\<` for a literal `<` (PlannerQ drops anything that looks like an HTML tag) and `\*` for a literal `*`; in a table cell, also `\|` for a literal `|`. The title's quotes are the only ones around the item: no quotes around the whole sentence.
+- **Sentences given in backticks** are said as plain text, without the backticks: these only mark the wording.
+- **Older text has titles without quotes.** Read both forms: in a list, a table, a **Covers** line, and in the marks `Automate: no — to delete: merged into …` and `repeats …`, `covered by …` and `expected to fail: …`. Text you keep is never rewritten to add the quotes.
+- Branch names, commit messages, PR titles and Playwright test names keep their own formats.
 
 ## Guardrails
 

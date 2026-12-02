@@ -33,8 +33,8 @@ Story: $ARGUMENTS
    - **Read each candidate** (`get_item`): its **Covers** line, preconditions, steps, which checklist entries are ticked, its status, and its comments. An `Automated in <spec> › "<test>"` comment means an e2e test runs it.
    - Planned lines of area tasks that aren't written yet (marked `test-cases-init: pending`) are not cases: don't reuse them or count them as cover.
 3. **Group and map.** List what must be checked for every acceptance criterion, then group the checks by how they are run (**One run, one case** in the rules): criteria checked in the same run with the same setup share one case. Map each criterion to its case or cases, covering what the rules list (happy path, edge cases, permissions, error states, mobile where the story mentions it). Skip cases that already exist under the story; extend one of them only if the person agrees. Behaviour a unit or database test proves better isn't written as a case (see the rules); note it for the comment. Where area cases were found, mark each criterion:
-   - **covered by** `<ID> <title>`: an area case already tests the criterion's behaviour as the story describes it. No new case is proposed for it; the area case is linked to the story when saved.
-   - **extends** `<ID> <title>`: an area case tests part of it, and a few more steps (or another test data value) would cover the rest. Propose the change to that case's steps. If the person says no, a new case under the story covers the missing part instead.
+   - **covered by** `<ID> "<title>"`: an area case already tests the criterion's behaviour as the story describes it. No new case is proposed for it; the area case is linked to the story when saved.
+   - **extends** `<ID> "<title>"`: an area case tests part of it, and a few more steps (or another test data value) would cover the rest. Propose the change to that case's steps. If the person says no, a new case under the story covers the missing part instead.
    - **new:** checked by a case under the story, as when there are no area cases. Criteria marked new share cases as above.
    - **Several area cases each cover part** of one criterion: list them all, and propose a new case (or an extension) for what none of them covers.
    - **The story changes behaviour an area case tests**, so its expected results would be wrong once the story ships: propose an **update** of that case (the changed steps and expected results). If it has an `Automated in` comment, say that this test (spec and test name) may need updating too. Say that the case describes the new behaviour from then on, so it fails if run before the story ships.
@@ -52,11 +52,11 @@ Story: $ARGUMENTS
    **Test cases**
    | Criterion | Cases |
    |---|---|
-   | 1. Given … | PLN-40 Member exports a project to CSV |
-   | 2. Given … | PLN-40 Member exports a project to CSV, PLN-41 Viewer can't export |
-   | 3. Given … | PLN-17 Export a filtered list (area case, reused) |
+   | 1. Given … | PLN-40 "Member exports a project to CSV" |
+   | 2. Given … | PLN-40 "Member exports a project to CSV", PLN-41 "Viewer can't export" |
+   | 3. Given … | PLN-17 "Export a filtered list" (area case, reused) |
 
-   **Area cases updated for this story:** PLN-18 Export shows the file size: now expects the size in KB. Automated in `e2e/export.spec.ts` › "export shows the file size", which may need updating.
+   **Area cases updated for this story:** PLN-18 "Export shows the file size": now expects the size in KB. Automated in `e2e/export.spec.ts` › "export shows the file size", which may need updating.
    ```
 
    If a criterion couldn't be tested, isn't covered because the behaviour looks wrong, or is covered by a unit or database test instead, its row says so. Leave out the "Area cases updated" line when none was updated.

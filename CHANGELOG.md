@@ -2,6 +2,15 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.20.0 (2026-12-01)
+
+- **Items are named as ID and title in quotes:** `PLN-12 "Export to CSV"`, for every item type, in messages to the person and in text written to PlannerQ. Standard rule 9, its copies in the `story` and `test-cases` rules, and every example and template have the new form.
+  - A title that contains quotes stays as it is inside the outer quotes. ID and title in separate table columns need no quotes. Sentences the skills give word for word have only the title's quotes.
+  - Text written before is read in both forms (for example an `Automate: no — to delete: merged into …` mark or a Stories list), and a skill never rewrites text it keeps.
+  - Branch names, commit messages, PR titles and Playwright test names are unchanged.
+  - The comments and summaries that listed items by ID only now list them by ID and title: `review` and `security-review` (filed findings), `e2e` (automated cases), `test-cases-init` (cases checked from the code only).
+  - Markdown escaping is still added to titles, so that `<`, `*` and a `|` in a table cell show unchanged. `e2e` reads the naming rules, and sentences given in backticks are said as plain text.
+
 ## 0.19.0 (2026-12-01)
 
 - **Every skill ends with the next step.** One command with the item's ID filled in and at most one alternative, chosen from what the skill just saw. It is named and never started. The order: `pick` or `fix` → `test-cases` (stories with a change users see) → run the cases by hand → `e2e` → `review` → `security-review` where it applies → `pr` → a person reviews and merges.
