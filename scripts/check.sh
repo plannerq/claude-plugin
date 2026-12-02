@@ -286,6 +286,16 @@ grep -q 'never open any URL other than the local app' skills/test-cases-init/tem
 # (PlannerQ drops HTML comments); story and epic hand over to each other only after asking.
 grep -q '^- \*\*Nothing is written to PlannerQ before the outline is approved\.\*\*' skills/epic/SKILL.md || err "skills/epic/SKILL.md has lost its approval rule (- **Nothing is written to PlannerQ before the outline is approved.**)"
 grep -q '^- \*\*Existing stories stay as they are\*\*' skills/epic/SKILL.md || err "skills/epic/SKILL.md has lost its rule (- **Existing stories stay as they are**)"
+# A stopped run resumes: only pending stubs are written, stories written earlier keep their text,
+# and story leaves a pending stub alone.
+need skills/epic/SKILL.md '^4\. \*\*Pending stubs: resume\.\*\*' 'resume a stopped run'
+need skills/epic/SKILL.md '\*\*skip steps 1 to 3\*\*' 'a resumed run skips the outline'
+need skills/epic/SKILL.md 'only the pending stubs get a subagent' 'a resumed run writes only pending stubs'
+need skills/epic/SKILL.md 'Fixes go only into the stories written in this run' 'stories written earlier keep their text'
+need skills/epic/SKILL.md '\*\*offer to write them again now\*\*' 'offer to write failed stories again'
+need skills/epic/SKILL.md '^- \*\*Stories list:\*\* every line' 'report Stories lines with no story'
+need skills/story/SKILL.md '\*\*A pending stub\*\*.*change nothing and stop.*`/plannerq:epic <parent ID>`' 'leave a pending stub to epic'
+grep -q "can't resume" skills/epic/SKILL.md && err "skills/epic/SKILL.md still says it can't resume a run"
 head -1 skills/epic/templates/stub.md | grep -qx '`epic: pending`' || err "skills/epic/templates/stub.md must start with the marker line \`epic: pending\`"
 for s in story epic; do
   grep -q 'Never start it without the yes\.' "skills/$s/SKILL.md" || err "skills/$s/SKILL.md must ask before handing over (Never start it without the yes.)"

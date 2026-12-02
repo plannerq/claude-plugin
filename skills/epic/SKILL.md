@@ -30,7 +30,12 @@ You are the **orchestrator**: you read the code, ask the questions, plan the who
    - **A story ID:** say that one story is `/plannerq:story`'s job, and **ask** whether to continue with it (see Handing over).
    - **A task or a bug:** say that this skill takes an idea or an epic, and stop. The exception: a project with epics off, and a task with a "Stories" section (an earlier run's parent task): work on it as the epic.
    - **An idea:** look for epics and stories that already cover it (`list_items` with `text`, a few of its key words one at a time; parent tasks too where epics are off), and read the likely ones. If an epic covers it, name it and **offer to continue on that epic**; go on only once the person has chosen that epic or a new one. If stories cover part of it, they go into the inventory.
-4. **Pending stubs.** For an epic, read each item under it (`list_items` with `parent`, paging with `offset`, then `get_item`). If any starts with the pending marker, an earlier run stopped, or another one is still writing: list those by ID and title, say that this skill can't resume a run yet, and **stop**. If a run is open, let it finish; otherwise the person can delete the pending stubs in PlannerQ and run this again. Don't suggest `/plannerq:story` for a pending stub, and never edit or delete one yourself.
+4. **Pending stubs: resume.** For an epic, read each item under it (`list_items` with `parent`, paging with `offset`, then `get_item`). If none starts with the pending marker, this is a new run: go on with 5. If any does, an earlier run stopped, or another one is still writing. **Resume** it:
+   1. **Did step 3 finish?** The epic's Stories section (the newest one, if several carry dates) must name every pending stub. If it doesn't, the earlier run stopped while creating stubs and links, so some may be missing: list the pending stubs by ID and title, say so, and **stop**. The person deletes them in PlannerQ and runs this again, as a new run.
+   2. **Count** the stories that section names: written (no marker; one whose marker someone removed by hand counts as written) and pending. Tell the person in one line, e.g. "3 of 7 stories written, 4 pending", list the pending ones by ID and title, and **ask**: "Continue writing the 4 pending stories? Say no if another `/plannerq:epic` run is still writing them." On a no, **stop**: nothing was changed. The earlier run's approved outline is the yes for writing them; this question only rules out two runs writing the same stories.
+   3. On a yes, do 5 and 6, then **skip steps 1 to 3**: no inventory, no questions and no outline again, because the stubs and the epic's Decisions already hold them. Go on at **4. Write the stories**, then 5 and 6 as for a new run, with the rules marked **Resumed run**.
+
+   Never edit or delete a pending stub yourself; only its subagent writes it. Don't suggest `/plannerq:story` for a pending stub.
 5. **Types and fields** from the project context. **Stories off:** offer tasks instead and go on only on a yes; "story" then means task. **Epics off:** the parent is a task, and the outline says so. **Checklist off** for the stories' type: criteria go in the description, as the rules say. Note whether **story points** are in use for the stories' type: if they are, every new story gets them, by the rules.
 6. **Profile.** Read its summary, features, roles, stack and conventions. If it is missing, or clearly doesn't match the repository, say so and suggest `/plannerq:profile` first. Continue without it only if the person says so.
 
@@ -97,6 +102,8 @@ Give each stub to its own **subagent** (Agent tool; the approved outline is the 
 - A subagent that fails or stops leaves its stub pending. Don't write that story yourself; the summary names it.
 - A refused write in a subagent: show PlannerQ's error, start no more subagents, and list what was written.
 
+**Resumed run:** only the pending stubs get a subagent; written stories are never handed out or changed here. The brief comes from PlannerQ, not from an outline: the stub's plan is its description as it is now, without the marker (a plan someone edited by hand is the one used), its inventory rows come from its Covers and Screens and code sections, and the siblings are all the stories under the epic: written ones with what they deliver (from their description), pending ones with their plan's "Afterwards the user can". The approved outline of the earlier run is the yes for the subagents.
+
 ## 5. Consistency pass
 
 When no subagent is running, read every new story (`get_item`) and check them as a whole:
@@ -108,24 +115,28 @@ When no subagent is running, read every new story (`get_item`) and check them as
 - **Definition of Ready**, for each story, by the rules; in particular "In scope" against the criteria, line by line.
 - **Points**, where the field is in use: every written story has them, sized consistently with the others. Set a missing one yourself; correct one that clearly doesn't fit the rest, and give the new reason in the hand-off. Field off: no story has any. The epic never has any.
 - **Status and names:** every new story is in Backlog (and so is a new epic), and every item mentioned is named by ID and title.
+- **Stories list:** every line of the epic's Stories section names a story that is still under the epic. A line whose story was deleted or moved elsewhere is reported in the hand-off, with the line as it stands; the epic isn't changed.
 
 Fix what you can with `update_item`, `set_checklist` and `add_link`, in the **new** stories only and within the approved outline. Kept stories and other items are never changed: an overlap or a missing link there is reported, not fixed. What would change the approved scope is a question for the person.
+
+**Resumed run:** read and check **every** story the epic's Stories section names, written earlier or in this run, not only the new ones; coverage is against the epic's Scope ("In") and the stories' plans. Fixes go only into the stories written in this run: stories written earlier keep their text (someone may have refined them since), so a problem there is reported in the hand-off, not fixed. Only the stories written in this run must be in Backlog.
 
 ## 6. Hand-off
 
 One message:
 
 - **The epic**, by ID and title. If its old text changed in a way you couldn't repair, say what.
-- **Stories**, a table in delivery order: ID · title · criteria · points and their reason (if in use) · depends on (ID and title) · ready, or not ready and why. Say that the person can change any points; a number they give is saved on that story (`update_item`), and giving it is the yes. A story at 13 or 21: suggest a split.
-- **Failed**, if any: the stubs still pending, by ID and title.
+- **Stories**, a table in delivery order: ID · title · criteria · points and their reason (if in use) · depends on (ID and title) · ready, or not ready and why. Say that the person can change any points; a number they give is saved on that story (`update_item`), and giving it is the yes. A story at 13 or 21: suggest a split. **Resumed run:** the table has every story the Stories section names, each marked as written in this run or earlier.
+- **Failed**, if any: the stubs still pending, by ID and title, with an **offer to write them again now**. On a yes, give each to a new subagent as in step 4, then check them as in step 5 and show the result in the same form. Without one, they stay pending, and `/plannerq:epic <epic ID>` later writes only those.
+- **Missing stories**, if any: the Stories lines whose story is no longer under the epic.
 - **Open questions**, one numbered list, each with the stories it affects (ID and title), which are not ready because of it. Include what the subagents raised and couldn't confirm. **Offer to take the answers now:** update the affected stories, remove the answered questions, add the answers to the epic's Decisions, check those stories' readiness again and show the new state. The answers are the yes for those updates. If an answer changes a story's size, estimate it again by the rules: **"?" becomes the new number**, saved and shown; **any other number** is shown old → new with the reason and saved **only after a yes**, separate from the answer.
-- **Suggestions** that need a yes: links to items outside the epic, overlaps with kept stories.
+- **Suggestions** that need a yes: links to items outside the epic, overlaps with kept stories, and (resumed run) problems in stories written earlier.
 - **Everything new is in Backlog**, ready or not; the team moves stories on when they plan the work. An existing epic kept its status.
-- **Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started: the first new story, in delivery order, that isn't ready **and isn't a pending stub**: `/plannerq:story <ID>` (say what to answer first). **Never a command for a pending stub.** Only stubs left unready: the person deletes the failed stubs in PlannerQ, then `/plannerq:epic <epic ID>` again. All ready: groom them with the team and, once they're picked, `/plannerq:pick <ID>` for the first one. Use the state after any answers the person gave here.
+- **Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started: the first new story (resumed run: the first story the Stories section names), in delivery order, that isn't ready **and isn't a pending stub**: `/plannerq:story <ID>` (say what to answer first). **Never a command for a pending stub.** Only pending stubs left unready: `/plannerq:epic <epic ID>` again, which writes only those. All ready: groom them with the team and, once they're picked, `/plannerq:pick <ID>` for the first one. Use the state after any answers the person gave here.
 
 ## Guardrails
 
-- **Nothing is written to PlannerQ before the outline is approved.** Approving it is the yes for the epic, the stubs, the planned links, the stories' text and points, and the consistency fixes. Anything else is shown first and needs its own yes.
+- **Nothing is written to PlannerQ before the outline is approved.** Approving it is the yes for the epic, the stubs, the planned links, the stories' text and points, and the consistency fixes. A resumed run writes only after its own yes (0.4), and only the pending stubs and the fixes in them. Anything else is shown first and needs its own yes.
 - **Existing stories stay as they are**, and an existing epic keeps its text, title, fields and status; only Decisions and Stories are added.
 - **Every new item stays in Backlog.** Never move a story on, even a ready one.
 - **Read only in the repository.** Don't change code, configuration or data.

@@ -2,6 +2,17 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.23.0 (2026-12-02)
+
+- **`/plannerq:epic` resumes a run that stopped.** Run again on an epic whose stories still start with `` `epic: pending` `` (closed session, outage, stopped on purpose), it says how many are written and pending ("3 of 7 stories written, 4 pending") and asks one yes, so two runs never write the same stories. It doesn't ask the outline questions or show the outline again: the stubs and the epic's Decisions hold them.
+  - It writes **only the pending stubs**, each from its plan as it is now in PlannerQ (a plan edited by hand is the one used). Stories written earlier aren't handed out or changed.
+  - The consistency pass then checks **all** of the epic's stories. Fixes go only into the stories written in that run; a problem in a story written earlier is reported, not fixed.
+  - A run that stopped while creating the stubs (the epic's Stories section doesn't name them all) isn't resumed: it lists the stubs and stops, and the person deletes them and starts again.
+- **Failed stories:** a subagent that fails leaves its story pending; the hand-off names it and offers to write it again on the spot, and `/plannerq:epic <epic ID>` later writes only those. Deleting failed stubs is no longer needed.
+- The consistency pass reports a line of the epic's Stories section whose story was deleted or moved.
+- `/plannerq:story` on a pending stub changes nothing and suggests `/plannerq:epic <epic ID>`. `pick` (and so `flow`) on an epic suggests the same for its pending stubs instead of deleting them.
+- `scripts/check.sh`: epic must keep resuming (only pending stubs, written stories keep their text, the retry offer, the Stories list check) and story must leave pending stubs to epic.
+
 ## 0.22.0 (2026-12-02)
 
 - **`/plannerq:e2e` hands a missing or unsafe Playwright setup over to `/plannerq:e2e-init`.** It no longer proposes a minimal setup of its own.
