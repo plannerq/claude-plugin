@@ -2,6 +2,14 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.23.2 (2026-12-02)
+
+- **`/plannerq:e2e-init`: nothing falls back to `.env` or `.env.local` (PQ-202).** `@clerk/testing`'s `clerkSetup()` loads `.env.local` and `.env` by default and takes every value the test run hasn't set from them; it also prefers `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` over `CLERK_PUBLISHABLE_KEY`, so a production key in `.env` beat the test key the old recipe copied to `CLERK_PUBLISHABLE_KEY`.
+  - The Clerk recipe (`references/login.md`) warns about this and calls `clerkSetup({ dotenv: false, publishableKey, secretKey })` with the keys from `requireEnv`, under the name the app reads (no copy to a second name). An emptied `CLERK_API_URL` makes `clerkSetup()` fail with `Invalid URL`, so the recipe says to set it for the test run when the env files have it.
+  - The config template empties every name in the framework's env files (`FALLBACK_ENV_FILES`: `.env`, `.env.local`, `.env.development`, `.env.development.local`) that the test run doesn't set, so neither the dev server nor a test library can fill it in from them. Its comments ask for the auth provider's keys in the required list and Clerk's `pk_live_` / `sk_live_` as production markers.
+  - Check mode flags env files whose names the config doesn't empty, and `clerkSetup()` with its defaults, as risky.
+- `scripts/check.sh`: the config template must keep emptying the env files' names, and the Clerk recipe must keep `dotenv: false` and its warning.
+
 ## 0.23.1 (2026-12-02)
 
 - **`/plannerq:e2e-init`: the dev server no longer times out behind a sign-in.** The config template's `webServer` waited on the base URL. Where `/` needs a sign-in, an auth middleware answers Playwright's signed-out check with an error (Clerk's `protect()` gives 404), which Playwright reads as "not up yet", so the run stopped with "Timed out waiting … from config.webServer". It now waits on a page that needs no sign-in (e.g. the sign-in page) and says why; the setup step and the check-mode checklist say the same.

@@ -269,6 +269,16 @@ grep -qF 'url: `${baseURL}<page that needs no sign-in' skills/e2e-init/templates
 grep -q 'a page that needs no sign-in' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md must say webServer waits on a page that needs no sign-in"
 grep -q 'needs no sign-in' skills/e2e-init/checklist.md || err "skills/e2e-init/checklist.md must check that webServer waits on a page that needs no sign-in"
 
+# Nothing falls back to a local env file: the config empties the names the test run doesn't set, and the
+# Clerk recipe turns off clerkSetup()'s own .env.local / .env loading and passes the keys itself.
+grep -q 'FALLBACK_ENV_FILES' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts must empty the env files' names the test run doesn't set (FALLBACK_ENV_FILES)"
+grep -q 'clerkSetup({ dotenv: false, publishableKey, secretKey })' skills/e2e-init/references/login.md || err "skills/e2e-init/references/login.md must call clerkSetup({ dotenv: false, publishableKey, secretKey })"
+if grep -n 'clerkSetup()' skills/e2e-init/references/login.md | grep -v '`clerkSetup()`'; then
+  err "skills/e2e-init/references/login.md calls clerkSetup() with its defaults (above), which load .env.local and .env"
+fi
+grep -q 'loads `.env.local` and `.env`' skills/e2e-init/references/login.md || err "skills/e2e-init/references/login.md must warn that @clerk/testing loads .env.local and .env"
+grep -q 'clerkSetup()` with its defaults' skills/e2e-init/checklist.md || err "skills/e2e-init/checklist.md must flag clerkSetup() with its defaults as risky"
+
 # e2e-init's test data never deletes what the tests didn't create; its CI step never sets secrets.
 grep -q '^- \*\*Never delete data the tests didn'"'"'t create\.\*\*' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its rule (- **Never delete data the tests didn't create.**)"
 grep -q '^## 6\. Test data' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its test data step (## 6. Test data)"

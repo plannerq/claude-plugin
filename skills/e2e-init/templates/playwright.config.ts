@@ -1,4 +1,5 @@
 // Template for /plannerq:e2e-init. Adapt names, paths, the dev command and the markers to the project.
+import { existsSync, readFileSync } from 'node:fs'
 import { defineConfig, devices } from '@playwright/test'
 import dotenv from 'dotenv'
 
@@ -6,11 +7,28 @@ import dotenv from 'dotenv'
 // production env file. Values never go in this config or in the repository.
 dotenv.config({ path: '.env.e2e.local', quiet: true })
 
+// The env files the dev server (and libraries such as @clerk/testing) read for anything not set.
+// They can hold another environment's values, so every name in them that the test run doesn't set
+// is emptied here: an empty value counts as set, so nothing is filled in from them. Only names are
+// read; values are never printed. Use the framework's list (this one is Next.js's and Vite's).
+// A library that fails on an empty value (e.g. Clerk on CLERK_API_URL) gets that name in the test
+// env file instead.
+const FALLBACK_ENV_FILES = ['.env', '.env.local', '.env.development', '.env.development.local']
+for (const file of FALLBACK_ENV_FILES.filter((f) => existsSync(f))) {
+  for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const name = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/.exec(line)?.[1]
+    if (name && process.env[name] === undefined) process.env[name] = ''
+  }
+}
+
 // Strings that only production has (not secrets): the production host, the production database's
-// project ref or host. Agreed with the team when the setup was made.
+// project ref or host, and production key prefixes (with Clerk: 'pk_live_', 'sk_live_'). Agreed
+// with the team when the setup was made.
 const PRODUCTION_MARKERS = ['<app.example.com>', '<production database ref>']
 
-// Variables the test run needs. A missing one stops the run with its name (never its value).
+// Variables the test run needs, including the auth provider's keys (with Clerk: the publishable key
+// under the name the app reads, and CLERK_SECRET_KEY). A missing one stops the run with its name
+// (never its value).
 const REQUIRED = ['<DATABASE_OR_AUTH_URL_VARIABLE>', '<AUTH_KEY_VARIABLE>']
 
 // One ID per run, shared by every worker (they inherit it): test data names start with e2e-<run id>-.

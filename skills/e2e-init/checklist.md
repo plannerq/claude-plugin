@@ -8,7 +8,8 @@ Setup mode builds every item; check mode reports each one as **present**, **miss
    - Risky: a base URL or env file that can point at production; a local dev server whose env uses the hosted production database.
 2. **Production guard.** The config refuses to run when the base URL or the database or auth URL contains a production marker (the production host, the production database's project ref or host).
    - Risky: no guard, or a guard that checks only the base URL while the app's data comes from another variable.
-3. **No production fallback.** Every variable the app needs for the test run is set for it (test env file or CI secrets), so nothing falls back to a production env file. The config lists them and fails when one is missing.
+3. **No production fallback.** Every variable the app needs for the test run is set for it (test env file or CI secrets), so nothing falls back to a production env file. The config lists them (the auth provider's keys too) and fails when one is missing, and it empties every name in the framework's env files (`.env`, `.env.local`, …) that the test run doesn't set.
+   - Risky: env files whose names the config doesn't empty; with Clerk, `clerkSetup()` with its defaults, which fills missing values from `.env.local` and `.env` (use `clerkSetup({ dotenv: false, publishableKey, secretKey })`).
 4. **Own dev server.** With `webServer`, the dev server runs on its own port with the test values, and `reuseExistingServer` is `false`.
    - Risky: `reuseExistingServer: true` (or `!process.env.CI`) on the normal dev port, which reuses a dev server that may use production data.
 
