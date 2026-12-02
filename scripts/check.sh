@@ -260,6 +260,14 @@ grep -q 'stop \*\*without changing any file\*\*' skills/e2e-init/SKILL.md || err
 grep -q '^- \*\*Secrets are names only\.\*\*' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its names-only rule (- **Secrets are names only.**)"
 grep -q 'PRODUCTION_MARKERS' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts has lost its production guard"
 grep -q 'reuseExistingServer: false' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts must not reuse a running dev server"
+# The dev server counts as up only when the page it waits on answers 200-403. An auth middleware answers a
+# signed-out request for a protected page (Clerk: 404), so waiting on the bare base URL times out (PQ-199).
+if grep -nE '^\s*url: (baseURL|`\$\{baseURL\}`),?\s*$' skills/e2e-init/templates/playwright.config.ts; then
+  err "skills/e2e-init/templates/playwright.config.ts waits on the base URL (above); wait on a page that needs no sign-in"
+fi
+grep -qF 'url: `${baseURL}<page that needs no sign-in' skills/e2e-init/templates/playwright.config.ts || err "skills/e2e-init/templates/playwright.config.ts must wait on a page that needs no sign-in"
+grep -q 'a page that needs no sign-in' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md must say webServer waits on a page that needs no sign-in"
+grep -q 'needs no sign-in' skills/e2e-init/checklist.md || err "skills/e2e-init/checklist.md must check that webServer waits on a page that needs no sign-in"
 
 # e2e-init's test data never deletes what the tests didn't create; its CI step never sets secrets.
 grep -q '^- \*\*Never delete data the tests didn'"'"'t create\.\*\*' skills/e2e-init/SKILL.md || err "skills/e2e-init/SKILL.md has lost its rule (- **Never delete data the tests didn't create.**)"

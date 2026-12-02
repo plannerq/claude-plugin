@@ -53,7 +53,10 @@ export default defineConfig({
   webServer: isLocal
     ? {
         command: `<pnpm dev> --port ${PORT}`,
-        url: baseURL,
+        // The server counts as up once this page answers 200-403. A page that needs no sign-in: an auth
+        // middleware answers a signed-out request for a protected page with an error (Clerk's protect()
+        // gives 404), which Playwright reads as "not up yet" until the timeout.
+        url: `${baseURL}<page that needs no sign-in, e.g. /sign-in>`,
         reuseExistingServer: false,
         timeout: 180_000,
       }

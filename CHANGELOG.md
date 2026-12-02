@@ -2,6 +2,11 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.23.1 (2026-12-02)
+
+- **`/plannerq:e2e-init`: the dev server no longer times out behind a sign-in.** The config template's `webServer` waited on the base URL. Where `/` needs a sign-in, an auth middleware answers Playwright's signed-out check with an error (Clerk's `protect()` gives 404), which Playwright reads as "not up yet", so the run stopped with "Timed out waiting … from config.webServer". It now waits on a page that needs no sign-in (e.g. the sign-in page) and says why; the setup step and the check-mode checklist say the same.
+- `scripts/check.sh`: the template must not wait on the bare base URL.
+
 ## 0.23.0 (2026-12-02)
 
 - **`/plannerq:epic` resumes a run that stopped.** Run again on an epic whose stories still start with `` `epic: pending` `` (closed session, outage, stopped on purpose), it says how many are written and pending ("3 of 7 stories written, 4 pending") and asks one yes, so two runs never write the same stories. It doesn't ask the outline questions or show the outline again: the stubs and the epic's Decisions hold them.

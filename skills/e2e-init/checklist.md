@@ -15,7 +15,8 @@ Setup mode builds every item; check mode reports each one as **present**, **miss
 ## Config
 
 5. **Base URL from an environment variable** (e.g. `E2E_BASE_URL`), with the local URL as the default.
-6. **`webServer`** when tests run locally: the dev command, the URL to wait for, a timeout long enough for the first build.
+6. **`webServer`** when tests run locally: the dev command, the URL to wait for (a page that needs no sign-in, e.g. the sign-in page), a timeout long enough for the first build.
+   - Risky: a `url` whose page needs a sign-in (often the bare base URL). An auth middleware answers the signed-out request with an error (Clerk's `protect()` gives 404), which Playwright reads as "not up yet", so every run times out.
 7. **Retries in CI only:** `retries: process.env.CI ? 2 : 0`.
    - Risky: retries locally, which hide flaky tests.
 8. **Trace on first retry:** `trace: 'on-first-retry'`.
