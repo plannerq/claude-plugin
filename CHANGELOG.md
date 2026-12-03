@@ -2,6 +2,13 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.23.13 (2026-12-03)
+
+- **`/plannerq:test-cases` groups every check into runs when a project has no area cases (PQ-272).** Since 0.23.11, step 3 grouped "only the checks still left (criteria marked new, …)", but criteria are marked only where area cases were found, and Start step 6 says to skip every area-case step when there are none. Read literally, a project without a "Test cases:" epic had nothing to group, so a run could write one case per criterion instead of one per run.
+  - Step 3 now says to group all the checks when no area cases were found, and otherwise only the criteria marked new and what extensions or several area cases leave uncovered.
+  - Start step 6 says that grouping isn't one of the area-case steps it skips.
+- `scripts/check.sh`: test-cases must group every check when there are no area cases.
+
 ## 0.23.12 (2026-12-03)
 
 - **`/plannerq:test-cases` flags a story case that repeats an area case (PQ-271).** Rerunning TS-23 after PQ-270, its case TS-32 still tested criterion 1 (notes show on My bookings), which area case TS-12 covers: step 3 skipped the story's existing cases as cover and never compared them with the area cases, so the criterion mapped to both.
