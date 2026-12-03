@@ -470,6 +470,13 @@ need skills/test-cases/SKILL.md '^3\. \*\*Mark, then group\.\*\*' 'marking again
 need skills/test-cases/SKILL.md 'no step of a new case checks it and no \*\*Covers\*\* line names it, even when a new case'"'"'s run passes the same screen' 'a covered criterion stays out of new cases'
 need skills/test-cases/SKILL.md '\*\*Then group\*\* only the checks still left' 'only what area cases leave is grouped'
 need skills/test-cases/rules.md 'What an existing case already tests is not a check to group' 'existing cover is not regrouped'
+
+# A story case written before PQ-270 (or by hand) that repeats an area case is flagged too (PQ-271):
+# its existing cases are compared with the area cases, not skipped as cover.
+grep -q 'Skip cases that already exist under the story' skills/test-cases/SKILL.md && err "skills/test-cases/SKILL.md must compare the story's existing cases with area cases, not skip them"
+need skills/test-cases/SKILL.md '\*\*A case of the story repeats an area case:\*\*' 'existing story cases are compared with area cases'
+need skills/test-cases/SKILL.md 'propose taking it out of the story'"'"'s case' 'a repeat in a story case is proposed for removal'
+need skills/test-cases/SKILL.md '\*\*Taken out of story cases:\*\*' 'the story comment names criteria taken out of story cases'
 grep -q '^| PLN-20 "<case title>" |' skills/pr/templates/pr-body.md || err "skills/pr/templates/pr-body.md must name a case by its title"
 
 # Test cases are items of type test_case: written and found by type, never by a "Test:" title, and the

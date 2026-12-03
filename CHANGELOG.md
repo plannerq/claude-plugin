@@ -2,6 +2,13 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.23.12 (2026-12-03)
+
+- **`/plannerq:test-cases` flags a story case that repeats an area case (PQ-271).** Rerunning TS-23 after PQ-270, its case TS-32 still tested criterion 1 (notes show on My bookings), which area case TS-12 covers: step 3 skipped the story's existing cases as cover and never compared them with the area cases, so the criterion mapped to both.
+  - Step 3 now compares the story's existing cases with the marks too. Where one checks a criterion (or part of one) that an area case covers, it proposes taking the criterion out of that case's **Covers** line and the steps that check only it, before → after, with the usual warnings (ticked entries, Done, an automated test); if nothing is left, marking the case `to delete: repeats …`. Applied only with the person's yes.
+  - The story comment gets a **Taken out of story cases:** line.
+- `scripts/check.sh`: test-cases must compare existing story cases with area cases instead of skipping them.
+
 ## 0.23.11 (2026-12-03)
 
 - **`/plannerq:test-cases` no longer tests a criterion again that an area case already covers (PQ-270).** In the test-cases-init real run, TS-23's criterion 1 (notes show on My bookings) was fully covered by area case TS-12, yet the new case TS-32 checked it again and named it in its **Covers** line, because its run passed My bookings anyway. Step 3 grouped the checks into runs first and marked area cover afterwards, so the grouping rule won.
