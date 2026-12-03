@@ -463,6 +463,13 @@ done
 # A criterion in an area case's Covers names its story; the PR body names a case by its title.
 grep -q '^\*\*Also covers:\*\* <story ID> "<story title>"$' skills/test-cases/templates/test-case.md || err "skills/test-cases/templates/test-case.md: an extended area case must name the story of each criterion"
 grep -q '\*\*Also covers:\*\* group for this story' skills/test-cases/SKILL.md || err "skills/test-cases/SKILL.md must add an Also covers group when it changes an area case"
+
+# An area case's cover wins over grouping (PQ-270): criteria are marked against area cases before
+# the checks are grouped, and a covered criterion stays out of new cases even when their run passes it.
+need skills/test-cases/SKILL.md '^3\. \*\*Mark, then group\.\*\*' 'marking against area cases comes before grouping'
+need skills/test-cases/SKILL.md 'no step of a new case checks it and no \*\*Covers\*\* line names it, even when a new case'"'"'s run passes the same screen' 'a covered criterion stays out of new cases'
+need skills/test-cases/SKILL.md '\*\*Then group\*\* only the checks still left' 'only what area cases leave is grouped'
+need skills/test-cases/rules.md 'What an existing case already tests is not a check to group' 'existing cover is not regrouped'
 grep -q '^| PLN-20 "<case title>" |' skills/pr/templates/pr-body.md || err "skills/pr/templates/pr-body.md must name a case by its title"
 
 # Test cases are items of type test_case: written and found by type, never by a "Test:" title, and the

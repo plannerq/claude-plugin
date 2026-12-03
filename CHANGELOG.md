@@ -2,6 +2,14 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.23.11 (2026-12-03)
+
+- **`/plannerq:test-cases` no longer tests a criterion again that an area case already covers (PQ-270).** In the test-cases-init real run, TS-23's criterion 1 (notes show on My bookings) was fully covered by area case TS-12, yet the new case TS-32 checked it again and named it in its **Covers** line, because its run passed My bookings anyway. Step 3 grouped the checks into runs first and marked area cover afterwards, so the grouping rule won.
+  - Step 3 is now **Mark, then group**: each criterion is marked against area cases (covered by, extends, new, update) before anything is grouped. A criterion marked covered by gets no step in a new case and no **Covers** line, even when the new case's run passes the same screen.
+  - Only the checks still left (criteria marked new, and what an extension or several area cases leave uncovered) are grouped into runs.
+  - `rules.md` (**One run, one case**): what an existing case already tests is not a check to group.
+- `scripts/check.sh`: test-cases must keep marking before grouping and keep covered criteria out of new cases.
+
 ## 0.23.10 (2026-12-02)
 
 - **`/plannerq:e2e` repeats new tests before Done and checks why a `test.fail()` test failed (PQ-207).** Automating PQ-117's cases on PlannerQ, 9 cases looked ready after one run, but repeats showed two flaky tests; and in 2 of 3 full runs a `test.fail()` test failed for another bug than the one it names, while the run was green. Playwright counts any error after `test.fail()` as the expected failure, and its list output doesn't show that error.
