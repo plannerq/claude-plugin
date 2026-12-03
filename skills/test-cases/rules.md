@@ -58,7 +58,7 @@ Every case is something a person sets up and runs, so group what they can check 
 - **Many to one.** One case may cover many criteria (or planned lines), and a criterion that needs two roles, starting states or environments is covered by two cases that both list it. The **Covers** lines name every one.
 - A story with a single criterion and one setup has one case.
 
-Grouping never drops a check: every behaviour the rest of these rules ask for is still a step with its expected result.
+Grouping never drops a check: every behaviour the rest of these rules ask for is still a step with its expected result. What an existing case already tests is not a check to group: it stays with that case, even when a new run passes the same screen (**No duplicates** below).
 
 ## Writing the case
 
