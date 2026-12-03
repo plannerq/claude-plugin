@@ -468,7 +468,11 @@ grep -q '\*\*Also covers:\*\* group for this story' skills/test-cases/SKILL.md |
 # the checks are grouped, and a covered criterion stays out of new cases even when their run passes it.
 need skills/test-cases/SKILL.md '^3\. \*\*Mark, then group\.\*\*' 'marking against area cases comes before grouping'
 need skills/test-cases/SKILL.md 'no step of a new case checks it and no \*\*Covers\*\* line names it, even when a new case'"'"'s run passes the same screen' 'a covered criterion stays out of new cases'
-need skills/test-cases/SKILL.md '\*\*Then group\*\* only the checks still left' 'only what area cases leave is grouped'
+need skills/test-cases/SKILL.md '\*\*Then group\*\* the checks still left' 'only what area cases leave is grouped'
+# Without area cases nothing is marked, and every check is still grouped into runs (PQ-272).
+grep -q 'only the checks still left (criteria marked new' skills/test-cases/SKILL.md && err "skills/test-cases/SKILL.md must group every check when there are no area cases, not only criteria marked new"
+need skills/test-cases/SKILL.md '\*\*All of them when no area cases were found\*\*' 'every check is grouped when there are no area cases'
+need skills/test-cases/SKILL.md 'Grouping the checks into runs (step 3 of Steps) isn'"'"'t one of them: it applies to every check' 'grouping is not an area-case step'
 need skills/test-cases/rules.md 'What an existing case already tests is not a check to group' 'existing cover is not regrouped'
 
 # A story case written before PQ-270 (or by hand) that repeats an area case is flagged too (PQ-271):
