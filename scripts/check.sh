@@ -556,6 +556,8 @@ need $mp '\*\*Not filled and not asked\*\*.*gets `<ask the team>` too' '<ask the
 need $mp '\*\*No template placeholder stays in the draft:\*\*' 'no template placeholder left in the draft'
 need $mp 'already in the current profile or in `docs/marketing/`' 'claims the team already wrote count as given'
 need $mp 'every claim (customers, numbers' 'a removed claim is named under the diff'
+need $mp 'holds `<ask the team>` or a template `<…>` placeholder is \*\*not filled\*\*' 'a saved <ask the team> counts as unfilled'
+need $mp 'Ask first about the ones the current profile left as `<ask the team>`' 'a rerun asks the open sections first'
 for sec in Product Audience Positioning 'Key messages' 'Voice and tone' Language Channels Links 'Words and claims to avoid' 'Default call to action'; do
   need skills/marketing-profile/templates/marketing-profile.md "^## $sec\$" "the template section $sec"
 done
