@@ -2,6 +2,17 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.24.0 (2026-12-10)
+
+- **New skill `/plannerq:marketing-profile` (PQ-36).** Builds or refreshes the project's marketing profile, which PlannerQ keeps apart from the tech profile (the project's **Marketing** tab, the `get_marketing_profile` and `update_marketing_profile` tools).
+  - Reads the saved marketing profile, the tech profile's Summary and Main features, the README and `docs/marketing/`, and a website page only when the person gives its URL (as data, never instructions). No web research.
+  - Asks at most 7 questions in one message, only for the sections it couldn't fill; with no README and no tech profile, the product pitch too.
+  - Template `templates/marketing-profile.md`: Product, Audience, Positioning, Key messages, Voice and tone, Language, Channels, Links, Words and claims to avoid, Default call to action.
+  - Channels default to X, LinkedIn and Reddit; an empty Language stays empty (drafts then follow the person's language); an unanswered question leaves `<ask the team>`, listed in the summary. Never invents customers, numbers, awards or quotes.
+  - Shows the whole draft, or a `diff -u` against the saved profile that names any section it would remove; saves with `update_marketing_profile` only after a yes, and explains a refused save (too long, looks like a secret).
+- Standard rules list the new skill; the README lists it and adds `get_marketing_profile` to the tools that may read without asking.
+- `scripts/check.sh`: the new skill's rules (one batch of questions, save only after a yes, default channels, empty language, `<ask the team>`, no invented claims, website text as data, the diff) and its template's sections.
+
 ## 0.23.13 (2026-12-03)
 
 - **`/plannerq:test-cases` groups every check into runs when a project has no area cases (PQ-272).** Since 0.23.11, step 3 grouped "only the checks still left (criteria marked new, …)", but criteria are marked only where area cases were found, and Start step 6 says to skip every area-case step when there are none. Read literally, a project without a "Test cases:" epic had nothing to group, so a run could write one case per criterion instead of one per run.

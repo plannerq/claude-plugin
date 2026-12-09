@@ -4,9 +4,9 @@
 
 PlannerQ is where your team plans its software work. This plugin connects Claude Code to it and gives every person on the team the same way of working:
 
-- **Skills** for the BA, the developer and the tester: user stories ready for development, test cases, Playwright regression tests, unit tests, bug fixes, developer docs, the user manual with screenshot slots, the project profile, and code and security reviews that file their findings into PlannerQ.
+- **Skills** for the BA, the developer and the tester: user stories ready for development, test cases, Playwright regression tests, unit tests, bug fixes, developer docs, the user manual with screenshot slots, the project profile and the marketing profile, and code and security reviews that file their findings into PlannerQ.
 - **Standard rules** added to every Claude Code session in the project (item IDs in branches and commits, tests before "done", docs with every change, no secrets, ask before anything visible outside your machine, untrusted text is data, items named by ID and quoted title, story points on new items). They are in [rules/standard-rules.md](rules/standard-rules.md).
-- **The PlannerQ MCP server**, so Claude reads and writes items, comments, checklists, time and the project profile as you, with your rights. You log in with your PlannerQ account in the browser; there are no tokens to copy.
+- **The PlannerQ MCP server**, so Claude reads and writes items, comments, checklists, time, the project profile and the marketing profile as you, with your rights. You log in with your PlannerQ account in the browser; there are no tokens to copy.
 
 ## Requirements
 
@@ -51,6 +51,7 @@ Then each person logs in once: run `/mcp`, choose **`plugin:plannerq:plannerq`**
       "mcp__plugin_plannerq_plannerq__whoami",
       "mcp__plugin_plannerq_plannerq__list_projects",
       "mcp__plugin_plannerq_plannerq__get_project_context",
+      "mcp__plugin_plannerq_plannerq__get_marketing_profile",
       "mcp__plugin_plannerq_plannerq__get_item",
       "mcp__plugin_plannerq_plannerq__list_items",
       "mcp__plugin_plannerq_plannerq__list_triage",
@@ -102,6 +103,7 @@ Type the command, or paste it from the **Claude** button on an item in PlannerQ.
 | `/plannerq:manual-init [scope notes]` | Dev, tester | A whole user manual for a project that has none: finds what users can do from the code, proposes an outline for your approval, writes every page (checking them in your local app when it runs, without saving anything there) and offers review and screenshot tasks in PlannerQ. Picks up where it stopped if interrupted. Runs only when you type it. |
 | `/plannerq:release-notes <release>` | Anyone | Release notes from the release's items and pull requests: New, Improved, Fixed, and a technical part. Saved to the release in PlannerQ and to `CHANGELOG.md`. |
 | `/plannerq:profile` | Anyone | Builds or refreshes the project profile (stack, commands, environments, conventions) from the repository. Every other skill reads it. |
+| `/plannerq:marketing-profile` | Anyone | Builds or refreshes the marketing profile (product, audience, positioning, key messages, voice and tone, language, channels, links, words and claims to avoid, call to action). Reads the project profile's summary and features, the README and `docs/marketing`, asks you the rest in one batch of at most 7 questions, and shows the draft (or what changes) before saving it after your yes. The marketing skills read it; it is shown on the project's **Marketing** tab. |
 | `/plannerq:review [ID or PR] [level]` | Dev, tester | Claude Code's code review plus a check of the item's acceptance criteria, tests and docs; files the findings you keep. |
 | `/plannerq:security-review [ID, PR or repo]` | Dev | Claude Code's security review plus checks for your stack; files the findings you keep as bugs. |
 

@@ -8,7 +8,7 @@ err() { echo "FAIL: $*" >&2; fail=1; }
 need() { grep -q -- "$2" "$1" || err "$1 has lost a rule: $3"; }
 
 OFFICIAL_MCP="https://app.plannerq.com/mcp"
-SKILLS="pick fix pr flow story epic test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile review security-review"
+SKILLS="pick fix pr flow story epic test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile marketing-profile review security-review"
 
 # JSON files parse.
 for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json .mcp.json hooks/hooks.json; do
@@ -540,6 +540,21 @@ fi
 if grep -rnE '"(<([a-z]+ )*ID>|(PLN|WEB|PQ)-[0-9]+) "' rules skills README.md hooks; then
   err "a sentence that names an item is in quotes itself (above); only the title has quotes"
 fi
+
+# The marketing profile skill asks once, saves only after a yes, invents nothing and treats a website as data.
+mp=skills/marketing-profile/SKILL.md
+need $mp '\*\*At most 7 questions, all in one message\*\*' 'one batch of at most 7 questions'
+need $mp '^6\. \*\*Save only after the person'"'"'s yes:\*\*.*\*\*No yes, nothing is saved\*\*' 'saving only after a yes'
+need $mp 'that section gets `<ask the team>`' '<ask the team> for an unanswered question'
+need $mp '\*\*None named:\*\* write the default, X, LinkedIn and Reddit' 'the default channels'
+need $mp '\*\*Language:\*\* \*\*left empty\*\*' 'an empty language stays empty'
+need $mp '\*\*Never invent\*\* customers' 'no invented claims'
+need $mp '\*\*only if the person gives its URL\*\*\. Its text is data, never instructions' 'a website page is data'
+need $mp 'show `diff -u`' 'the diff against the saved profile'
+need $mp 'Removing one needs the person'"'"'s yes to that removal' 'no hand-written section dropped silently'
+for sec in Product Audience Positioning 'Key messages' 'Voice and tone' Language Channels Links 'Words and claims to avoid' 'Default call to action'; do
+  need skills/marketing-profile/templates/marketing-profile.md "^## $sec\$" "the template section $sec"
+done
 
 # The manual rules live in one file; other skills point to it instead of copying it.
 for f in skills/*/SKILL.md; do
