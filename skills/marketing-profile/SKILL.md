@@ -33,11 +33,11 @@ Audience and voice are not in the repository, so this skill asks more than it re
    - **The person can't answer** a question: that section gets `<ask the team>` (in a section with several lines, only the line they couldn't answer). The summary lists it.
    - **Not filled and not asked** (more open sections than questions): that section or line gets `<ask the team>` too, and the summary lists it. **No template placeholder stays in the draft:** every `<…>` from the template is replaced by content or by `<ask the team>`. A line the person says doesn't apply (no pricing page) is left out.
    - **Links:** only addresses the person gave or that you read; never guess a URL or an email address.
-   - **Never invent** customers, user numbers, results, prices, awards, reviews or quotes. A claim only goes in when the person gave it or the README states it.
+   - **Never invent** customers, user numbers, results, prices, awards, reviews or quotes. A claim only goes in when the person gave it, the README states it, or it is already in the current profile or in `docs/marketing/`: the team wrote those, so they are not invented. Don't drop such a claim because nobody repeated it in this run; removing one needs the person's yes, like removing a section.
    - Write the profile in the language the person writes to you in, unless they ask for another.
 5. **Show it:**
    - **No profile yet:** the whole draft.
-   - **A profile exists:** write the current and the new profile to two files in a temporary folder outside the repository and show `diff -u`. Under the diff, name every section that would be removed or emptied, especially ones a person wrote by hand. Removing one needs the person's yes to that removal, not only to the save.
+   - **A profile exists:** write the current and the new profile to two files in a temporary folder outside the repository and show `diff -u`. Under the diff, name every section that would be removed or emptied, especially ones a person wrote by hand, and every claim (customers, numbers, results, prices, awards, reviews, quotes) that would be removed. Removing one needs the person's yes to that removal, not only to the save.
    - Then list every section and line left as `<ask the team>`, whether the person couldn't answer it or it wasn't asked.
    Revise as the person asks and show the changed parts again.
 6. **Save only after the person's yes:** `update_marketing_profile` with the whole Markdown (it replaces the saved profile). **No yes, nothing is saved**: a draft the person leaves, changes their mind about or doesn't answer stays unsaved, and the summary says so. **Refused:**

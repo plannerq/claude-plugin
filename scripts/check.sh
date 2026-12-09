@@ -554,6 +554,8 @@ need $mp 'show `diff -u`' 'the diff against the saved profile'
 need $mp 'Removing one needs the person'"'"'s yes to that removal' 'no hand-written section dropped silently'
 need $mp '\*\*Not filled and not asked\*\*.*gets `<ask the team>` too' '<ask the team> for a section that was not asked'
 need $mp '\*\*No template placeholder stays in the draft:\*\*' 'no template placeholder left in the draft'
+need $mp 'already in the current profile or in `docs/marketing/`' 'claims the team already wrote count as given'
+need $mp 'every claim (customers, numbers' 'a removed claim is named under the diff'
 for sec in Product Audience Positioning 'Key messages' 'Voice and tone' Language Channels Links 'Words and claims to avoid' 'Default call to action'; do
   need skills/marketing-profile/templates/marketing-profile.md "^## $sec\$" "the template section $sec"
 done
