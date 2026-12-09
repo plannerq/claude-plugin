@@ -1,7 +1,7 @@
 {
   "name": "plannerq",
   "version": "0.24.0",
-  "description": "PlannerQ for Claude Code: standard skills for BAs, developers and testers (stories, test cases, e2e and unit tests, bug fixes, docs, user manual, release notes, reviews), the team's standard rules, and the PlannerQ MCP server.",
+  "description": "PlannerQ for Claude Code: standard skills for BAs, developers and testers (stories, test cases, e2e and unit tests, bug fixes, docs, user manual, release notes, reviews, the project and marketing profiles), the team's standard rules, and the PlannerQ MCP server.",
   "author": { "name": "PlannerQ", "url": "https://plannerq.com" },
   "homepage": "https://plannerq.com",
   "repository": "https://github.com/plannerq/claude-plugin",
