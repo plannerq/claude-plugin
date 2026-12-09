@@ -13,6 +13,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - A section or line it neither filled nor asked about (more open sections than questions) gets `<ask the team>` as well, so no template `<…>` placeholder is saved; the draft and the summary list every `<ask the team>` (PQ-351).
   - Claims already in the saved profile or in `docs/marketing/` count as given, not invented: removing one is named under the diff and needs the person's yes, like removing a section (PQ-352).
   - On a rerun, a section or line saved as `<ask the team>` (or still holding a template placeholder) counts as unfilled and is asked first, so the rerun the Next step suggests can fill it (PQ-353).
+  - Links take only the production URL from the tech profile, never a staging, test or preview address unless the person says yes to it (PQ-354).
 - Standard rules list the new skill; the README lists it and adds `get_marketing_profile` to the tools that may read without asking.
 - `scripts/check.sh`: the new skill's rules (one batch of questions, save only after a yes, default channels, empty language, `<ask the team>`, no invented claims, website text as data, the diff) and its template's sections.
 
