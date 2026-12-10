@@ -570,6 +570,8 @@ need $mp 'holds `<ask the team>` or a template `<…>` placeholder is \*\*not fi
 need $mp 'Ask first about the ones the current profile left as `<ask the team>`' 'a rerun asks the open sections first'
 need $mp '\*\*Links\*\* only the URLs of the environments it marks as the public or marketing site or as production, never a staging' 'Links take no staging, test or preview URL from the tech profile'
 need $mp '\*\*The app'"'"'s production URL is not the website:\*\*' 'the app'"'"'s production URL is offered, not taken as the website'
+need $mp 'with one, ask only where it belongs' 'the production URL is asked about when the tech profile also has a public site'
+need $mp 'not asked, not answered or not placed, it stays out of Links' 'an unplaced production URL is left out, not guessed into a line'
 need $mp 'never into \*\*Website\*\* on its own' 'Website comes only from the person, the saved profile or a marked public site'
 need $mp '\*\*An email address only from the person\*\*' 'no email address read from a file without a yes'
 grep -q 'marketing profile' .claude-plugin/plugin.json || err '.claude-plugin/plugin.json: the description must mention the marketing profile'
