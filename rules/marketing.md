@@ -65,7 +65,7 @@ updated: 2026-01-31
 
 ### Updating a file
 
-- **Same `kind` and `source`:** before saving, look in the kind's subfolder for a file whose front matter has the same `kind` and `source`. If there is one, that file is updated, whatever its name, never a second file made beside it. **Compare `source` as text**, as it is written between the quotes (or, in a file saved without quotes, as written after `source:`), never as YAML reads it, so `"1.10"` and `1.10` are the same source.
+- **Same `kind` and `source`:** before saving, look in the kind's subfolder for a file whose front matter has the same `kind` and `source`. If there is one, that file is updated, whatever its name, never a second file made beside it. **Compare `source` as text**, as it is written between the quotes (or, in a file saved without quotes, as written after `source:`), never as YAML reads it, so `"1.10"` and `1.10` are the same source. **In a quoted value, undo the escapes before comparing** (`\"` becomes `"`, `\\` becomes `\`): `source: "The \"Big\" sale"` is the source `The "Big" sale`.
 - **Show what changes against the file on disk**, not against an earlier draft: someone may have edited it by hand. Write the new text to a temporary file outside the repository, show `diff -u` against the file on disk, name the hand-written parts that would go, and **ask before replacing it**. Keep hand edits unless the person says otherwise. Delete the temporary file.
 - **Same slug, different `source`:** the file name is taken by another draft. Never overwrite it: add a suffix (`-2`, then `-3`, …) and say so.
 

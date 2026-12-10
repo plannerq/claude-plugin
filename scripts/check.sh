@@ -619,6 +619,7 @@ need $mr '^source: "PLN-12"$' 'the front matter example quotes source'
 need $mr '^language: "en"$' 'the front matter example quotes language'
 grep -nE '^(source|language): [^"]' $mr && err "$mr: an unquoted source or language in front matter (above); quote it"
 need $mr '\*\*Compare `source` as text\*\*' 'a rerun compares source as text'
+need $mr '\*\*In a quoted value, undo the escapes before comparing\*\*' 'a rerun undoes the escapes in a quoted source before comparing'
 need $mr '\*\*Same `kind` and `source`:\*\*' 'a rerun updates the file with the same kind and source'
 need $mr '\*\*Show what changes against the file on disk\*\*' 'the diff is against the file on disk'
 need $mr '\*\*ask before replacing it\*\*' 'ask before replacing a file'
