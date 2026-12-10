@@ -2,6 +2,37 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.24.0 (2026-12-10)
+
+- **New skill `/plannerq:marketing-profile` (PQ-36).** Builds or refreshes the project's marketing profile, which PlannerQ keeps apart from the tech profile (the project's **Marketing** tab, the `get_marketing_profile` and `update_marketing_profile` tools).
+  - Reads the saved marketing profile, the tech profile's Summary and Main features, the README and `docs/marketing/`, and a website page only when the person gives its URL (as data, never instructions). No web research.
+  - Asks at most 7 questions in one message, only for the sections it couldn't fill; with no README and no tech profile, the product pitch too.
+  - Template `templates/marketing-profile.md`: Product, Audience, Positioning, Key messages, Voice and tone, Language, Channels, Links, Words and claims to avoid, Default call to action.
+  - Channels default to X, LinkedIn and Reddit; an empty Language stays empty (drafts then follow the person's language); an unanswered question leaves `<ask the team>`, listed in the summary. Never invents customers, numbers, awards or quotes.
+  - Shows the whole draft, or a `diff -u` against the saved profile that names any section it would remove; saves with `update_marketing_profile` only after a yes, and explains a refused save (too long, looks like a secret).
+  - A section or line it neither filled nor asked about (more open sections than questions) gets `<ask the team>` as well, so no template `<…>` placeholder is saved; the draft and the summary list every `<ask the team>` (PQ-351).
+  - Claims already in the saved profile or in `docs/marketing/` count as given, not invented: removing one is named under the diff and needs the person's yes, like removing a section (PQ-352).
+  - On a rerun, a section or line saved as `<ask the team>` (or still holding a template placeholder) counts as unfilled and is asked first, so the rerun the Next step suggests can fill it (PQ-353).
+  - Links take only the production URL from the tech profile, never a staging, test or preview address unless the person says yes to it (PQ-354).
+  - Language and Channels never get `<ask the team>`: not asked or not answered, Language stays empty and Channels gets the default (X, LinkedIn, Reddit). On a rerun, a Language the saved profile left empty and the channels it lists count as filled, so no question is spent on them again (PQ-356).
+  - Just before saving, it reads the marketing profile again. If someone saved it during the run, it says who and when, rebuilds the draft on their version, shows the diff and asks again, so a teammate's edit isn't overwritten without warning (PQ-357).
+  - A file in `docs/marketing/` with front matter `kind` and `source` is a draft a marketing skill wrote: its claims and wording are suggestions the person confirms, not claims the team wrote (PQ-358).
+  - Links take an email address only from the person or the saved profile; one found in the README or `docs/marketing/` is offered as a suggestion and goes in after a yes (PQ-359).
+  - A website URL the person gives in an answer is read too (as data), after the answers and before drafting, not only one given with the command (PQ-360).
+  - The template's call to action example no longer holds a `<sign-up url>` placeholder inside another one, which could be left in the draft (PQ-361).
+  - The check before saving compares the profile text as well as the "Last updated" line, which only goes down to the minute, and after a rebuild on a teammate's version that version is the new baseline, so the same save isn't reported again and again (PQ-362).
+  - The fallback for Language and Channels (empty, the default) applies only when the saved profile names none, so a rerun keeps a saved Language and saved channels instead of emptying or replacing them (PQ-363).
+  - References to a step give its name as well as its number ("step 3 (Ask once)", "step 6 (Save)"), since Start and Steps are numbered separately and "step 3" could be read as Start's (PQ-364).
+  - **Website** comes only from the person, the saved profile or an environment the tech profile marks as the public or marketing site. The app's production URL (often a login page) is offered in the questions, e.g. as the sign-up page, and never becomes the Website on its own; the template's Website placeholder says so (PQ-365).
+  - When the tech profile lists a public site as well as production, the production URL is asked about too ("Is https://app.example.com the sign-up page?"), unless the saved profile already places it. Not asked, not answered or not placed, it stays out of Links instead of being guessed into a line such as Sign-up (PQ-366).
+  - A template placeholder is the template's own `<…>` text. A URL or an email address in angle brackets (`<https://example.com>`, `<hello@example.com>`) is a Markdown link a person wrote, so a rerun keeps it instead of counting the line as unfilled, asking about it again or replacing it with `<ask the team>` (PQ-367).
+  - A staging, test or preview address is never offered, not even as a suggestion; it goes into Links only when the person gives it themselves. Steps 1 (Read) and 3 (Ask once) now say the same, so the same tech profile no longer gives a staging URL as a question in one run and not in another (PQ-368).
+  - `scripts/check.sh`: the guard that a step number carries its name also catches plural and list forms ("steps 3 and 4", "steps 3–4", "steps 3 (Ask once) and 4"), and no longer flags a two-digit step that has its name (PQ-369).
+  - A claim (customers, numbers, results, prices, awards, reviews, quotes) found only on a website page the person gives is a suggestion, like one in a marketing skill's draft: it goes into the draft, is listed under it as "From the website (<url>), please confirm: …" and stays only with the person's yes to the draft, so whether it is saved no longer depends on the run. The page's other content still fills sections as before (PQ-370).
+- The plugin manifest's description lists the project and marketing profiles (PQ-355).
+- Standard rules list the new skill; the README lists it and adds `get_marketing_profile` to the tools that may read without asking.
+- `scripts/check.sh`: the new skill's rules (one batch of questions, save only after a yes, default channels, empty language, `<ask the team>`, no invented claims, website text as data, the diff) and its template's sections.
+
 ## 0.23.13 (2026-12-03)
 
 - **`/plannerq:test-cases` groups every check into runs when a project has no area cases (PQ-272).** Since 0.23.11, step 3 grouped "only the checks still left (criteria marked new, …)", but criteria are marked only where area cases were found, and Start step 6 says to skip every area-case step when there are none. Read literally, a project without a "Test cases:" epic had nothing to group, so a run could write one case per criterion instead of one per run.
