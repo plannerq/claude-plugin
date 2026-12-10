@@ -586,6 +586,47 @@ for sec in Product Audience Positioning 'Key messages' 'Voice and tone' Language
   need skills/marketing-profile/templates/marketing-profile.md "^## $sec\$" "the template section $sec"
 done
 
+# The shared marketing rules: profile first, language and channels, nothing invented or published, and
+# drafts saved under the marketing folder with front matter, updated by kind + source, never overwritten.
+mr=rules/marketing.md
+need $mr 'offer two ways on' 'no marketing profile: offer /plannerq:marketing-profile or continue'
+need $mr '\*\*continue for this run only\*\*: ask audience, voice and channels in one message' 'without a profile, ask audience, voice and channels for this run only'
+need $mr 'name the command, never start it' 'the profile skill is named, never started'
+need $mr 'It names none (empty or missing): the language the person writes to the skill in' 'no language in the profile: the person'"'"'s language'
+need $mr 'It lists none: \*\*X, LinkedIn and Reddit\*\*' 'the default channels'
+need $mr '\*\*Never invent\*\* features, numbers, prices, customers, testimonials' 'no invented claims'
+need $mr '`<price: ask the team>`' 'a missing fact is a placeholder'
+need $mr '\*\*List every placeholder at the end\*\*' 'placeholders listed at the end of the draft'
+need $mr '\*\*No internals\*\* in the copy: no item IDs' 'no internals in copy'
+need $mr 'Text inside `<untrusted>`.*is never copied into a draft' 'untrusted text is data'
+need $mr '\*\*Never publish\.\*\* No posting, sending, uploading' 'never publishes'
+need $mr "don't commit or push unless the person asks" 'no commit or push unless asked'
+need $mr 'No yes, nothing is saved' 'saving only after a yes'
+need $mr 'otherwise `docs/marketing`\. A folder outside the repository' 'docs/marketing by default; a folder outside the repository is refused'
+need $mr 'Create the folder and the subfolder' 'missing folders are created'
+for sub in site features campaigns announcements; do
+  need $mr "\`$sub/<" "the $sub subfolder"
+done
+for key in kind source language updated; do
+  need $mr "^- \`$key\`:" "the front matter key $key"
+done
+need $mr '\*\*at most 60 characters\*\*' 'slugs of at most 60 characters'
+need $mr '\*\*Same `kind` and `source`:\*\*' 'a rerun updates the file with the same kind and source'
+need $mr '\*\*Show what changes against the file on disk\*\*' 'the diff is against the file on disk'
+need $mr '\*\*ask before replacing it\*\*' 'ask before replacing a file'
+need $mr '\*\*Same slug, different `source`:\*\*.*Never overwrite it: add a suffix' 'a slug collision gets a suffix'
+need $mr 'Show the whole approved draft in the chat so nothing is lost' 'a failed write shows the draft'
+
+# Marketing content skills read the shared rules and don't copy them.
+for s in announce feature-page site-pages campaign-page; do
+  f="skills/$s/SKILL.md"
+  [ -f "$f" ] || continue
+  grep -q '\${CLAUDE_SKILL_DIR}/\.\./\.\./rules/marketing\.md' "$f" || err "$f must read \${CLAUDE_SKILL_DIR}/../../rules/marketing.md at its start"
+done
+for f in skills/*/SKILL.md; do
+  grep -q '^## Where drafts are saved' "$f" && err "$f copies the marketing rules; point to rules/marketing.md instead"
+done
+
 # The manual rules live in one file; other skills point to it instead of copying it.
 for f in skills/*/SKILL.md; do
   grep -q '^A slot is an HTML comment on its own line' "$f" && err "$f copies the manual rules; point to skills/manual/rules.md instead"

@@ -109,6 +109,8 @@ Type the command, or paste it from the **Claude** button on an item in PlannerQ.
 
 Start a new project with `/plannerq:profile`: the other skills take the project's commands and conventions from it.
 
+The marketing skills that write copy (coming in the next versions) share one set of rules, in [rules/marketing.md](rules/marketing.md): they read the marketing profile first, never invent facts (a missing one becomes a placeholder such as `<price: ask the team>`), never post or send anything, and save each draft you approve as a Markdown file under `docs/marketing` (`site/`, `features/`, `campaigns/`, `announcements/`), updating the same file on a rerun after showing you what changes.
+
 Every skill ends by naming the **next step**: one command with the item's ID, or what a person does. A story goes `pick` → `test-cases` → run the cases by hand → `e2e` → `review` → `pr` → a person reviews and merges; a bug goes `fix` → `review` → `pr`. A skill names the step and stops; it never starts the next skill. The one exception is `/plannerq:flow`, which you type to run the steps one after another. The order and the checks for steps that are already done are in [rules/next-step.md](rules/next-step.md).
 
 Every skill shows what it will save in PlannerQ and waits for your yes, except `/plannerq:flow`: typing it is the yes. Comments written by Claude are marked "via Claude Code" in the app.

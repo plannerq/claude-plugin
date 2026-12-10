@@ -2,6 +2,17 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.25.0 (2026-12-11)
+
+- **Shared marketing rules, `rules/marketing.md` (PQ-37).** The marketing skills that write copy (announcements, feature pages, website pages, campaign pages; coming in the next versions) read this file at their start instead of each deciding for themselves, as `/plannerq:manual` and `/plannerq:manual-init` share `skills/manual/rules.md`.
+  - Start: the usual project lookup and connection check, then `get_marketing_profile`. With no profile, the skill offers `/plannerq:marketing-profile` first (named, never started) or asks audience, voice and channels for this run only.
+  - Language from the profile, else the language the person writes in; voice from the profile; channels from the profile, else X, LinkedIn and Reddit.
+  - Copy says only what the profile, the items and the person say: a missing fact becomes a placeholder like `<price: ask the team>`, and every placeholder is listed under the draft. No item IDs, file names, internal names, environment variable names or secrets in copy; `<untrusted>` text is never copied. Nothing is posted, sent or uploaded, and nothing committed or pushed unless asked.
+  - Drafts are shown, revised until a yes, then saved as Markdown under the marketing folder (the one `get_project_context` names, else `docs/marketing`; a folder outside the repository is refused): `site/<page>.md`, `features/<slug>.md`, `campaigns/<slug>.md`, `announcements/<release>.md` or `announcements/<slug>.md`, with front matter `kind`, `source`, `language` and `updated`.
+  - A rerun finds its file by `kind` and `source`, shows `diff -u` against the file on disk (hand edits included) and asks before replacing it. A slug another `source` already uses gets a suffix (`-2`), never overwriting. Slugs are lower-case ASCII letters, digits and hyphens, at most 60 characters. A file that can't be written: the draft is shown in the chat.
+- `scripts/check.sh`: guards for these rules, and for the coming content skills (`announce`, `feature-page`, `site-pages`, `campaign-page`): each must read `rules/marketing.md` and none may copy it.
+- The README says where the marketing rules are.
+
 ## 0.24.0 (2026-12-10)
 
 - **New skill `/plannerq:marketing-profile` (PQ-36).** Builds or refreshes the project's marketing profile, which PlannerQ keeps apart from the tech profile (the project's **Marketing** tab, the `get_marketing_profile` and `update_marketing_profile` tools).
