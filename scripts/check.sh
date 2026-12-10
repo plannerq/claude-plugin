@@ -566,6 +566,7 @@ need $mp 'Ask first about the ones the current profile left as `<ask the team>`'
 need $mp '\*\*Links\*\* only the production URL' 'Links take only the production URL from the tech profile'
 need $mp '\*\*An email address only from the person\*\*' 'no email address read from a file without a yes'
 grep -q 'marketing profile' .claude-plugin/plugin.json || err '.claude-plugin/plugin.json: the description must mention the marketing profile'
+grep -nE '<[^>]*<' skills/marketing-profile/templates/marketing-profile.md && err 'skills/marketing-profile/templates/marketing-profile.md: a placeholder holds another placeholder (above); write the example without angle brackets'
 for sec in Product Audience Positioning 'Key messages' 'Voice and tone' Language Channels Links 'Words and claims to avoid' 'Default call to action'; do
   need skills/marketing-profile/templates/marketing-profile.md "^## $sec\$" "the template section $sec"
 done

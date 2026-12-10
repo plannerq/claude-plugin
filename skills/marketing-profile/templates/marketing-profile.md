@@ -48,4 +48,4 @@
 
 ## Default call to action
 
-<The one thing a reader should do next, e.g. "Start free at <sign-up url>".>
+<The one thing a reader should do next, e.g. "Start free at the sign-up page".>
