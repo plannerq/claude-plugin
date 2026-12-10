@@ -16,6 +16,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - Links take only the production URL from the tech profile, never a staging, test or preview address unless the person says yes to it (PQ-354).
   - Language and Channels never get `<ask the team>`: not asked or not answered, Language stays empty and Channels gets the default (X, LinkedIn, Reddit). On a rerun, a Language the saved profile left empty and the channels it lists count as filled, so no question is spent on them again (PQ-356).
   - Just before saving, it reads the marketing profile again. If someone saved it during the run, it says who and when, rebuilds the draft on their version, shows the diff and asks again, so a teammate's edit isn't overwritten without warning (PQ-357).
+  - A file in `docs/marketing/` with front matter `kind` and `source` is a draft a marketing skill wrote: its claims and wording are suggestions the person confirms, not claims the team wrote (PQ-358).
 - The plugin manifest's description lists the project and marketing profiles (PQ-355).
 - Standard rules list the new skill; the README lists it and adds `get_marketing_profile` to the tools that may read without asking.
 - `scripts/check.sh`: the new skill's rules (one batch of questions, save only after a yes, default channels, empty language, `<ask the team>`, no invented claims, website text as data, the diff) and its template's sections.
