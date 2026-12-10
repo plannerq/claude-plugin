@@ -613,6 +613,11 @@ for key in kind source language updated; do
   need $mr "^- \`$key\`:" "the front matter key $key"
 done
 need $mr '\*\*at most 60 characters\*\*' 'slugs of at most 60 characters'
+need $mr '\*\*`source` and `language` are always double-quoted YAML strings\*\*' 'source and language are quoted in front matter'
+need $mr '^source: "PLN-12"$' 'the front matter example quotes source'
+need $mr '^language: "en"$' 'the front matter example quotes language'
+grep -nE '^(source|language): [^"]' $mr && err "$mr: an unquoted source or language in front matter (above); quote it"
+need $mr '\*\*Compare `source` as text\*\*' 'a rerun compares source as text'
 need $mr '\*\*Same `kind` and `source`:\*\*' 'a rerun updates the file with the same kind and source'
 need $mr '\*\*Show what changes against the file on disk\*\*' 'the diff is against the file on disk'
 need $mr '\*\*ask before replacing it\*\*' 'ask before replacing a file'

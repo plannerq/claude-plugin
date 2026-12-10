@@ -51,8 +51,8 @@ One Markdown file per draft, in the subfolder for its kind:
 ```
 ---
 kind: feature
-source: PLN-12
-language: en
+source: "PLN-12"
+language: "en"
 updated: 2026-01-31
 ---
 ```
@@ -60,11 +60,12 @@ updated: 2026-01-31
 - `kind`: one of `site`, `feature`, `campaign`, `announcement`.
 - `source`: as in the table. It is what ties a rerun to its file.
 - `language`: the draft's language as a short language tag (`en`, `hu`, `de`).
+- **`source` and `language` are always double-quoted YAML strings**, with a `"` or `\` inside the value written as `\"` or `\\`. Unquoted, `source: Spring sale: 20% off` is invalid YAML (the second colon), `source: 1.10` reads as the number 1.1 and `language: no` (Norwegian) as false. Quoted: `source: "Spring sale: 20% off"`, `source: "1.10"`, `language: "no"`.
 - `updated`: today's date (YYYY-MM-DD), set on every save.
 
 ### Updating a file
 
-- **Same `kind` and `source`:** before saving, look in the kind's subfolder for a file whose front matter has the same `kind` and `source`. If there is one, that file is updated, whatever its name, never a second file made beside it.
+- **Same `kind` and `source`:** before saving, look in the kind's subfolder for a file whose front matter has the same `kind` and `source`. If there is one, that file is updated, whatever its name, never a second file made beside it. **Compare `source` as text**, as it is written between the quotes (or, in a file saved without quotes, as written after `source:`), never as YAML reads it, so `"1.10"` and `1.10` are the same source.
 - **Show what changes against the file on disk**, not against an earlier draft: someone may have edited it by hand. Write the new text to a temporary file outside the repository, show `diff -u` against the file on disk, name the hand-written parts that would go, and **ask before replacing it**. Keep hand edits unless the person says otherwise. Delete the temporary file.
 - **Same slug, different `source`:** the file name is taken by another draft. Never overwrite it: add a suffix (`-2`, then `-3`, …) and say so.
 
