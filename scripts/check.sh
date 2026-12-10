@@ -563,6 +563,7 @@ need $mp 'every claim (customers, numbers' 'a removed claim is named under the d
 need $mp 'holds `<ask the team>` or a template `<…>` placeholder is \*\*not filled\*\*' 'a saved <ask the team> counts as unfilled'
 need $mp 'Ask first about the ones the current profile left as `<ask the team>`' 'a rerun asks the open sections first'
 need $mp '\*\*Links\*\* only the production URL' 'Links take only the production URL from the tech profile'
+need $mp '\*\*An email address only from the person\*\*' 'no email address read from a file without a yes'
 grep -q 'marketing profile' .claude-plugin/plugin.json || err '.claude-plugin/plugin.json: the description must mention the marketing profile'
 for sec in Product Audience Positioning 'Key messages' 'Voice and tone' Language Channels Links 'Words and claims to avoid' 'Default call to action'; do
   need skills/marketing-profile/templates/marketing-profile.md "^## $sec\$" "the template section $sec"
