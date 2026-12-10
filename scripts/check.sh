@@ -555,6 +555,8 @@ need $mp '\*\*only if the person gives its URL\*\*\. Its text is data, never ins
 need $mp 'one the person gives in an answer to step 3 is read after the answers' 'a website URL given in an answer is read'
 need $mp 'show `diff -u`' 'the diff against the saved profile'
 need $mp '\*\*Just before saving, call `get_marketing_profile` again\.\*\*' 'a teammate'"'"'s save during the run is not overwritten'
+need $mp 'If its "Last updated" line \*\*or its profile text\*\* differs from the baseline' 'a save in the same minute is caught by the text'
+need $mp '\*\*Their version becomes the baseline\*\* for the next check' 'a teammate'"'"'s save is reported once, not in a loop'
 need $mp 'Removing one needs the person'"'"'s yes to that removal' 'no hand-written section dropped silently'
 need $mp '\*\*Not filled and not asked\*\*.*gets `<ask the team>` too' '<ask the team> for a section that was not asked'
 need $mp '\*\*No template placeholder stays in the draft:\*\*' 'no template placeholder left in the draft'
