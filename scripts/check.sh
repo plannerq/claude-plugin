@@ -567,6 +567,7 @@ need $mp 'already in the current profile or in a `docs/marketing/` file a person
 need $mp 'A file with front matter `kind` and `source` is a draft a marketing skill wrote' 'claims in Claude-written drafts need a confirmation'
 need $mp 'every claim (customers, numbers' 'a removed claim is named under the diff'
 need $mp 'holds `<ask the team>` or a template `<…>` placeholder is \*\*not filled\*\*' 'a saved <ask the team> counts as unfilled'
+need $mp 'is a Markdown link a person wrote: content to keep, never a placeholder' 'a hand-written <https://…> or email link is not a template placeholder'
 need $mp 'Ask first about the ones the current profile left as `<ask the team>`' 'a rerun asks the open sections first'
 need $mp '\*\*Links\*\* only the URLs of the environments it marks as the public or marketing site or as production, never a staging' 'Links take no staging, test or preview URL from the tech profile'
 need $mp '\*\*The app'"'"'s production URL is not the website:\*\*' 'the app'"'"'s production URL is offered, not taken as the website'
