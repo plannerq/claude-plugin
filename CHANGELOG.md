@@ -23,6 +23,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - The check before saving compares the profile text as well as the "Last updated" line, which only goes down to the minute, and after a rebuild on a teammate's version that version is the new baseline, so the same save isn't reported again and again (PQ-362).
   - The fallback for Language and Channels (empty, the default) applies only when the saved profile names none, so a rerun keeps a saved Language and saved channels instead of emptying or replacing them (PQ-363).
   - References to a step give its name as well as its number ("step 3 (Ask once)", "step 6 (Save)"), since Start and Steps are numbered separately and "step 3" could be read as Start's (PQ-364).
+  - **Website** comes only from the person, the saved profile or an environment the tech profile marks as the public or marketing site. The app's production URL (often a login page) is offered in the questions, e.g. as the sign-up page, and never becomes the Website on its own; the template's Website placeholder says so (PQ-365).
 - The plugin manifest's description lists the project and marketing profiles (PQ-355).
 - Standard rules list the new skill; the README lists it and adds `get_marketing_profile` to the tools that may read without asking.
 - `scripts/check.sh`: the new skill's rules (one batch of questions, save only after a yes, default channels, empty language, `<ask the team>`, no invented claims, website text as data, the diff) and its template's sections.

@@ -37,7 +37,7 @@
 
 ## Links
 
-- **Website:** <url>
+- **Website:** <the public site's url, not the app's login page>
 - **Sign-up:** <url>
 - **Pricing:** <url>
 - **Contact email:** <address>
