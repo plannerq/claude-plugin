@@ -570,6 +570,7 @@ need $mp 'holds `<ask the team>` or a template `<…>` placeholder is \*\*not fi
 need $mp 'is a Markdown link a person wrote: content to keep, never a placeholder' 'a hand-written <https://…> or email link is not a template placeholder'
 need $mp 'Ask first about the ones the current profile left as `<ask the team>`' 'a rerun asks the open sections first'
 need $mp '\*\*Links\*\* only the URLs of the environments it marks as the public or marketing site or as production, never a staging' 'Links take no staging, test or preview URL from the tech profile'
+need $mp '\*\*Never offer a staging, test or preview address:\*\*' 'a staging or test URL is never suggested, only taken when the person gives it'
 need $mp '\*\*The app'"'"'s production URL is not the website:\*\*' 'the app'"'"'s production URL is offered, not taken as the website'
 need $mp 'with one, ask only where it belongs' 'the production URL is asked about when the tech profile also has a public site'
 need $mp 'not asked, not answered or not placed, it stays out of Links' 'an unplaced production URL is left out, not guessed into a line'
