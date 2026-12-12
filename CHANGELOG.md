@@ -15,6 +15,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - A slug taken by another `source` where either is a name (a campaign, a feature without an item) asks first whether it is the same campaign or feature, so `Spring Sale` and `spring sale` update one file instead of making `spring-sale-2.md` (PQ-377).
   - The link-definition example Markdown hides is now `[sign-up link: ask the team]: https://example.com`; the earlier `[price: ask the team]: 5 EUR` is rendered after all (PQ-378).
   - A rerun also matches a `source` that is single-quoted (`'PLN-12'`, with `''` inside meaning `'`) or followed by a `#` comment, instead of writing a `-2` file beside it (PQ-379).
+  - A rerun asks only about removed lines of the body: the front matter is always rewritten (`kind`, double-quoted `source` and `language`, today's `updated`) and never offered as a removed part, so keeping all removed parts can't leave two `updated:` or `source:` keys (PQ-380).
 - `scripts/check.sh`: guards for these rules, and for the coming content skills (`announce`, `feature-page`, `site-pages`, `campaign-page`): each must read `rules/marketing.md` and none may copy it. A placeholder in angle brackets (`<…: ask the team>`) in the rules, the README or a skill fails the check (PQ-371). So does an unquoted `source` or `language` in the rules' front matter example (PQ-372).
 - The README says where the marketing rules are.
 
