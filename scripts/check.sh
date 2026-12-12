@@ -632,7 +632,8 @@ need $mr '\*\*Same `kind` and `source`:\*\*' 'a rerun updates the file with the 
 need $mr '\*\*Show what changes against the file on disk\*\*' 'the diff is against the file on disk'
 need $mr '\*\*ask before replacing it\*\*' 'ask before replacing a file'
 need $mr '\*\*Keep only the parts the person picks\*\*' 'removed parts are kept only when the person picks them'
-need $mr '\*\*The front matter is always rewritten and never offered as a removed part\*\*' 'a rerun never offers the old front matter as a removed part'
+need $mr '\*\*The front matter is never offered as a removed part, and a rerun rewrites only its four keys\*\*' 'a rerun never offers the old front matter as a removed part'
+need $mr '\*\*Every other front matter key is kept as it is, in its place\*\*' 'a rerun keeps front matter keys added by hand (title:, draft:)'
 grep -n 'Keep hand edits unless' $mr && err "$mr: a rerun can't tell hand edits from generated text (above); ask which removed parts to keep"
 need $mr '\*\*Same slug, different `source`:\*\*.*never overwrite it, add a suffix' 'a slug collision gets a suffix'
 need $mr '\*\*When either `source` is a name\*\*.*\*\*ask whether it is the same one\*\*' 'a slug collision with a named source asks before adding a suffix'
