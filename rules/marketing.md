@@ -9,13 +9,13 @@ The rules every marketing skill that writes copy follows (announcements, feature
 3. **Marketing profile.** Call `get_marketing_profile` for the same project. **No profile yet** ("has no marketing profile yet", or only an empty text): say so and offer two ways on:
    - stop here so the person can run `/plannerq:marketing-profile` first (name the command, never start it), then this command again; or
    - **continue for this run only**: ask audience, voice and channels in one message, use the answers for this draft and save them nowhere.
-   **A section or line the profile leaves as `<ask the team>`, or one still holding a template `<…>` placeholder, is a missing fact**, not content: never copy it into the draft (a Links line `Pricing: <ask the team>` copied into a page renders as `Pricing:` alone, the tag hidden). Where the draft needs that fact, write a placeholder in square brackets instead (`[pricing page: ask the team]`, see **A missing fact is a placeholder** below), listed at the end like every other. A URL or an email address in angle brackets (`<https://example.com>`) is a link, not a placeholder.
+   **A section or line the profile leaves as `<ask the team>`, or one still holding a template `<…>` placeholder, is a missing fact** (except **Language** and **Channels**, which then fall back to their defaults, see below), not content: never copy it into the draft (a Links line `Pricing: <ask the team>` copied into a page renders as `Pricing:` alone, the tag hidden). Where the draft needs that fact, write a placeholder in square brackets instead (`[pricing page: ask the team]`, see **A missing fact is a placeholder** below), listed at the end like every other. A URL or an email address in angle brackets (`<https://example.com>`) is a link, not a placeholder.
 
 ## Language, voice and channels
 
-- **Language:** the one the profile's **Language** section names. It names none (empty or missing): the language the person writes to the skill in. The whole draft is in that language, headings and calls to action included.
+- **Language:** the one the profile's **Language** section names. It names none (empty or missing): the language the person writes to the skill in. **A Language or Channels section holding only `<ask the team>` or a template `<…>` placeholder counts as empty** and gets its default, never a `[language: ask the team]` placeholder: the draft needs a language to be written in, and `language:` in the front matter a real tag. The whole draft is in that language, headings and calls to action included.
 - **Voice:** the profile's **Voice and tone**, **Key messages**, **Positioning** and **Default call to action**. Without a profile, the answers to the questions of Start step 3 (Marketing profile).
-- **Channels** (for social posts): the ones the profile's **Channels** section lists. It lists none: **X, LinkedIn and Reddit**, and say so. One post per channel, in the form that channel takes (length, tone, links).
+- **Channels** (for social posts): the ones the profile's **Channels** section lists. It lists none (empty, missing, or only a placeholder as above): **X, LinkedIn and Reddit**, and say so. One post per channel, in the form that channel takes (length, tone, links).
 
 ## What copy may say
 
