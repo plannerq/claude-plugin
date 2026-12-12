@@ -586,6 +586,72 @@ for sec in Product Audience Positioning 'Key messages' 'Voice and tone' Language
   need skills/marketing-profile/templates/marketing-profile.md "^## $sec\$" "the template section $sec"
 done
 
+# The shared marketing rules: profile first, language and channels, nothing invented or published, and
+# drafts saved under the marketing folder with front matter, updated by kind + source, never overwritten.
+mr=rules/marketing.md
+need $mr 'offer two ways on' 'no marketing profile: offer /plannerq:marketing-profile or continue'
+need $mr '\*\*continue for this run only\*\*: ask audience, voice and channels in one message' 'without a profile, ask audience, voice and channels for this run only'
+need $mr 'name the command, never start it' 'the profile skill is named, never started'
+need $mr 'It names none (empty or missing): the language the person writes to the skill in' 'no language in the profile: the person'"'"'s language'
+need $mr 'It lists none (empty, missing, or only a placeholder as above): \*\*X, LinkedIn and Reddit\*\*' 'the default channels'
+need $mr '\*\*A Language or Channels section holding only `<ask the team>` or a template `<…>` placeholder counts as empty\*\*' 'Language or Channels left as <ask the team> fall back to their defaults'
+need $mr 'is a missing fact\*\* (except \*\*Language\*\* and \*\*Channels\*\*' 'Language and Channels are not missing facts'
+need $mr '\*\*Never invent\*\* features, numbers, prices, customers, testimonials' 'no invented claims'
+need $mr '`\[price: ask the team\]`' 'a missing fact is a placeholder'
+need $mr '\*\*Never in angle brackets\*\*' 'placeholders never in angle brackets'
+need $mr '\*\*Never put `(`, `\[` or `:` straight after a placeholder\*\*' 'no ( [ or : right after a placeholder, which Markdown reads as a link'
+grep -rnE '<[^<>]*: ask the team>' rules skills README.md && err 'a placeholder in angle brackets (above) can be rendered as an HTML tag and vanish; write [what: ask the team]'
+# Outside inline code, not even the profile's colon-less <ask the team> may stand in the rules or a content skill's copy.
+for f in $mr skills/announce/SKILL.md skills/feature-page/SKILL.md skills/site-pages/SKILL.md skills/campaign-page/SKILL.md; do
+  [ -f "$f" ] || continue
+  sed -E 's/`[^`]*`//g' "$f" | grep -nE '<ask the team>' && err "$f: <ask the team> outside inline code (above) renders as a hidden HTML tag; write [what: ask the team]"
+done
+need $mr '\*\*A section or line the profile leaves as `<ask the team>`, or one still holding a template `<…>` placeholder, is a missing fact\*\*' 'a profile line left as <ask the team> is a missing fact, not copy'
+need $mr '\*\*List every placeholder at the end\*\*' 'placeholders listed at the end of the draft'
+need $mr '\*\*No internals\*\* in the copy: no item IDs' 'no internals in copy'
+need $mr 'Text inside `<untrusted>`.*is never copied into a draft' 'untrusted text is data'
+need $mr '\*\*Never publish\.\*\* No posting, sending, uploading' 'never publishes'
+need $mr "don't commit or push unless the person asks" 'no commit or push unless asked'
+need $mr 'No yes, nothing is saved' 'saving only after a yes'
+need $mr 'otherwise `docs/marketing`\. A folder outside the repository' 'docs/marketing by default; a folder outside the repository is refused'
+need $mr 'Create the folder and the subfolder' 'missing folders are created'
+for sub in site features campaigns announcements; do
+  need $mr "\`$sub/<" "the $sub subfolder"
+done
+for key in kind source language updated; do
+  need $mr "^- \`$key\`:" "the front matter key $key"
+done
+need $mr '\*\*at most 60 characters\*\*' 'slugs of at most 60 characters'
+need $mr '\*\*`source` and `language` are always double-quoted YAML strings\*\*' 'source and language are quoted in front matter'
+need $mr '^source: "PLN-12"$' 'the front matter example quotes source'
+need $mr '^language: "en"$' 'the front matter example quotes language'
+grep -nE '^(source|language): [^"]' $mr && err "$mr: an unquoted source or language in front matter (above); quote it"
+need $mr '\*\*Compare `source` as text\*\*' 'a rerun compares source as text'
+need $mr '\*\*In a quoted value, undo the escapes before comparing\*\*' 'a rerun undoes the escapes in a quoted source before comparing'
+need $mr '\*\*drop a trailing comment\*\*' 'a rerun drops a trailing comment from source'
+need $mr "\\*\\*single quotes\\*\\*.*in single quotes \`''\` becomes \`'\`" 'a rerun reads a single-quoted source'
+need $mr '\*\*Same `kind` and `source`:\*\*' 'a rerun updates the file with the same kind and source'
+need $mr '\*\*Show what changes against the file on disk\*\*' 'the diff is against the file on disk'
+need $mr '\*\*ask before replacing it\*\*' 'ask before replacing a file'
+need $mr '\*\*Keep only the parts the person picks\*\*' 'removed parts are kept only when the person picks them'
+need $mr '\*\*The front matter is never offered as a removed part, and a rerun rewrites only its four keys\*\*' 'a rerun never offers the old front matter as a removed part'
+need $mr '\*\*Every other front matter key is kept as it is, in its place\*\*' 'a rerun keeps front matter keys added by hand (title:, draft:)'
+grep -n 'Keep hand edits unless' $mr && err "$mr: a rerun can't tell hand edits from generated text (above); ask which removed parts to keep"
+need $mr '\*\*Same slug, different `source`:\*\*.*never overwrite it, add a suffix' 'a slug collision gets a suffix'
+need $mr '\*\*When either `source` is a name\*\*.*\*\*ask whether it is the same one\*\*' 'a slug collision with a named source asks before adding a suffix'
+grep -n 'ask the team\]: [^ `]* [^`]*`' $mr && err "$mr: a placeholder link definition with a title after the destination renders (above); show one that vanishes"
+need $mr 'Show the whole approved draft in the chat so nothing is lost' 'a failed write shows the draft'
+
+# Marketing content skills read the shared rules and don't copy them.
+for s in announce feature-page site-pages campaign-page; do
+  f="skills/$s/SKILL.md"
+  [ -f "$f" ] || continue
+  grep -q '\${CLAUDE_SKILL_DIR}/\.\./\.\./rules/marketing\.md' "$f" || err "$f must read \${CLAUDE_SKILL_DIR}/../../rules/marketing.md at its start"
+done
+for f in skills/*/SKILL.md; do
+  grep -q '^## Where drafts are saved' "$f" && err "$f copies the marketing rules; point to rules/marketing.md instead"
+done
+
 # The manual rules live in one file; other skills point to it instead of copying it.
 for f in skills/*/SKILL.md; do
   grep -q '^A slot is an HTML comment on its own line' "$f" && err "$f copies the manual rules; point to skills/manual/rules.md instead"
