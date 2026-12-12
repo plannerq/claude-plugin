@@ -630,6 +630,8 @@ need $mr '\*\*Same `kind` and `source`:\*\*' 'a rerun updates the file with the 
 need $mr '\*\*Show what changes against the file on disk\*\*' 'the diff is against the file on disk'
 need $mr '\*\*ask before replacing it\*\*' 'ask before replacing a file'
 need $mr '\*\*Same slug, different `source`:\*\*.*Never overwrite it: add a suffix' 'a slug collision gets a suffix'
+need $mr '\*\*Keep only the parts the person picks\*\*' 'removed parts are kept only when the person picks them'
+grep -n 'Keep hand edits unless' $mr && err "$mr: a rerun can't tell hand edits from generated text (above); ask which removed parts to keep"
 need $mr 'Show the whole approved draft in the chat so nothing is lost' 'a failed write shows the draft'
 
 # Marketing content skills read the shared rules and don't copy them.
