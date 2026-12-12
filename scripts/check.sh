@@ -599,6 +599,12 @@ need $mr '`\[price: ask the team\]`' 'a missing fact is a placeholder'
 need $mr '\*\*Never in angle brackets\*\*' 'placeholders never in angle brackets'
 need $mr '\*\*Never put `(`, `\[` or `:` straight after a placeholder\*\*' 'no ( [ or : right after a placeholder, which Markdown reads as a link'
 grep -rnE '<[^<>]*: ask the team>' rules skills README.md && err 'a placeholder in angle brackets (above) can be rendered as an HTML tag and vanish; write [what: ask the team]'
+# Outside inline code, not even the profile's colon-less <ask the team> may stand in the rules or a content skill's copy.
+for f in $mr skills/announce/SKILL.md skills/feature-page/SKILL.md skills/site-pages/SKILL.md skills/campaign-page/SKILL.md; do
+  [ -f "$f" ] || continue
+  sed -E 's/`[^`]*`//g' "$f" | grep -nE '<ask the team>' && err "$f: <ask the team> outside inline code (above) renders as a hidden HTML tag; write [what: ask the team]"
+done
+need $mr '\*\*A section or line the profile leaves as `<ask the team>`, or one still holding a template `<…>` placeholder, is a missing fact\*\*' 'a profile line left as <ask the team> is a missing fact, not copy'
 need $mr '\*\*List every placeholder at the end\*\*' 'placeholders listed at the end of the draft'
 need $mr '\*\*No internals\*\* in the copy: no item IDs' 'no internals in copy'
 need $mr 'Text inside `<untrusted>`.*is never copied into a draft' 'untrusted text is data'

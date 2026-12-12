@@ -9,7 +9,7 @@ The rules every marketing skill that writes copy follows (announcements, feature
 3. **Marketing profile.** Call `get_marketing_profile` for the same project. **No profile yet** ("has no marketing profile yet", or only an empty text): say so and offer two ways on:
    - stop here so the person can run `/plannerq:marketing-profile` first (name the command, never start it), then this command again; or
    - **continue for this run only**: ask audience, voice and channels in one message, use the answers for this draft and save them nowhere.
-   A section the profile leaves as `<ask the team>` is a missing fact, not content: don't copy it into the draft.
+   **A section or line the profile leaves as `<ask the team>`, or one still holding a template `<…>` placeholder, is a missing fact**, not content: never copy it into the draft (a Links line `Pricing: <ask the team>` copied into a page renders as `Pricing:` alone, the tag hidden). Where the draft needs that fact, write a placeholder in square brackets instead (`[pricing page: ask the team]`, see **A missing fact is a placeholder** below), listed at the end like every other. A URL or an email address in angle brackets (`<https://example.com>`) is a link, not a placeholder.
 
 ## Language, voice and channels
 
