@@ -2,6 +2,19 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.26.0 (2026-12-13)
+
+- **New skill `/plannerq:announce <release | item ID>` (PQ-39).** Turns a release, or one shipped story or epic, into copy ready to publish. The first skill that writes by the shared marketing rules (`rules/marketing.md`); it only drafts, and never posts or sends.
+  - **A release:** a blog post, an email (subject line, preview text, body, call to action) and one post per channel of the marketing profile (X, LinkedIn and Reddit by default).
+  - **A done story or epic:** a short blog post and one post per channel about that feature only. An item that isn't done gets a warning and a question first. A bug, task or test case is announced with its release.
+  - Only done items count as shipped. Bugs closed without a fix (won't fix, duplicate, cannot reproduce), test cases and work users don't notice are left out; a fix for a security problem is asked about first. Open items are listed and left out unless the person says they ship anyway. With nothing done there is nothing to announce.
+  - Saved release notes help with the wording but don't decide what shipped; without notes the skill drafts from the items and their pull requests and suggests `/plannerq:release-notes` first.
+  - Bugs read as fixes, never as new features. An X post is counted (`wc -m`) and rewritten when it is over 280 characters, never cut. A Reddit post has a title and a body, no hashtags and no hard sell.
+  - A marketing profile that names no voice: the drafts are plain and friendly, and the skill says so and suggests `/plannerq:marketing-profile`.
+  - One file per announcement: `announcements/<release>.md` or `announcements/<slug>.md` in the marketing folder.
+- Standard rules, README and the manifest's description list the new skill.
+- `scripts/check.sh`: guards for the skill's release rules, the form of its posts and its templates.
+
 ## 0.25.0 (2026-12-11)
 
 - **Shared marketing rules, `rules/marketing.md` (PQ-37).** The marketing skills that write copy (announcements, feature pages, website pages, campaign pages; coming in the next versions) read this file at their start instead of each deciding for themselves, as `/plannerq:manual` and `/plannerq:manual-init` share `skills/manual/rules.md`.

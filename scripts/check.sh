@@ -8,7 +8,7 @@ err() { echo "FAIL: $*" >&2; fail=1; }
 need() { grep -q -- "$2" "$1" || err "$1 has lost a rule: $3"; }
 
 OFFICIAL_MCP="https://app.plannerq.com/mcp"
-SKILLS="pick fix pr flow story epic test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile marketing-profile review security-review"
+SKILLS="pick fix pr flow story epic test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile marketing-profile announce review security-review"
 
 # JSON files parse.
 for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json .mcp.json hooks/hooks.json; do
@@ -651,6 +651,33 @@ done
 for f in skills/*/SKILL.md; do
   grep -q '^## Where drafts are saved' "$f" && err "$f copies the marketing rules; point to rules/marketing.md instead"
 done
+
+# announce: the release rules (only what shipped, open items left out, bugs as fixes) and the form of each post.
+an=skills/announce/SKILL.md
+need $an '^   - \*\*Nothing given:\*\* list the project'"'"'s releases, planned ones first, then the most recent' 'no argument: list the releases and ask'
+need $an '^2\. \*\*What counts as shipped: only the items under Done\.\*\*' 'only done items'
+need $an '\*\*bugs closed without a fix\*\*' 'bugs closed without a fix are not announced'
+need $an '^3\. \*\*Nothing to announce\.\*\*.*\*\*stop without drafting\*\*' 'nothing to announce without a done item'
+need $an '^4\. \*\*Open items: list them\*\*.*\*\*and leave them out unless the person says they ship anyway\.\*\*' 'open items are listed and left out'
+need $an '^   - \*\*No notes:\*\*.*suggest running `/plannerq:release-notes <release>` first.*draft from the items and their pull requests' 'no saved notes: suggest release-notes, draft from the items'
+need $an 'a line that matches no done item is left out' 'the notes do not decide what shipped'
+need $an '^\*\*Bugs are fixes, never new features\.\*\*' 'bugs are fixes, never new features'
+need $an '^\*\*A fix for a security problem\*\* stays out of the draft' 'a security fix is asked about, not announced'
+need $an '^3\. \*\*Not Done: warn and ask\.\*\*.*wait for the yes' 'an item that is not done: warn and ask first'
+need $an '^6\. \*\*This feature only:\*\*' 'an item'"'"'s announcement is about that feature only'
+need $an '\*\*a short blog post and one post per channel\. No email\.\*\*' 'one item: a short blog post and the posts'
+need $an '^- \*\*X: at most 280 characters, links and hashtags included\.\*\*.*\*\*Measure it, never estimate:\*\*' 'an X post is measured'
+need $an '\*\*Over 280: rewrite it shorter\*\*.*Never cut it off mid-word' 'a long X post is rewritten, never cut'
+need $an '^- \*\*Reddit: a title and a body, no hashtags and no hard sell\.\*\*' 'the form of a Reddit post'
+need $an '^\*\*Untrusted titles\.\*\*.*in your own words' 'an untrusted title is described in our own words'
+for t in release feature; do
+  for sec in 'Blog post' X LinkedIn Reddit; do
+    need skills/announce/templates/$t.md "^## $sec\$" "the template section $sec"
+  done
+done
+need skills/announce/templates/release.md '^## Email$' 'the template section Email'
+grep -n '^## Email$' skills/announce/templates/feature.md && err 'skills/announce/templates/feature.md: one item gets no email'
+grep -nE '<[^>]*<' skills/announce/templates/*.md && err 'skills/announce/templates: a placeholder holds another placeholder (above)'
 
 # The manual rules live in one file; other skills point to it instead of copying it.
 for f in skills/*/SKILL.md; do
