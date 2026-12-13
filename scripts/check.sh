@@ -679,6 +679,9 @@ need $an '^- \*\*A release without saved notes, with something to write them abo
 need $an '\*\*Both use the name as `get_release` returns it and the ID as `get_item` returns it, never as the person typed it\*\*' 'the file name and source use the stored release name, not the typed one'
 need $an '^   \*\*A done epic isn'"'"'t shipped as a whole\*\*.*cover only its \*\*done stories\*\*' 'a done epic in a release: only its done stories'
 need $an 'An epic whose stories are all open counts as open itself' 'a done epic with only open stories has not shipped'
+grep -rn 'gh pr view <number>' skills && err 'gh pr view with a number (above) reads the current repository; use the pull request'"'"'s URL'
+need $an '`gh pr view <url> --json title,body`' 'pull requests are read by URL'
+need skills/release-notes/SKILL.md '`gh pr view <url> --json title,body,files`' 'pull requests are read by URL'
 for t in release feature; do
   for sec in 'Blog post' X LinkedIn Reddit; do
     need skills/announce/templates/$t.md "^## $sec\$" "the template section $sec"
