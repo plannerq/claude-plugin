@@ -675,6 +675,7 @@ sed -n '/^## The drafts$/,/^## Show, revise and save$/p' $an | grep '^\*\*A fix 
 need $an '^3\. \*\*Nothing to announce\.\*\*.*\*\*Unless the person has said which open items ship\*\*' 'nothing done: go on with the open items the person says ship'
 need $an '\*\*An epic that isn'"'"'t done\*\*.*\*\*the whole epic as planned\*\*.*List the open stories above the draft' 'an unfinished epic: the whole epic, with its open stories listed'
 need $an '^2\. \*\*Only a story or an epic\.\*\*.*a project with epics off, and a task with a "Stories" section' 'epics off: the parent task counts as the epic'
+need $an '^- \*\*A release without saved notes, with something to write them about\*\*' 'no release-notes as the next step of a release with nothing done'
 for t in release feature; do
   for sec in 'Blog post' X LinkedIn Reddit; do
     need skills/announce/templates/$t.md "^## $sec\$" "the template section $sec"

@@ -101,7 +101,7 @@ One short summary: the release or the item (ID and title), which drafts were wri
 
 **Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started:
 
-- **A release without saved notes:** `/plannerq:release-notes <release>`.
-- **No marketing profile yet, or one that names no voice:** `/plannerq:marketing-profile`; when the release has no notes either, as the alternative.
+- **A release without saved notes, with something to write them about** (a done item that isn't a bug closed without a fix, or an open one the person says ships): `/plannerq:release-notes <release>`.
+- **No marketing profile yet, or one that names no voice:** `/plannerq:marketing-profile`; when the line above applies too, as the alternative.
 - **Otherwise** no command follows: the person fills in the placeholders and publishes the drafts.
 - **Nothing drafted or nothing saved:** leave the line out, unless one of the first two applies.
