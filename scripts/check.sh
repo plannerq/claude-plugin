@@ -694,6 +694,7 @@ if command -v perl >/dev/null 2>&1; then
   [ "$(xcount 'áéíóöőúüű')" = 9 ] || err "$an: the X count must count characters, not bytes"
   [ "$(xcount 'See https://a.co.')" = 28 ] || err "$an: the X count must take a short link as 23 and keep the full stop after it"
 fi
+need $an '^   \*\*One exception to its Start: a missing marketing profile\.\*\*.*\*\*hold its question\*\*.*Nothing to announce: never ask it' 'a missing profile is asked about only when there is something to announce'
 for t in release feature; do
   for sec in 'Blog post' X LinkedIn Reddit; do
     need skills/announce/templates/$t.md "^## $sec\$" "the template section $sec"

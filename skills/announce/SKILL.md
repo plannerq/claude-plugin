@@ -13,6 +13,8 @@ Turns what shipped into copy the person can publish. It only drafts: posting and
 ## Start
 
 1. **Read `${CLAUDE_SKILL_DIR}/../../rules/marketing.md` and follow all of it**: its Start (project, connection, marketing profile), the language, voice and channels, what copy may say, the flow (show, revise, save after a yes, never publish) and where drafts are saved. This skill adds only what is special to announcements.
+
+   **One exception to its Start: a missing marketing profile.** Read the profile at the start, but **hold its question** (stop for `/plannerq:marketing-profile`, or give audience, voice and channels for this run) until the release or item is found and you know there is something to announce. Ask it after every question that can end the run without a draft (nothing to announce, no change users notice, an item that isn't done, only a security fix left) and **before choosing what leads or drafting**. Nothing to announce: never ask it.
 2. **What to announce.** Compare what was given with the project's releases (`get_project_context` lists them) and its item IDs:
    - **Nothing given:** list the project's releases, planned ones first, then the most recent, each with its state and whether it has notes, and ask which one; a done story or epic ID is an answer too. **Wait for the answer.** No releases at all: say so and ask for the ID of a done story or epic. Where stories are off, ask for a done task too.
    - **A release name** (compared without regard to case), also one that looks like an item ID: go to **A release**.
