@@ -677,6 +677,8 @@ need $an '\*\*An epic that isn'"'"'t done\*\*.*\*\*the whole epic as planned\*\*
 need $an '^2\. \*\*Only a story or an epic\.\*\*.*a project with epics off, and a task with a "Stories" section' 'epics off: the parent task counts as the epic'
 need $an '^- \*\*A release without saved notes, with something to write them about\*\*' 'no release-notes as the next step of a release with nothing done'
 need $an '\*\*Both use the name as `get_release` returns it and the ID as `get_item` returns it, never as the person typed it\*\*' 'the file name and source use the stored release name, not the typed one'
+need $an '^   \*\*A done epic isn'"'"'t shipped as a whole\*\*.*cover only its \*\*done stories\*\*' 'a done epic in a release: only its done stories'
+need $an 'An epic whose stories are all open counts as open itself' 'a done epic with only open stories has not shipped'
 for t in release feature; do
   for sec in 'Blog post' X LinkedIn Reddit; do
     need skills/announce/templates/$t.md "^## $sec\$" "the template section $sec"

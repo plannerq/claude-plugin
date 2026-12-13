@@ -18,6 +18,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - In a project with epics off, the parent task `/plannerq:epic` makes (a task with a "Stories" section) is announced like an epic (PQ-429).
   - The next step names `/plannerq:release-notes` only when the release has something to write notes about, not after "nothing to announce" (PQ-430).
   - The file name and `source` use the release name and item ID as PlannerQ returns them, so a name typed in other capitals updates the same file instead of starting a `-2` one (PQ-431).
+  - A done epic in a release counts only for its done stories: stories still open, or in another release, are listed and left out, also when only the epic's description mentions them (PQ-442).
 - Standard rules, README and the manifest's description list the new skill.
 - `scripts/check.sh`: guards for the skill's release rules, the form of its posts and its templates.
 
