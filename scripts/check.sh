@@ -683,6 +683,7 @@ need $an 'An epic whose stories are all open counts as open itself' 'a done epic
 grep -rn 'gh pr view <number>' skills && err 'gh pr view with a number (above) reads the current repository; use the pull request'"'"'s URL'
 need $an '`gh pr view <url> --json title,body`' 'pull requests are read by URL'
 need skills/release-notes/SKILL.md '`gh pr view <url> --json title,body,files`' 'pull requests are read by URL'
+need $an '^   \*\*Stories off\*\*.*\*\*a task counts as a story\*\*' 'stories off: a task is announced like a story'
 for t in release feature; do
   for sec in 'Blog post' X LinkedIn Reddit; do
     need skills/announce/templates/$t.md "^## $sec\$" "the template section $sec"
