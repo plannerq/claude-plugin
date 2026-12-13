@@ -684,6 +684,16 @@ grep -rn 'gh pr view <number>' skills && err 'gh pr view with a number (above) r
 need $an '`gh pr view <url> --json title,body`' 'pull requests are read by URL'
 need skills/release-notes/SKILL.md '`gh pr view <url> --json title,body,files`' 'pull requests are read by URL'
 need $an '^   \*\*Stories off\*\*.*\*\*a task counts as a story\*\*' 'stories off: a task is announced like a story'
+need $an '\*\*every link as 23 characters, whatever its length\*\*' 'an X post: every link counts as 23'
+# The counting command itself: run it as the skill gives it, without a UTF-8 locale. 200 + 23, accents as one, the full stop after a link counted.
+if command -v perl >/dev/null 2>&1; then
+  xcmd=$(grep '^perl -CSD' $an | sed 's/ <file>$//')
+  xcount() { printf '%s\n' "$1" | LC_ALL=C bash -c "$xcmd"; }
+  long="https://example.com/$(printf 'a%.0s' $(seq 75))"
+  [ "$(xcount "$(printf 'b%.0s' $(seq 199)) $long")" = 223 ] || err "$an: the X count must take a 95-character link as 23"
+  [ "$(xcount 'áéíóöőúüű')" = 9 ] || err "$an: the X count must count characters, not bytes"
+  [ "$(xcount 'See https://a.co.')" = 28 ] || err "$an: the X count must take a short link as 23 and keep the full stop after it"
+fi
 for t in release feature; do
   for sec in 'Blog post' X LinkedIn Reddit; do
     need skills/announce/templates/$t.md "^## $sec\$" "the template section $sec"

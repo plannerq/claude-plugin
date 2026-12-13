@@ -22,6 +22,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - Pull requests are read by their full URL, not their number, so one in another linked repository isn't mixed up with this repository's. `/plannerq:release-notes` does the same now (PQ-443).
   - `rules/marketing.md`: when an admin has switched the marketing folder off, the skill says that the draft won't show in PlannerQ and asks before saving to `docs/marketing`, and never reads "off" as a folder name (PQ-444).
   - In a project with stories off, where `/plannerq:story` and `/plannerq:epic` write tasks, a single done task is announced like a story, and the done tasks of an epic count as its stories (PQ-445).
+  - The X count takes every link as 23 characters, also one longer than that, and counts characters instead of bytes without a UTF-8 locale (PQ-446).
 - Standard rules, README and the manifest's description list the new skill.
 - `scripts/check.sh`: guards for the skill's release rules, the form of its posts and its templates.
 
