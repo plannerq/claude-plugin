@@ -12,6 +12,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - Bugs read as fixes, never as new features. An X post is counted (`wc -m`) and rewritten when it is over 280 characters, never cut. A Reddit post has a title and a body, no hashtags and no hard sell.
   - A marketing profile that names no voice: the drafts are plain and friendly, and the skill says so and suggests `/plannerq:marketing-profile`.
   - One file per announcement: `announcements/<release>.md` or `announcements/<slug>.md` in the marketing folder.
+  - The security fix rule holds for one story or epic too, not only for a release, and when nothing else is left to announce the skill waits for the answer before it drafts (PQ-426).
 - Standard rules, README and the manifest's description list the new skill.
 - `scripts/check.sh`: guards for the skill's release rules, the form of its posts and its templates.
 

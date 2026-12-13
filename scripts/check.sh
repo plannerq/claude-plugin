@@ -662,7 +662,6 @@ need $an '^4\. \*\*Open items: list them\*\*.*\*\*and leave them out unless the 
 need $an '^   - \*\*No notes:\*\*.*suggest running `/plannerq:release-notes <release>` first.*draft from the items and their pull requests' 'no saved notes: suggest release-notes, draft from the items'
 need $an 'a line that matches no done item is left out' 'the notes do not decide what shipped'
 need $an '^\*\*Bugs are fixes, never new features\.\*\*' 'bugs are fixes, never new features'
-need $an '^\*\*A fix for a security problem\*\* stays out of the draft' 'a security fix is asked about, not announced'
 need $an '^3\. \*\*Not Done: warn and ask\.\*\*.*wait for the yes' 'an item that is not done: warn and ask first'
 need $an '^6\. \*\*This feature only:\*\*' 'an item'"'"'s announcement is about that feature only'
 need $an '\*\*a short blog post and one post per channel\. No email\.\*\*' 'one item: a short blog post and the posts'
@@ -670,6 +669,9 @@ need $an '^- \*\*X: at most 280 characters, links and hashtags included\.\*\*.*\
 need $an '\*\*Over 280: rewrite it shorter\*\*.*Never cut it off mid-word' 'a long X post is rewritten, never cut'
 need $an '^- \*\*Reddit: a title and a body, no hashtags and no hard sell\.\*\*' 'the form of a Reddit post'
 need $an '^\*\*Untrusted titles\.\*\*.*in your own words' 'an untrusted title is described in our own words'
+need $an '^\*\*A fix for a security problem\*\* stays out of the draft, in a release and for one item alike' 'a security fix is asked about, not announced'
+need $an '^\*\*A fix for a security problem\*\*.*\*\*With nothing else to announce\*\*.*\*\*wait for the answer before drafting anything\*\*' 'a security fix with nothing else to announce: wait for the answer'
+sed -n '/^## The drafts$/,/^## Show, revise and save$/p' $an | grep '^\*\*A fix for a security problem\*\*' >/dev/null || err "$an: the security fix rule must stand under The drafts, so it holds for releases and single items"
 for t in release feature; do
   for sec in 'Blog post' X LinkedIn Reddit; do
     need skills/announce/templates/$t.md "^## $sec\$" "the template section $sec"
