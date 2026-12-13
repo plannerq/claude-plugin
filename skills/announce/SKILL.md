@@ -45,8 +45,8 @@ Then draft from `${CLAUDE_SKILL_DIR}/templates/release.md`: **a blog post, an em
 
 1. **Read it** (`get_item`). Not found: say so and ask for the right ID. An item of another project than this repository's: say so and ask before going on, since the marketing profile and the folder are this project's.
 2. **Only a story or an epic.** A bug, a task or a test case isn't announced on its own: say that fixes and tasks are announced with their release, name the item's release if it has one (`/plannerq:announce <release>`), and stop.
-3. **Not Done: warn and ask.** Say the item hasn't shipped and its status, and **ask whether to draft anyway; wait for the yes**. With it, write the copy for the day it ships and repeat in the summary that it must not be published before then. A Done item whose release is still planned: say so, no need to ask.
-4. **A done epic:** what shipped is its **done stories** (read them). Open ones are listed to the person and left out, as under **Open items** of **A release**. An epic with no done story and no text saying what users got: ask the person what shipped.
+3. **Not Done: warn and ask.** Say the item hasn't shipped and its status (for an epic also which of its stories are done and which are open, by ID, title and status), and **ask whether to draft anyway; wait for the yes**. With it, write the copy for the day it ships and repeat in the summary that it must not be published before then. A Done item whose release is still planned: say so, no need to ask.
+4. **What an epic's copy covers.** **A done epic:** what shipped is its **done stories** (read them). Open ones are listed to the person and left out, as under **Open items** of **A release**. An epic with no done story and no text saying what users got: ask the person what shipped. **An epic that isn't done** (after the yes of step 3): the copy covers **the whole epic as planned**, its open stories included, for the day it ships. List the open stories above the draft as what the copy promises but isn't built yet, and leave out the ones the person says won't ship.
 5. **Read what changed**, as under the same heading of **A release**. It closes a security hole: see **A fix for a security problem** under **The drafts**, which asks before drafting.
 6. **This feature only:** nothing about other items of the same release or epic, also when the sources mention them.
 
@@ -88,7 +88,7 @@ By the shared rules. In the message with the draft, in this order:
 3. the placeholders still open;
 4. the path: `announcements/<release>.md` for a release, `announcements/<slug>.md` (from the item's title) for one item, in the marketing folder. Front matter: `kind: announcement`, with the release name or the item ID as `source`.
 
-**Before showing, check the draft** against the sources: every statement comes from a shipped item, the profile or the person; no item ID, file name or internal name in it; each bug reads as a fix; nothing tells what was vulnerable; the X post was counted; the Reddit post has a title and a body and no hashtag.
+**Before showing, check the draft** against the sources: every statement comes from a shipped item (or an unfinished one the person said ships or asked to draft), the profile or the person; no item ID, file name or internal name in it; each bug reads as a fix; nothing tells what was vulnerable; the X post was counted; the Reddit post has a title and a body and no hashtag.
 
 ## Guardrails
 
