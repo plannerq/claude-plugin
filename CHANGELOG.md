@@ -15,6 +15,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - The security fix rule holds for one story or epic too, not only for a release, and when nothing else is left to announce the skill waits for the answer before it drafts (PQ-426).
   - A release with nothing done is still announced when the person says which open items ship, and the "nothing to announce" message says they can name them (PQ-427).
   - The draft of an epic that isn't done covers the whole epic as planned, and its open stories are named in the question and above the draft (PQ-428).
+  - In a project with epics off, the parent task `/plannerq:epic` makes (a task with a "Stories" section) is announced like an epic (PQ-429).
 - Standard rules, README and the manifest's description list the new skill.
 - `scripts/check.sh`: guards for the skill's release rules, the form of its posts and its templates.
 
