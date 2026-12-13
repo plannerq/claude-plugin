@@ -86,7 +86,7 @@ By the shared rules. In the message with the draft, in this order:
 1. what the person should know first: no saved notes, open items left out, items left out for another reason (closed without a fix, not noticed by users, a security fix to ask about), not released yet;
 2. the drafts, each under its heading;
 3. the placeholders still open;
-4. the path: `announcements/<release>.md` for a release, `announcements/<slug>.md` (from the item's title) for one item, in the marketing folder. Front matter: `kind: announcement`, with the release name or the item ID as `source`.
+4. the path: `announcements/<release>.md` for a release, `announcements/<slug>.md` (from the item's title) for one item, in the marketing folder. Front matter: `kind: announcement`, with the release name or the item ID as `source`. **Both use the name as `get_release` returns it and the ID as `get_item` returns it, never as the person typed it**: `march release` typed for the release `March release` must find and update that release's file, not start a second one.
 
 **Before showing, check the draft** against the sources: every statement comes from a shipped item (or an unfinished one the person said ships or asked to draft), the profile or the person; no item ID, file name or internal name in it; each bug reads as a fix; nothing tells what was vulnerable; the X post was counted; the Reddit post has a title and a body and no hashtag.
 
