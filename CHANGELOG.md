@@ -20,6 +20,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - The file name and `source` use the release name and item ID as PlannerQ returns them, so a name typed in other capitals updates the same file instead of starting a `-2` one (PQ-431).
   - A done epic in a release counts only for its done stories: stories still open, or in another release, are listed and left out, also when only the epic's description mentions them (PQ-442).
   - Pull requests are read by their full URL, not their number, so one in another linked repository isn't mixed up with this repository's. `/plannerq:release-notes` does the same now (PQ-443).
+  - `rules/marketing.md`: when an admin has switched the marketing folder off, the skill says that the draft won't show in PlannerQ and asks before saving to `docs/marketing`, and never reads "off" as a folder name (PQ-444).
 - Standard rules, README and the manifest's description list the new skill.
 - `scripts/check.sh`: guards for the skill's release rules, the form of its posts and its templates.
 

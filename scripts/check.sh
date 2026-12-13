@@ -615,6 +615,7 @@ need $mr "don't commit or push unless the person asks" 'no commit or push unless
 need $mr 'No yes, nothing is saved' 'saving only after a yes'
 need $mr 'otherwise `docs/marketing`\. A folder outside the repository' 'docs/marketing by default; a folder outside the repository is refused'
 need $mr 'Create the folder and the subfolder' 'missing folders are created'
+need $mr '^\*\*The marketing folder is off\*\*.*"off" is never a folder name.*\*\*ask whether to save to `docs/marketing` anyway\*\*' 'the marketing folder is off: say so and ask before saving'
 for sub in site features campaigns announcements; do
   need $mr "\`$sub/<" "the $sub subfolder"
 done
