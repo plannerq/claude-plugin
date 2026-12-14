@@ -26,6 +26,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - Without a marketing profile, the skill asks for audience, voice and channels only once it knows there is something to announce, so the answers aren't thrown away (PQ-447).
   - In a release of a project with epics off, a done parent task (a task with a "Stories" section) counts only for its done stories too, like a done epic: its stories still open, or in another release, are listed and left out (PQ-453).
   - A done epic announced by its ID leaves out its done stories whose release is still planned, and names them with that release, unless the person wants them in (PQ-454).
+  - The tasks under a done epic are checked like its stories, in a release and by the epic's ID: done ones are covered, open ones are listed and left out. The epic's own text says what shipped only when it has neither stories nor tasks (PQ-455).
 - Standard rules, README and the manifest's description list the new skill.
 - `scripts/check.sh`: guards for the skill's release rules, the form of its posts and its templates.
 
