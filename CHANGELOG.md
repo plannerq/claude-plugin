@@ -4,7 +4,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
 
 ## 0.26.0 (2026-12-13)
 
-- **New skill `/plannerq:announce <release | item ID>` (PQ-39).** Turns a release, or one shipped story or epic, into copy ready to publish. The first skill that writes by the shared marketing rules (`rules/marketing.md`); it only drafts, and never posts or sends.
+- **New skill `/plannerq:announce [release | item ID]` (PQ-39).** Turns a release, or one shipped story or epic, into copy ready to publish. The first skill that writes by the shared marketing rules (`rules/marketing.md`); it only drafts, and never posts or sends.
   - **A release:** a blog post, an email (subject line, preview text, body, call to action) and one post per channel of the marketing profile (X, LinkedIn and Reddit by default).
   - **A done story or epic:** a short blog post and one post per channel about that feature only. An item that isn't done gets a warning and a question first. A bug, task or test case is announced with its release.
   - Only done items count as shipped. Bugs closed without a fix (won't fix, duplicate, cannot reproduce), test cases and work users don't notice are left out; a fix for a security problem is asked about first. Open items are listed and left out unless the person says they ship anyway. With nothing done there is nothing to announce.
@@ -27,6 +27,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - In a release of a project with epics off, a done parent task (a task with a "Stories" section) counts only for its done stories too, like a done epic: its stories still open, or in another release, are listed and left out (PQ-453).
   - A done epic announced by its ID leaves out its done stories whose release is still planned, and names them with that release, unless the person wants them in (PQ-454).
   - The tasks under a done epic are checked like its stories, in a release and by the epic's ID: done ones are covered, open ones are listed and left out. The epic's own text says what shipped only when it has neither stories nor tasks (PQ-455).
+  - The README and the argument hints of `/plannerq:announce` and `/plannerq:release-notes` show the release in square brackets, since both skills list the releases and ask when none is given (PQ-472).
 - Standard rules, README and the manifest's description list the new skill.
 - `scripts/check.sh`: guards for the skill's release rules, the form of its posts and its templates.
   - When the skill's X count command is missing or no longer starts its line, the script says so and runs the remaining checks, instead of stopping without a message (PQ-456).

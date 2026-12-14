@@ -1,7 +1,7 @@
 ---
 name: release-notes
 description: Drafts release notes for a release of a PlannerQ project from the items in it and their merged pull requests (New, Improved, Fixed for users, plus a technical part), saves them to the release in PlannerQ and adds them to CHANGELOG.md. Use when asked for release notes, a changelog entry or "what's in 1.4" in a PlannerQ project.
-argument-hint: "<release name, e.g. 1.4>"
+argument-hint: "[release name, e.g. 1.4]"
 ---
 
 # PlannerQ: release notes

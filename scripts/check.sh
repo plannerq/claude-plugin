@@ -656,6 +656,8 @@ done
 # announce: the release rules (only what shipped, open items left out, bugs as fixes) and the form of each post.
 an=skills/announce/SKILL.md
 need $an '^   - \*\*Nothing given:\*\* list the project'"'"'s releases, planned ones first, then the most recent' 'no argument: list the releases and ask'
+need $an '^argument-hint: "\[release name or item ID' 'the argument hint shows the release or ID as optional'
+need skills/release-notes/SKILL.md '^argument-hint: "\[release name' 'the argument hint shows the release as optional'
 need $an '^2\. \*\*What counts as shipped: only the items under Done\.\*\*' 'only done items'
 need $an '\*\*bugs closed without a fix\*\*' 'bugs closed without a fix are not announced'
 need $an '^3\. \*\*Nothing to announce\.\*\*.*\*\*stop without drafting\*\*' 'nothing to announce without a done item'

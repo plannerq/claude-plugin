@@ -1,7 +1,7 @@
 ---
 name: announce
 description: Drafts the announcement of a release of a PlannerQ project (blog post, email and one social post per channel in the marketing profile) or of one shipped story or epic (short blog post and social posts), in the project's voice and language, from its done items, saved release notes and pull requests, and saves the draft under docs/marketing after a yes. It never posts or sends anything. Use when asked to announce a release or a shipped feature, or for a launch post, an announcement email or social posts about one, in a PlannerQ project. For release notes or a changelog entry, use release-notes instead.
-argument-hint: "<release name or item ID, e.g. 1.4 or PLN-12>"
+argument-hint: "[release name or item ID, e.g. 1.4 or PLN-12]"
 ---
 
 # PlannerQ: announce a release or a shipped feature
