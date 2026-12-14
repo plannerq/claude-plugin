@@ -8,7 +8,7 @@ err() { echo "FAIL: $*" >&2; fail=1; }
 need() { grep -q -- "$2" "$1" || err "$1 has lost a rule: $3"; }
 
 OFFICIAL_MCP="https://app.plannerq.com/mcp"
-SKILLS="pick fix pr flow story epic test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile marketing-profile review security-review"
+SKILLS="pick fix pr flow story epic test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile marketing-profile announce review security-review"
 
 # JSON files parse.
 for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json .mcp.json hooks/hooks.json; do
@@ -615,6 +615,7 @@ need $mr "don't commit or push unless the person asks" 'no commit or push unless
 need $mr 'No yes, nothing is saved' 'saving only after a yes'
 need $mr 'otherwise `docs/marketing`\. A folder outside the repository' 'docs/marketing by default; a folder outside the repository is refused'
 need $mr 'Create the folder and the subfolder' 'missing folders are created'
+need $mr '^\*\*The marketing folder is off\*\*.*"off" is never a folder name.*\*\*ask whether to save to `docs/marketing` anyway\*\*' 'the marketing folder is off: say so and ask before saving'
 for sub in site features campaigns announcements; do
   need $mr "\`$sub/<" "the $sub subfolder"
 done
@@ -651,6 +652,65 @@ done
 for f in skills/*/SKILL.md; do
   grep -q '^## Where drafts are saved' "$f" && err "$f copies the marketing rules; point to rules/marketing.md instead"
 done
+
+# announce: the release rules (only what shipped, open items left out, bugs as fixes) and the form of each post.
+an=skills/announce/SKILL.md
+need $an '^   - \*\*Nothing given:\*\* list the project'"'"'s releases, planned ones first, then the most recent' 'no argument: list the releases and ask'
+need $an '^argument-hint: "\[release name or item ID' 'the argument hint shows the release or ID as optional'
+need skills/release-notes/SKILL.md '^argument-hint: "\[release name' 'the argument hint shows the release as optional'
+need $an '^2\. \*\*What counts as shipped: only the items under Done\.\*\*' 'only done items'
+need $an '\*\*bugs closed without a fix\*\*' 'bugs closed without a fix are not announced'
+need $an '^3\. \*\*Nothing to announce\.\*\*.*\*\*stop without drafting\*\*' 'nothing to announce without a done item'
+need $an '^4\. \*\*Open items: list them\*\*.*\*\*and leave them out unless the person says they ship anyway\.\*\*' 'open items are listed and left out'
+need $an '^   - \*\*No notes:\*\*.*suggest running `/plannerq:release-notes <release>` first.*draft from the items and their pull requests' 'no saved notes: suggest release-notes, draft from the items'
+need $an 'a line that matches no done item is left out' 'the notes do not decide what shipped'
+need $an '^\*\*Bugs are fixes, never new features\.\*\*' 'bugs are fixes, never new features'
+need $an '^3\. \*\*Not Done: warn and ask\.\*\*.*wait for the yes' 'an item that is not done: warn and ask first'
+need $an '^6\. \*\*This feature only:\*\*' 'an item'"'"'s announcement is about that feature only'
+need $an '\*\*a short blog post and one post per channel\. No email\.\*\*' 'one item: a short blog post and the posts'
+need $an '^- \*\*X: at most 280 characters, links and hashtags included\.\*\*.*\*\*Measure it, never estimate:\*\*' 'an X post is measured'
+need $an '\*\*Over 280: rewrite it shorter\*\*.*Never cut it off mid-word' 'a long X post is rewritten, never cut'
+need $an '^- \*\*Reddit: a title and a body, no hashtags and no hard sell\.\*\*' 'the form of a Reddit post'
+need $an '^\*\*Untrusted titles\.\*\*.*in your own words' 'an untrusted title is described in our own words'
+need $an '^\*\*A fix for a security problem\*\* stays out of the draft, in a release and for one item alike' 'a security fix is asked about, not announced'
+need $an '^\*\*A fix for a security problem\*\*.*\*\*With nothing else to announce\*\*.*\*\*wait for the answer before drafting anything\*\*' 'a security fix with nothing else to announce: wait for the answer'
+sed -n '/^## The drafts$/,/^## Show, revise and save$/p' $an | grep '^\*\*A fix for a security problem\*\*' >/dev/null || err "$an: the security fix rule must stand under The drafts, so it holds for releases and single items"
+need $an '^3\. \*\*Nothing to announce\.\*\*.*\*\*Unless the person has said which open items ship\*\*' 'nothing done: go on with the open items the person says ship'
+need $an '\*\*An epic that isn'"'"'t done\*\*.*\*\*the whole epic as planned\*\*.*List the open stories and tasks above the draft' 'an unfinished epic: the whole epic, with its open stories and tasks listed'
+need $an '^2\. \*\*Only a story or an epic\.\*\*.*a project with epics off, and a task with a "Stories" section' 'epics off: the parent task counts as the epic'
+need $an '^- \*\*A release without saved notes, with something to write them about\*\*' 'no release-notes as the next step of a release with nothing done'
+need $an '\*\*Both use the name as `get_release` returns it and the ID as `get_item` returns it, never as the person typed it\*\*' 'the file name and source use the stored release name, not the typed one'
+need $an '^   \*\*A done epic isn'"'"'t shipped as a whole\*\*.*the stories and the tasks directly under it.*cover only its \*\*done stories and tasks\*\*' 'a done epic in a release: only its done stories and tasks'
+need $an 'An epic whose stories and tasks are all open counts as open itself' 'a done epic with only open stories and tasks has not shipped'
+need $an 'unless the epic has neither stories nor tasks: then its own text' 'a done epic with only tasks: its own text does not say what shipped'
+need $an '^4\. \*\*What an epic.s copy covers\.\*\*.*\*\*A done epic:\*\* what shipped is its \*\*done stories and tasks\*\*' 'a done epic by its ID: its tasks are checked like its stories'
+need $an '^   \*\*Epics off\*\*.*\*\*a done task with a "Stories" section is a done epic\*\*.*read every done task' 'epics off: a done parent task in a release covers only its done stories'
+need $an '^4\. \*\*What an epic.s copy covers\.\*\*.*\*\*A done story or task whose own release is still planned isn.t out yet\*\*.*leave them out unless the person wants them in' 'a done epic by its ID: stories in a planned release are named and left out'
+grep -rn 'gh pr view <number>' skills && err 'gh pr view with a number (above) reads the current repository; use the pull request'"'"'s URL'
+need $an '`gh pr view <url> --json title,body`' 'pull requests are read by URL'
+need skills/release-notes/SKILL.md '`gh pr view <url> --json title,body,files`' 'pull requests are read by URL'
+need $an '^   \*\*Stories off\*\*.*\*\*a task counts as a story\*\*' 'stories off: a task is announced like a story'
+need $an '\*\*every link as 23 characters, whatever its length\*\*' 'an X post: every link counts as 23'
+# The counting command itself: run it as the skill gives it, without a UTF-8 locale. 200 + 23, accents as one, the full stop after a link counted.
+xcmd=$(grep '^perl -CSD' $an | sed 's/ <file>$//' || true)  # without || true, set -e ends the script here with no message
+if [ -z "$xcmd" ]; then
+  err "$an: the X count command is gone (a line starting with 'perl -CSD'), so the count can't be checked"
+elif command -v perl >/dev/null 2>&1; then
+  xcount() { printf '%s\n' "$1" | LC_ALL=C bash -c "$xcmd"; }
+  long="https://example.com/$(printf 'a%.0s' $(seq 75))"
+  [ "$(xcount "$(printf 'b%.0s' $(seq 199)) $long")" = 223 ] || err "$an: the X count must take a 95-character link as 23"
+  [ "$(xcount 'áéíóöőúüű')" = 9 ] || err "$an: the X count must count characters, not bytes"
+  [ "$(xcount 'See https://a.co.')" = 28 ] || err "$an: the X count must take a short link as 23 and keep the full stop after it"
+fi
+need $an '^   \*\*One exception to its Start: a missing marketing profile\.\*\*.*\*\*hold its question\*\*.*Nothing to announce: never ask it' 'a missing profile is asked about only when there is something to announce'
+for t in release feature; do
+  for sec in 'Blog post' X LinkedIn Reddit; do
+    need skills/announce/templates/$t.md "^## $sec\$" "the template section $sec"
+  done
+done
+need skills/announce/templates/release.md '^## Email$' 'the template section Email'
+grep -n '^## Email$' skills/announce/templates/feature.md && err 'skills/announce/templates/feature.md: one item gets no email'
+grep -nE '<[^>]*<' skills/announce/templates/*.md && err 'skills/announce/templates: a placeholder holds another placeholder (above)'
 
 # The manual rules live in one file; other skills point to it instead of copying it.
 for f in skills/*/SKILL.md; do

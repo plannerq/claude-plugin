@@ -2,6 +2,36 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.26.0 (2026-12-13)
+
+- **New skill `/plannerq:announce [release | item ID]` (PQ-39).** Turns a release, or one shipped story or epic, into copy ready to publish. The first skill that writes by the shared marketing rules (`rules/marketing.md`); it only drafts, and never posts or sends.
+  - **A release:** a blog post, an email (subject line, preview text, body, call to action) and one post per channel of the marketing profile (X, LinkedIn and Reddit by default).
+  - **A done story or epic:** a short blog post and one post per channel about that feature only. An item that isn't done gets a warning and a question first. A bug, task or test case is announced with its release.
+  - Only done items count as shipped. Bugs closed without a fix (won't fix, duplicate, cannot reproduce), test cases and work users don't notice are left out; a fix for a security problem is asked about first. Open items are listed and left out unless the person says they ship anyway. With nothing done there is nothing to announce.
+  - Saved release notes help with the wording but don't decide what shipped; without notes the skill drafts from the items and their pull requests and suggests `/plannerq:release-notes` first.
+  - Bugs read as fixes, never as new features. An X post is counted and rewritten when it is over 280 characters, never cut. A Reddit post has a title and a body, no hashtags and no hard sell.
+  - A marketing profile that names no voice: the drafts are plain and friendly, and the skill says so and suggests `/plannerq:marketing-profile`.
+  - One file per announcement: `announcements/<release>.md` or `announcements/<slug>.md` in the marketing folder.
+  - The security fix rule holds for one story or epic too, not only for a release, and when nothing else is left to announce the skill waits for the answer before it drafts (PQ-426).
+  - A release with nothing done is still announced when the person says which open items ship, and the "nothing to announce" message says they can name them (PQ-427).
+  - The draft of an epic that isn't done covers the whole epic as planned, and its open stories are named in the question and above the draft (PQ-428).
+  - In a project with epics off, the parent task `/plannerq:epic` makes (a task with a "Stories" section) is announced like an epic (PQ-429).
+  - The next step names `/plannerq:release-notes` only when the release has something to write notes about, not after "nothing to announce" (PQ-430).
+  - The file name and `source` use the release name and item ID as PlannerQ returns them, so a name typed in other capitals updates the same file instead of starting a `-2` one (PQ-431).
+  - A done epic in a release counts only for its done stories: stories still open, or in another release, are listed and left out, also when only the epic's description mentions them (PQ-442).
+  - Pull requests are read by their full URL, not their number, so one in another linked repository isn't mixed up with this repository's. `/plannerq:release-notes` does the same now (PQ-443).
+  - `rules/marketing.md`: when an admin has switched the marketing folder off, the skill says that the draft won't show in PlannerQ and asks before saving to `docs/marketing`, and never reads "off" as a folder name (PQ-444).
+  - In a project with stories off, where `/plannerq:story` and `/plannerq:epic` write tasks, a single done task is announced like a story, and the done tasks of an epic count as its stories (PQ-445).
+  - The X count takes every link as 23 characters, also one longer than that, and counts characters instead of bytes without a UTF-8 locale (PQ-446).
+  - Without a marketing profile, the skill asks for audience, voice and channels only once it knows there is something to announce, so the answers aren't thrown away (PQ-447).
+  - In a release of a project with epics off, a done parent task (a task with a "Stories" section) counts only for its done stories too, like a done epic: its stories still open, or in another release, are listed and left out (PQ-453).
+  - A done epic announced by its ID leaves out its done stories whose release is still planned, and names them with that release, unless the person wants them in (PQ-454).
+  - The tasks under a done epic are checked like its stories, in a release and by the epic's ID: done ones are covered, open ones are listed and left out. The epic's own text says what shipped only when it has neither stories nor tasks (PQ-455).
+  - The README and the argument hints of `/plannerq:announce` and `/plannerq:release-notes` show the release in square brackets, since both skills list the releases and ask when none is given (PQ-472).
+- Standard rules, README and the manifest's description list the new skill.
+- `scripts/check.sh`: guards for the skill's release rules, the form of its posts and its templates.
+  - When the skill's X count command is missing or no longer starts its line, the script says so and runs the remaining checks, instead of stopping without a message (PQ-456).
+
 ## 0.25.0 (2026-12-11)
 
 - **Shared marketing rules, `rules/marketing.md` (PQ-37).** The marketing skills that write copy (announcements, feature pages, website pages, campaign pages; coming in the next versions) read this file at their start instead of each deciding for themselves, as `/plannerq:manual` and `/plannerq:manual-init` share `skills/manual/rules.md`.

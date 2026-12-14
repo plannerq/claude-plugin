@@ -35,6 +35,8 @@ The rules every marketing skill that writes copy follows (announcements, feature
 
 **Marketing folder:** the marketing folder the Docs section of `get_project_context` names, if it names one; otherwise `docs/marketing`. A folder outside the repository (an absolute path, `..`, or a link leading outside) is refused: say so and use `docs/marketing`. Create the folder and the subfolder when they don't exist.
 
+**The marketing folder is off** (`Marketing folder: off (…)`): a workspace admin switched it off. "off" is never a folder name, and `docs/marketing` isn't used without a word. Say with the path, when you show the draft, that the folder is off, that a saved draft won't show in PlannerQ's Docs tab, and that an admin can switch it on in the project's settings under **Docs**; then **ask whether to save to `docs/marketing` anyway**. A yes to the draft alone isn't that answer. On a no, save nothing: the draft stays in the chat.
+
 One Markdown file per draft, in the subfolder for its kind:
 
 | `kind` | File | `source` |
