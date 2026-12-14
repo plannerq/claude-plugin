@@ -690,8 +690,10 @@ need skills/release-notes/SKILL.md '`gh pr view <url> --json title,body,files`' 
 need $an '^   \*\*Stories off\*\*.*\*\*a task counts as a story\*\*' 'stories off: a task is announced like a story'
 need $an '\*\*every link as 23 characters, whatever its length\*\*' 'an X post: every link counts as 23'
 # The counting command itself: run it as the skill gives it, without a UTF-8 locale. 200 + 23, accents as one, the full stop after a link counted.
-if command -v perl >/dev/null 2>&1; then
-  xcmd=$(grep '^perl -CSD' $an | sed 's/ <file>$//')
+xcmd=$(grep '^perl -CSD' $an | sed 's/ <file>$//' || true)  # without || true, set -e ends the script here with no message
+if [ -z "$xcmd" ]; then
+  err "$an: the X count command is gone (a line starting with 'perl -CSD'), so the count can't be checked"
+elif command -v perl >/dev/null 2>&1; then
   xcount() { printf '%s\n' "$1" | LC_ALL=C bash -c "$xcmd"; }
   long="https://example.com/$(printf 'a%.0s' $(seq 75))"
   [ "$(xcount "$(printf 'b%.0s' $(seq 199)) $long")" = 223 ] || err "$an: the X count must take a 95-character link as 23"

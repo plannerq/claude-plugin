@@ -29,6 +29,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - The tasks under a done epic are checked like its stories, in a release and by the epic's ID: done ones are covered, open ones are listed and left out. The epic's own text says what shipped only when it has neither stories nor tasks (PQ-455).
 - Standard rules, README and the manifest's description list the new skill.
 - `scripts/check.sh`: guards for the skill's release rules, the form of its posts and its templates.
+  - When the skill's X count command is missing or no longer starts its line, the script says so and runs the remaining checks, instead of stopping without a message (PQ-456).
 
 ## 0.25.0 (2026-12-11)
 
