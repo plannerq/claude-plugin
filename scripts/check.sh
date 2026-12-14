@@ -681,6 +681,7 @@ need $an '\*\*Both use the name as `get_release` returns it and the ID as `get_i
 need $an '^   \*\*A done epic isn'"'"'t shipped as a whole\*\*.*cover only its \*\*done stories\*\*' 'a done epic in a release: only its done stories'
 need $an 'An epic whose stories are all open counts as open itself' 'a done epic with only open stories has not shipped'
 need $an '^   \*\*Epics off\*\*.*\*\*a done task with a "Stories" section is a done epic\*\*.*read every done task' 'epics off: a done parent task in a release covers only its done stories'
+need $an '^4\. \*\*What an epic.s copy covers\.\*\*.*\*\*A done story whose own release is still planned isn.t out yet\*\*.*leave them out unless the person wants them in' 'a done epic by its ID: stories in a planned release are named and left out'
 grep -rn 'gh pr view <number>' skills && err 'gh pr view with a number (above) reads the current repository; use the pull request'"'"'s URL'
 need $an '`gh pr view <url> --json title,body`' 'pull requests are read by URL'
 need skills/release-notes/SKILL.md '`gh pr view <url> --json title,body,files`' 'pull requests are read by URL'
