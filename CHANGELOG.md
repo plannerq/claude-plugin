@@ -9,7 +9,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - **A done story or epic:** a short blog post and one post per channel about that feature only. An item that isn't done gets a warning and a question first. A bug, task or test case is announced with its release.
   - Only done items count as shipped. Bugs closed without a fix (won't fix, duplicate, cannot reproduce), test cases and work users don't notice are left out; a fix for a security problem is asked about first. Open items are listed and left out unless the person says they ship anyway. With nothing done there is nothing to announce.
   - Saved release notes help with the wording but don't decide what shipped; without notes the skill drafts from the items and their pull requests and suggests `/plannerq:release-notes` first.
-  - Bugs read as fixes, never as new features. An X post is counted (`wc -m`) and rewritten when it is over 280 characters, never cut. A Reddit post has a title and a body, no hashtags and no hard sell.
+  - Bugs read as fixes, never as new features. An X post is counted and rewritten when it is over 280 characters, never cut. A Reddit post has a title and a body, no hashtags and no hard sell.
   - A marketing profile that names no voice: the drafts are plain and friendly, and the skill says so and suggests `/plannerq:marketing-profile`.
   - One file per announcement: `announcements/<release>.md` or `announcements/<slug>.md` in the marketing folder.
   - The security fix rule holds for one story or epic too, not only for a release, and when nothing else is left to announce the skill waits for the answer before it drafts (PQ-426).
