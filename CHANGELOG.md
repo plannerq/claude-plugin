@@ -24,6 +24,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - In a project with stories off, where `/plannerq:story` and `/plannerq:epic` write tasks, a single done task is announced like a story, and the done tasks of an epic count as its stories (PQ-445).
   - The X count takes every link as 23 characters, also one longer than that, and counts characters instead of bytes without a UTF-8 locale (PQ-446).
   - Without a marketing profile, the skill asks for audience, voice and channels only once it knows there is something to announce, so the answers aren't thrown away (PQ-447).
+  - In a release of a project with epics off, a done parent task (a task with a "Stories" section) counts only for its done stories too, like a done epic: its stories still open, or in another release, are listed and left out (PQ-453).
 - Standard rules, README and the manifest's description list the new skill.
 - `scripts/check.sh`: guards for the skill's release rules, the form of its posts and its templates.
 
