@@ -156,6 +156,9 @@ need skills/e2e/SKILL.md '^- \*\*A story'"'"'s tests pass\*\*.*`/plannerq:review
 need skills/review/SKILL.md '^- \*\*Nothing kept, not merged yet\*\*.*still open\*\*.*anything uncommitted on the branch\*\* → commit it, then `/plannerq:review <ID>` again' 'open findings and uncommitted files before pr'
 need skills/review/SKILL.md '^- \*\*Nothing kept:\*\* `/plannerq:pr <ID>`, only when none of these applies.*`/plannerq:security-review <ID>`' 'pr after a review, security-review as the alternative'
 need skills/review/SKILL.md '^- \*\*Findings kept, not merged yet:\*\*.*`/plannerq:review <ID>` again' 'fix and review again'
+need skills/review/SKILL.md '^- Each kept finding \*\*already on the default branch\*\*.*\*\*bug of its own\*\*.*no `parent`.*`relates_to` the item (never `caused_by`' 'findings already on the default branch: own bug, relates_to'
+need skills/review/SKILL.md '^- \*\*Findings kept, not merged yet:\*\*.*Bugs filed as already on the default branch don.t count here' 'bugs on the default branch hold up no step'
+need skills/flow/SKILL.md 'Its step 6 isn.t asked' "flow names review's ranking step"
 need skills/security-review/SKILL.md '^- \*\*None kept, with an item.*is current by the rules; if not, `/plannerq:review <ID>`' 'no unreviewed commit reaches the PR'
 need skills/pr/SKILL.md '^\*\*Next step\*\*.*a person reviews the pull request and merges it' 'a person reviews and merges'
 need $ns '^\*\*Which code\.\*\*.*git fetch origin.*`origin/<branch>`, whichever exist\*\*' 'pushed commits count too'
