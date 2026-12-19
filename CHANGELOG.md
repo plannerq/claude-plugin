@@ -8,6 +8,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
   - Each finding is checked first: did the item's change bring it, or was the code already on the default branch? A problem the change makes worse or newly reachable counts as in the change; when that can't be told, it does too. Missing tests or docs and acceptance criteria not met always count as in the change: the item still owes them, though the file they name is outside the diff (PQ-482). The list of findings marks the ones already on the default branch.
   - Those become bugs with no parent, linked `relates_to` the item (not `caused_by`), merged or not, as `/plannerq:security-review` already does. Found in is set only to an existing release the person names. They hold up none of the item's steps and are fixed later with `/plannerq:fix`, as `rules/next-step.md` already said.
   - The summary comment and the skill's summary list them apart from the item's own findings.
+  - `/plannerq:pr` lists them apart in the PR body, as not this change's work, and doesn't count them as left open (PQ-483).
 - `/plannerq:flow` names the review's ranking step by its new number (6).
 - `scripts/check.sh`: guards for the new rule.
 

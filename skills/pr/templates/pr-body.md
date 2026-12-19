@@ -38,3 +38,5 @@ Closes [PLN-12](<link to the item>)
 ## Claude's review
 
 <Reviewer and level, criteria met / not met / can't tell, findings filed with ID, title and status. Or "Not reviewed by Claude.">
+
+**Already on `<default>`, not this change's work:** <bugs the review filed apart, with ID, title and status, or "none". Leave out this line when not reviewed by Claude.>
