@@ -158,6 +158,7 @@ need skills/review/SKILL.md '^- \*\*Nothing kept:\*\* `/plannerq:pr <ID>`, only 
 need skills/review/SKILL.md '^- \*\*Findings kept, not merged yet:\*\*.*`/plannerq:review <ID>` again' 'fix and review again'
 need skills/review/SKILL.md '^- Each kept finding \*\*already on the default branch\*\*.*\*\*bug of its own\*\*.*no `parent`.*`relates_to` the item (never `caused_by`' 'findings already on the default branch: own bug, relates_to'
 need skills/review/SKILL.md '^- \*\*Findings kept, not merged yet:\*\*.*Bugs filed as already on the default branch don.t count here' 'bugs on the default branch hold up no step'
+need skills/review/SKILL.md '^5\. \*\*In the change or already on the default branch?\*\*.*Only a defect in existing code can be already on the default branch: missing tests or docs (step 4) and criteria not met (step 3) always count as in the change' 'missing tests, docs and unmet criteria are always in the change'
 need skills/flow/SKILL.md 'Its step 6 isn.t asked' "flow names review's ranking step"
 need skills/security-review/SKILL.md '^- \*\*None kept, with an item.*is current by the rules; if not, `/plannerq:review <ID>`' 'no unreviewed commit reaches the PR'
 need skills/pr/SKILL.md '^\*\*Next step\*\*.*a person reviews the pull request and merges it' 'a person reviews and merges'

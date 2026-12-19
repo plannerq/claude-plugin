@@ -5,7 +5,7 @@ Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry h
 ## 0.26.1 (2026-12-19)
 
 - **`/plannerq:review`: a finding in code already on the default branch is a bug of its own (PQ-481).** Before, every kept finding became a subtask of the item, a task while the change wasn't merged, so a problem that had already shipped looked finished once the item closed.
-  - Each finding is checked first: did the item's change bring it, or was the code already on the default branch? A problem the change makes worse or newly reachable counts as in the change; when that can't be told, it does too. The list of findings marks the ones already on the default branch.
+  - Each finding is checked first: did the item's change bring it, or was the code already on the default branch? A problem the change makes worse or newly reachable counts as in the change; when that can't be told, it does too. Missing tests or docs and acceptance criteria not met always count as in the change: the item still owes them, though the file they name is outside the diff (PQ-482). The list of findings marks the ones already on the default branch.
   - Those become bugs with no parent, linked `relates_to` the item (not `caused_by`), merged or not, as `/plannerq:security-review` already does. Found in is set only to an existing release the person names. They hold up none of the item's steps and are fixed later with `/plannerq:fix`, as `rules/next-step.md` already said.
   - The summary comment and the skill's summary list them apart from the item's own findings.
 - `/plannerq:flow` names the review's ranking step by its new number (6).
