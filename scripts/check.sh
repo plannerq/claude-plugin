@@ -8,7 +8,7 @@ err() { echo "FAIL: $*" >&2; fail=1; }
 need() { grep -q -- "$2" "$1" || err "$1 has lost a rule: $3"; }
 
 OFFICIAL_MCP="https://app.plannerq.com/mcp"
-SKILLS="pick fix pr flow story epic test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile marketing-profile announce review security-review"
+SKILLS="pick fix pr flow story epic test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile marketing-profile announce feature-page review security-review"
 
 # JSON files parse.
 for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json .mcp.json hooks/hooks.json; do
@@ -722,6 +722,43 @@ done
 need skills/announce/templates/release.md '^## Email$' 'the template section Email'
 grep -n '^## Email$' skills/announce/templates/feature.md && err 'skills/announce/templates/feature.md: one item gets no email'
 grep -nE '<[^>]*<' skills/announce/templates/*.md && err 'skills/announce/templates: a placeholder holds another placeholder (above)'
+
+# feature-page: the input, available or coming soon, gains not guessed, the parts of the page and measured meta texts.
+fp=skills/feature-page/SKILL.md
+need $fp '^argument-hint: "\[epic or story ID, or a feature name' 'the argument hint shows the ID or name as optional'
+need $fp '^- \*\*Nothing given:\*\* list the \*\*Main features\*\* of the project profile.*\*\*ask for an item ID or a feature name\*\*' 'no argument: offer the main features and ask'
+need $fp '^1\. \*\*Read it\*\* (`get_item`)\. Not found: say so and \*\*ask again\*\*' 'an unknown ID: ask again'
+need $fp '^2\. \*\*Only an epic or a story\.\*\*' 'only an epic or a story gets a page'
+need $fp '^3\. \*\*Several items match\*\*.*\*\*list them\*\*.*\*\*and ask which one\*\*' 'a name matching several items: list them and ask'
+need $fp 'never pick the closest one yourself' 'a feature name is never guessed'
+need $fp '^- \*\*A story or task that isn.t Done:\*\*.*\*\*ask whether to write the page as available or as coming soon\*\*' 'an item not done: ask available or coming soon'
+need $fp '^\*\*Coming soon:\*\*.*nothing in the page says users can use it today' 'a coming-soon page promises nothing for today'
+need $fp '^2\. \*\*Not tied to releases\.\*\*' 'feature pages have no release rules'
+need $fp '\*\*Ask before drafting\*\* when the sources don.t say it' 'a thin item: ask what users gain before drafting'
+need $fp '\*\*Never guess the gains from the title\.\*\*' 'gains are never guessed from the title'
+need $fp '^- \*\*Benefits: 3 to 5\*\*, each \*\*what the user gains, not how it is built\*\*' '3 to 5 benefits, gains not internals'
+need $fp '^- \*\*How it works: 3 short steps\*\*' 'how it works in 3 steps'
+need $fp '^- \*\*Call to action:\*\* the profile.s \*\*Default call to action\*\*, unless the person names another' 'the profile'"'"'s call to action by default'
+need $fp 'The \*\*meta title is at most 60 characters\*\* and the \*\*meta description at most 155\*\*' 'meta title and description limits'
+need $fp '\*\*Measure them, never estimate\.\*\*' 'meta texts are measured'
+need $fp '\*\*Over the limit: rewrite it shorter\*\*.*Never cut it off mid-word' 'a long meta text is rewritten, never cut'
+need $fp '`features/<slug>\.md` in the marketing folder' 'saved to features/<slug>.md'
+need $fp 'Front matter: `kind: feature`, with the item ID \*\*as `get_item` returns it\*\* as `source`' 'source is the stored item ID'
+# The counting command itself: characters, not bytes, without a UTF-8 locale, the final newline not counted.
+mcmd=$(grep '^perl -CSD' $fp | sed 's/ <file>$//' || true)
+if [ -z "$mcmd" ]; then
+  err "$fp: the meta count command is gone (a line starting with 'perl -CSD'), so the count can't be checked"
+elif command -v perl >/dev/null 2>&1; then
+  mcount() { printf '%s\n' "$1" | LC_ALL=C bash -c "$mcmd"; }
+  [ "$(mcount 'áéíóöőúüű')" = 9 ] || err "$fp: the meta count must count characters, not bytes"
+  [ "$(mcount "$(printf 'a%.0s' $(seq 60))")" = 60 ] || err "$fp: the meta count must not count the final newline"
+  [ "$(mcount 'See https://example.com/a-long-link.')" = 36 ] || err "$fp: the meta count must count a link's characters (no 23 rule)"
+fi
+for sec in Headline 'Alternative headlines' Subheadline Benefits 'How it works' 'Call to action' 'Meta title' 'Meta description'; do
+  need skills/feature-page/templates/feature-page.md "^## $sec\$" "the template section $sec"
+done
+grep -nE '<[^>]*<' skills/feature-page/templates/*.md && err 'skills/feature-page/templates: a placeholder holds another placeholder (above)'
+grep -nE '^## (X|LinkedIn|Reddit|Email)$' skills/feature-page/templates/*.md && err 'skills/feature-page/templates: a feature page has no posts or email (above)'
 
 # The manual rules live in one file; other skills point to it instead of copying it.
 for f in skills/*/SKILL.md; do

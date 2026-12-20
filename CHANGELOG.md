@@ -2,6 +2,19 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.27.0 (2026-12-20)
+
+- **New skill `/plannerq:feature-page [epic or story ID | feature name]` (PQ-40).** Drafts the website page for one feature, by the shared marketing rules (`rules/marketing.md`); it only drafts, and never publishes.
+  - The page: a headline and two alternative headlines, a subheadline, 3 to 5 benefits (what the user gains, not how it is built), "How it works" in 3 steps, a call to action (the marketing profile's default unless the person names another), a meta title of at most 60 characters and a meta description of at most 155. Template `templates/feature-page.md`.
+  - Takes an epic (read with its stories and tasks), a story, or a feature name matched against the project profile's Main features and the item titles; several matches are listed and asked about, never guessed. With stories off a task counts as a story, and with epics off the parent task `/plannerq:epic` makes counts as the epic. A bug or test case gets no page. With no argument, it offers the Main features and asks for an ID or a name.
+  - An item that isn't done: it asks whether to write the page as available or as coming soon. A done epic's open stories are named and left out unless the person wants them in as coming soon.
+  - An item that doesn't say what users gain (only a title, or criteria about the screen alone): it asks before drafting the benefits, never guessing them from the title.
+  - The meta title and description are counted with a command, characters and not bytes, and rewritten shorter when over the limit, never cut off.
+  - Not tied to releases: the page describes the feature whatever release it is in.
+  - Saved to `features/<slug>.md` in the marketing folder, with the item ID (or the feature's name) as `source`, so a rerun updates the same file.
+- Standard rules, the README and the plugin manifest's description list the new skill.
+- `scripts/check.sh`: guards for the new skill, including a run of its counting command.
+
 ## 0.26.2 (2026-12-20)
 
 - **`/plannerq:review`: a repeat review without a level runs at `medium` (PQ-504).** Most reviews passed no level, so each later round on the same branch ran at the last level typed, often a high one.
