@@ -12,6 +12,7 @@ Input: $ARGUMENTS
 - A **PR number or URL** → that PR; find its item from the PR title or branch (`PLN-12`).
 - **Nothing** → the current branch compared with the default branch; its item from the branch name.
 - An optional **level** (`low`, `medium`, `high`, `xhigh`) for the built-in review. Pass `max` only if the person typed it. `ultra` runs in the cloud and only the person can start it (`/code-review ultra`); if they ask for it, tell them that and stop.
+- **No level typed:** the first review of an item passes no level. A **repeat review** (the item already has a review summary comment, see step 2) runs at `medium`. A level the person types always wins.
 
 ## Start
 
@@ -23,6 +24,7 @@ Input: $ARGUMENTS
 
 1. **Read the item** (`get_item`): description, acceptance criteria (checklist), development links. No item found → ask for one, or go on without the criteria check.
 2. **Run the built-in review.** `git fetch origin` first; if the local branch is behind `origin/<branch>`, say so and ask to update it, so that the review covers what was pushed. If the `code-review` skill is available (Claude Code's own, not this one), run it with the Skill tool: `skill: "code-review"`, `args: "<level> <target>"`, with the level only if one was given, and the target being the PR number, branch or nothing for the current diff. Collect its findings.
+   **Repeat review:** with no level typed, look in the item's comments (`get_item` gives the last 20) for a **review summary comment** from an earlier run, this skill's or `/plannerq:flow`'s: one that names the reviewer and level and holds the acceptance criteria table. If there is one, pass `medium` as the level and tell the person before the review starts ("repeat review: running at medium; type a level to change it"). With no such comment, pass no level, as before. The checklist review below has no levels, so this doesn't apply there.
    If it isn't available (an older Claude Code), say so, suggest `claude update`, and review the diff yourself with `${CLAUDE_SKILL_DIR}/checklist.md`. Record the reviewer as `plannerq:review checklist`.
 3. **Acceptance criteria.** For each checklist entry: **met**, **not met** or **can't tell**, with the file, line or test that shows it.
 4. **Tests and docs.** Did the change bring unit tests for its logic, e2e tests for changed user flows, and `docs/dev` / `docs/manual` updates where behaviour changed? Each missing piece is a finding.
@@ -33,7 +35,7 @@ Input: $ARGUMENTS
 
 - Each kept finding **in the change** becomes a **subtask of the item**, `create_item` with `parent` = the item: type `task` while the change is not merged, or `bug` if it is already merged (then also `add_link` `caused_by` the item). Title: a short statement of the problem. Story points as shown (`fields.story_points`), if in use. Description from `${CLAUDE_SKILL_DIR}/templates/finding.md`.
 - Each kept finding **already on the default branch** has shipped, so it becomes a **bug of its own**, merged or not, unless it is **already filed** (step 5): then create nothing, so a review run again doesn't file the same bug twice. Otherwise: `create_item` in the item's project with no `parent`, then `add_link` `relates_to` the item (never `caused_by`: the change didn't cause it). Title, points and description as above. Set **Found in** (`found_in_version`) only to a release the project already has and the person names; never guess one, since an unknown name creates a new release. It isn't the item's work: it holds up none of the item's steps and is fixed later with `/plannerq:fix`.
-- A **summary comment** on the item (`add_comment`): the reviewer and level, the criteria table, tests and docs, and the filed findings by ID and title, with the bugs already on the default branch listed apart (those already filed too, marked as such).
+- A **summary comment** on the item (`add_comment`): the reviewer and level (a repeat review without a typed level: `medium (repeat review, no level given)`), the criteria table, tests and docs, and the filed findings by ID and title, with the bugs already on the default branch listed apart (those already filed too, marked as such).
 - Optional, if the person asks: post the findings on the PR with the built-in review's `--comment` option.
 - No item → show the findings only, and offer to file them under an item the person names.
 
@@ -45,7 +47,7 @@ Input: $ARGUMENTS
 
 ## Finish
 
-One short summary: criteria met / not met / can't tell, findings kept and filed (ID and title; the bugs already on the default branch apart), the story's cases that are still open, not counting those marked `to delete` (ID and title), and the comment.
+One short summary: the level the review ran at (and `medium because this is a repeat review` when no level was typed), criteria met / not met / can't tell, findings kept and filed (ID and title; the bugs already on the default branch apart), the story's cases that are still open, not counting those marked `to delete` (ID and title), and the comment.
 
 **Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started (without an item, leave it out):
 

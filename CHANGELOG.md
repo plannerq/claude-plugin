@@ -2,6 +2,15 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.26.2 (2026-12-20)
+
+- **`/plannerq:review`: a repeat review without a level runs at `medium` (PQ-504).** Most reviews passed no level, so each later round on the same branch ran at the last level typed, often a high one.
+  - When no level is typed and the item already has a review summary comment from an earlier `/plannerq:review` or `/plannerq:flow` run, the built-in review gets `medium`. Claude says so before the review starts, and the summary comment and the skill's summary record it.
+  - The first review of an item still passes no level, as before. A level the person types always wins.
+  - Only the item's last 20 comments are looked at (what `get_item` returns): an earlier review further back isn't seen, and the review runs without a level, as before.
+  - `/plannerq:flow` is unchanged: its review still runs at the default level.
+- `scripts/check.sh`: a guard for the new rule.
+
 ## 0.26.1 (2026-12-19)
 
 - **`/plannerq:review`: a finding in code already on the default branch is a bug of its own (PQ-481).** Before, every kept finding became a subtask of the item, a task while the change wasn't merged, so a problem that had already shipped looked finished once the item closed.
