@@ -162,6 +162,8 @@ need skills/review/SKILL.md '^5\. \*\*In the change or already on the default br
 need skills/review/SKILL.md '\*\*The change\*\* is `git diff origin/<default>...<branch>` together with the diffs of the item.s merged pull requests.*merged or not' "the item's merged pull requests count as the change (PQ-488)"
 need skills/review/SKILL.md 'open bug linked `relates_to` the item already describes.*\*\*already filed\*\*' 'findings already filed by an earlier review are recognised (PQ-489)'
 need skills/review/SKILL.md 'unless it is \*\*already filed\*\* (step 5): then create nothing' 'no second bug for a finding already filed (PQ-489)'
+need skills/review/SKILL.md '^- \*\*No level typed:\*\* the first review of an item passes no level\. A \*\*repeat review\*\*.*runs at `medium`\. A level the person types always wins' 'a repeat review without a level runs at medium (PQ-504)'
+need skills/review/SKILL.md '\*\*Repeat review:\*\* with no level typed.*review summary comment.*pass `medium` as the level' 'a repeat review is recognised by its summary comment (PQ-504)'
 need skills/flow/SKILL.md 'Its step 6 isn.t asked' "flow names review's ranking step"
 need skills/security-review/SKILL.md '^- \*\*None kept, with an item.*is current by the rules; if not, `/plannerq:review <ID>`' 'no unreviewed commit reaches the PR'
 need skills/pr/SKILL.md '^\*\*Next step\*\*.*a person reviews the pull request and merges it' 'a person reviews and merges'
