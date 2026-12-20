@@ -743,7 +743,8 @@ need $fp '^1\. \*\*An earlier page by this name first\.\*\* Before searching any
 need $fp '`list_items` with `text` set to the whole name' 'a feature name is searched as the whole phrase (PQ-522)'
 grep -nE 'main words|single words? (too|as well)' $fp && err "$fp: a feature name is searched as the whole phrase only, never by its main or single words (PQ-522, above)"
 need $fp 'with `limit` 100, paging with `offset` until fewer than 100 items come back' 'the name search pages through all matches before deciding (PQ-525)'
-need $fp '^3\. \*\*One item matches\*\* (an epic, a story, or where stories or epics are off a task' 'one matching task counts where stories or epics are off (PQ-526)'
+need $fp '^3\. \*\*One item matches\*\* (an epic, a story, or a task that counts by step 2' 'one matching task counts where stories or epics are off (PQ-526)'
+need $fp '\*\*Which tasks count\*\*.*with stories off, every task; with only epics off, only a parent task with a "Stories" section' 'with only epics off, a plain task matching the name is no match (PQ-528)'
 need $fp '\*\*the parent task that stands for one where epics are off has\*\*: check its own Release' 'with epics off, the parent task'"'"'s own release is checked (PQ-524)'
 need $fp '^\*\*A page about an item that was first written by name\.\*\*.*\*\*ask whether it is the same feature\*\*' 'an item drafted after a page by name: ask whether it is the same feature (PQ-527)'
 need $fp '^\*\*A fix for a security problem\*\* stays out of the page.*What was vulnerable or how to exploit it never goes into copy' 'a security fix is asked about, never described (PQ-519)'
