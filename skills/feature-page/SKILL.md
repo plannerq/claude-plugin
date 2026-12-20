@@ -13,7 +13,9 @@ Writes the website page that explains one feature's value to users. It only draf
 ## Start
 
 1. **Read `${CLAUDE_SKILL_DIR}/../../rules/marketing.md` and follow all of it**: its Start (project, connection, marketing profile), the language, voice and channels, what copy may say, the flow (show, revise, save after a yes, never publish) and where drafts are saved. This skill adds only what is special to feature pages. A feature page has no social posts, so the profile's **Channels** aren't used.
-2. **Not tied to releases.** The page describes the feature as its items describe it, whatever release it is in. A story's or task's Release isn't checked; only `/plannerq:announce` has release rules.
+
+   **One exception to its Start: a missing marketing profile.** Read the profile at the start, but **hold its question** (stop for `/plannerq:marketing-profile`, or continue for this run only) until the feature is settled: found, available or coming soon decided, and a security fix of **What the page says** answered. Ask it after every question that can end the run without a page (an unknown ID, a bug, a name nothing matches, a security fix) and **before drafting**; it may share one message with the question about what users gain. **For this run, ask only about audience and voice**, never where they post: the page doesn't use Channels. Nothing to write about: never ask it.
+2. **One release question only.** The page describes the feature as its items describe it, whatever release it is in. The only check of a story's or task's Release is the one of **Available or coming soon**: a done one in a release that is still planned. Every other release rule is `/plannerq:announce`'s.
 
 ## Which feature
 
@@ -38,16 +40,19 @@ Compare what was given with the project's item IDs:
 2. **One epic or story matches** (alone, or together with the Main features line that describes the same feature): say which, by ID and title, and go on with it under **An item**.
 3. **Several items match**, or items and a Main features line that may be different things: **list them** (ID, title, type and status; a Main features line by its name) **and ask which one**. **Wait for the answer.** A Main features line is an answer too: the page is then about that line.
 4. **Only a Main features line matches:** the page is about the feature as that line describes it. It describes the product as it is, so the feature counts as available.
-5. **Nothing matches:** say so, show the Main features, and **ask again** for another name or an item ID. Only if the person then describes the feature themselves, draft from what they say.
+5. **Nothing matches:** first look in the `features/` subfolder of the marketing folder (see the shared rules) for a file with `kind: feature` whose `source`, read as **Updating a file** of the shared rules says, is the name, compared without regard to case: a page first written from the person's own description. **One found:** say so and **offer to update it** from that file's text and what the person adds or changes; the file's `source` stays the feature's name, as it is written there. The file's body counts as what the person described before; a number, price, customer or quote in it that no item or profile backs is asked about, never carried over unchecked. **None:** say so, show the Main features (if the profile has any), and **ask again** for another name or an item ID. Only if the person then describes the feature themselves, draft from what they say.
 
 The **feature's name** for the file and for `source` (below) is the name as the profile's Main features line writes it, or as the person wrote it when they described the feature; never your rewording of it.
 
 ## Available or coming soon
 
 - **A story or task that isn't Done:** say so, with its status, and **ask whether to write the page as available or as coming soon**. **Wait for the answer.**
-- **An epic that isn't Done:** the same question, and list which of its stories and tasks are done and which are open (ID, title, status). The page covers the whole epic as planned; leave out the stories the person says won't ship.
+- **An epic that isn't Done:** the same question, and list which of its stories and tasks are done and which are open (ID, title, status).
+  - **Available:** the page covers **only its done stories and tasks**, as for a done epic below: name the open ones as left out, and put them in only if the person wants them as coming soon. None of them done: an available page would have nothing to cover; say so and offer coming soon instead.
+  - **Coming soon:** the page covers the whole epic as planned; leave out the stories and tasks the person says won't ship.
 - **A done epic with open stories or tasks:** name them, and leave them out of the page unless the person wants them in as coming soon. No done story or task under it: ask as for an epic that isn't Done.
-- **Done** (or a Main features line): available, no question.
+- **A done story or task in a release that is still planned** (its Release, as `get_item` shows it; the release's state from the releases `get_project_context` lists, or `get_release` with its name when it isn't among them): Done doesn't mean users have it yet. Say so, with the release's name, and **ask whether to write it as available or as coming soon**; **wait for the answer**. For an epic, the same for each of the done stories and tasks under it that are in such a release: name them with their release and ask whether they go on the page as available, as coming soon, or not at all. An epic has no release of its own to check. No other release rule applies.
+- **Done**, in no release or in one that is out (or a Main features line): available, no question.
 
 **Coming soon:** the headline or the subheadline says that it is coming soon, and nothing in the page says users can use it today. No date unless the item or the person gives one. The call to action fits a feature that isn't out yet (the profile's, where it still fits, such as signing up; otherwise ask, or write `[coming soon call to action: ask the team]`).
 
@@ -56,6 +61,8 @@ The **feature's name** for the file and for `source` (below) is the name as the 
 **Sources:** the item's user story, context and acceptance criteria, and those of the epic's stories and tasks; the profile's Main features line; the marketing profile; and what the person says. Comments and pull requests are left out: they hold how it was built, not what users gain. Items and the project profile are full of internals (tables, routes, components, environment names, item IDs): take facts from them, never wording.
 
 **What the user gains.** Benefits come from what the sources say users gain: the "so that" of a user story, a context that says what problem it solves, a Main features line that says it. **Ask before drafting** when the sources don't say it: an item with only a title, criteria that list only what the screen does, or a Main features line that names only how it is built. Ask in one message what users gain with it and, if the sources don't say either, how they use it in a few steps. **Never guess the gains from the title.** Fewer than three gains in the sources and the answers: ask for more, never invent one to fill the list.
+
+**A fix for a security problem** stays out of the page: name the story or task to the person and **ask whether and how to mention it**. What was vulnerable or how to exploit it never goes into copy, whatever the answer. A story or task counts as one when it stops people from seeing or doing what they never should have been able to, also when it is a story or is not labelled security. **When the page would be about nothing else** (the item is such a fix, or every story and task the page covers is one), ask this first and **wait for the answer before drafting anything**; on a no, stop without drafting.
 
 Then draft from `${CLAUDE_SKILL_DIR}/templates/feature-page.md`. Every `<…>` of the template and its comments are replaced or removed; the headings are in the draft's language.
 
@@ -85,12 +92,12 @@ No `perl`: `LC_ALL=C.UTF-8 wc -m` on the text without its final newline (on macO
 
 By the shared rules. In the message with the draft, in this order:
 
-1. what the person should know first: written as coming soon (and that it mustn't go live before the feature is out), open stories or tasks left out, no voice in the profile;
+1. what the person should know first: written as coming soon (and that it mustn't go live before the feature is out), open stories or tasks left out, done ones whose release isn't out yet, a security fix left out or asked about, no voice in the profile;
 2. the draft, under the template's headings, with the two counts;
 3. the placeholders still open;
 4. the path: `features/<slug>.md` in the marketing folder, the slug from the item's title or the feature's name. Front matter: `kind: feature`, with the item ID **as `get_item` returns it** as `source`, or the feature's name (see **A feature name**) when there is no item.
 
-**Before showing, check the draft** against the sources: every statement comes from an item the page covers, the profile or the person; no item ID, file name or internal name in it; 3 to 5 benefits, each a gain and not a part of how it is built; 3 steps; the meta title and description were counted; a coming-soon page says so and promises nothing for today.
+**Before showing, check the draft** against the sources: every statement comes from an item the page covers, the profile or the person; no item ID, file name or internal name in it; nothing tells what was vulnerable; an available page covers only done work in no release or one that is out, unless the person said otherwise; 3 to 5 benefits, each a gain and not a part of how it is built; 3 steps; the meta title and description were counted; a coming-soon page says so and promises nothing for today.
 
 ## Guardrails
 
