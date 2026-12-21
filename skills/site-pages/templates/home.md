@@ -26,7 +26,7 @@
 
 ## Feature highlights
 
-<!-- 3 to 6. What the user gets, never how it is built. -->
+<!-- 3 to 6. What the user gets, never how it is built. A line whose feature isn't known is only a placeholder in square brackets, without the bold name. -->
 
 - **<Feature>:** <what it does for the user.>
 - **<Feature>:** <what it does for the user.>
@@ -34,7 +34,7 @@
 
 ## What users say
 
-<!-- A real quote with who said it, from the marketing profile or the person. None: keep this slot as it is, never a sample quote. -->
+<!-- A real quote with who said it, from the marketing profile or the person. None: keep this slot as it is, never a sample quote. Customers, a rating or a number of users that the profile or the person gave: one plain sentence above it. -->
 
 [testimonial: add a real one]
 
