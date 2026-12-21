@@ -26,7 +26,7 @@
 
 ## Feature highlights
 
-<!-- 3 to 6. What the user gets, never how it is built. -->
+<!-- 3 to 6. What the user gets, never how it is built. A line whose feature isn't known is only a placeholder in square brackets, without the bold name. -->
 
 - **<Feature>:** <what it does for the user.>
 - **<Feature>:** <what it does for the user.>

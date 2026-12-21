@@ -12,7 +12,7 @@
 
 ## <Theme: a job or goal of the user>
 
-<!-- One heading like this per theme, one line per feature. The link slot becomes a real link only when its address is known. -->
+<!-- One heading like this per theme, one line per feature. The link slot becomes a real link only when its address is known. No features known: one theme and one line, both placeholders in square brackets. -->
 
 - **<Feature>:** <its benefit, in one line.> [link to the feature's page: ask the team]
 - **<Feature>:** <its benefit, in one line.> [link to the feature's page: ask the team]

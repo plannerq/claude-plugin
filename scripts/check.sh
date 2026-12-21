@@ -782,9 +782,19 @@ need $sp '^argument-hint: "\[page' 'the argument hint shows the pages as optiona
 need $sp '^- \*\*Nothing given:\*\* list the six, \*\*mark which already exist\*\*.*\*\*ask which to write\*\*.*\*\*Wait for the answer\.\*\*' 'no argument: list the six pages, mark the existing ones and ask'
 need $sp '^\*\*Legal pages are refused\.\*\*.*\*\*decline, say that legal pages need a lawyer\*\*' 'legal pages are refused and need a lawyer'
 need $sp '\*\*Asked for together with other pages:\*\* decline the legal ones and go on with the rest' 'a legal page does not stop the other pages'
-need $sp '^\*\*`get_project_context` also returns the team.s names and email addresses.*None of them ever goes into a page\*\*' 'team names, emails and environments never go into a page'
-need $sp '\*\*a number, price, name, address or quote in it that no profile backs is asked about\*\*' 'facts from an existing page are confirmed'
+need $sp '^\*\*`get_project_context` also returns the team.s names and email addresses.*Never take one of them from there into a page\*\*' 'team names, emails and environments are never taken from the project context'
+need $sp '\*\*The same value given by the person or the marketing profile is used\*\*' 'a name, email or address the person or the profile gives is used (PQ-532)'
+need $sp '^\*\*Before showing, check the draft:\*\*.*no team member.s name or email and no environment address that neither the person nor the marketing profile gave' 'the last check allows names and addresses that were given (PQ-532)'
+need $sp '\*\*a number, price, name, address or quote in it that no profile backs is asked about\*\*.*\*\*Not confirmed, it becomes a placeholder\*\*' 'facts from an existing page are confirmed or become placeholders (PQ-533)'
+need $sp '\*\*An unconfirmed quote, customer, rating or number of users gets no placeholder of its own\*\*' 'an unconfirmed number of users leaves only the social proof slot (PQ-533)'
+need $sp '^1\. .*\*\*every old value from an existing page that became a placeholder\*\*' 'the message names the old value of an unconfirmed fact (PQ-533)'
+grep -n 'facts taken from an existing page and not confirmed' $sp && err "$sp: an unconfirmed fact is never in the draft (above, PQ-533)"
 need $sp '^\*\*Ask once, in one message, before drafting\*\*' 'missing facts are asked in one message'
+need $sp '^| Every page | the call to action' 'a missing call to action is asked for (PQ-535)'
+need $sp '^| Home |.*the main features.*fewer than three' 'Home asks for features when fewer than three are listed (PQ-534)'
+need $sp '^| Features | the main features' 'Features asks for the features when none is listed (PQ-534)'
+need $sp '^| Pricing |.*who each suits' 'Pricing asks who each plan suits (PQ-535)'
+[ "$(grep -c '`\[feature and what users get from it: ask the team\]`' $sp)" = 2 ] || err "$sp: Home and Features must both write a missing feature as a placeholder (PQ-534)"
 need $sp '\*\*One exception to its Start: a missing marketing profile\.\*\*.*\*\*hold its question\*\*' 'the missing-profile question waits until the pages are settled'
 need $sp '\*\*For this run, ask only about audience and voice\*\*' 'no channels question for website pages'
 need $sp '^- \*\*Home:\*\*.*\*\*3 to 6 feature highlights\*\*' 'Home has 3 to 6 feature highlights'
@@ -798,7 +808,9 @@ need $sp '^- \*\*Another page:\*\* a headline, a short introduction, 2 to 5 sect
 need $sp '^\*\*Meta title and meta description:\*\* by the shared rules, on every page' 'every page has counted meta texts'
 need $sp 'A yes to one page is never a yes to the others' 'each page is saved on its own yes'
 need $sp '`site/<page>\.md` in the marketing folder\. Front matter: `kind: site`' 'saved to site/<page>.md'
-need $sp '\*\*A file named `<page>\.md` without the front matter `kind` and `source`\*\* was written by hand' 'a hand-written page is never replaced without asking'
+need $sp '\*\*Only when there is none, a file named `<page>\.md` without the front matter `kind` and `source`\*\* was written by hand' 'a hand-written page is never replaced without asking'
+need $sp '^- \*\*A page exists\*\*.*\*\*Only when there is none\*\*, a file named `<page>\.md`' 'the file with the front matter comes before a hand-written one (PQ-536)'
+need $sp '\*\*A hand-written `<page>\.md` beside it stays as it is\*\*' 'a kept hand-written page is not offered for replacement again (PQ-536)'
 need $sp '^- Never put the copy into the site.s code' 'the copy never goes into the site'"'"'s code'
 for t in home features pricing about contact faq generic; do
   f=skills/site-pages/templates/$t.md
