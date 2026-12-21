@@ -20,7 +20,9 @@ Writes the copy of a page that speaks to **one audience, with one offer and one 
 ## The campaign
 
 - **Nothing given: ask the person to describe the campaign** in their own words, and say what helps: the goal, the audience, the offer, the start and end dates, where visitors come from and the one thing they should do. Name the campaigns already in the `campaigns/` subfolder of the marketing folder, if any: one of them is an answer too. **Wait for the answer**, and draft nothing before it.
-- **A campaign drafted before** (what the person gives is the `source` of a file with `kind: campaign`, compared without regard to case; the file keeps its `source`): its front matter holds the brief. Show that brief, take from the person what changes, and go on with the two together; what the front matter answers isn't asked again. Nothing said about what changes: ask. The checks of **Check the brief** run on the old parts too, since an end date may have passed since.
+- **A campaign drafted before** has a file, and its front matter holds the brief. It is this case when what the person gives **is, starts with or clearly names** the `source` of a file with `kind: campaign`, compared without regard to case. **The rest is the change.** `Spring sale: we extend it to 15 April 2027` is the campaign `Spring sale` with a new end date, not a new description. Look for this before anything else, also in an answer to the question above.
+  - **Several files fit, or one only nearly** (`Black Friday` given and `Black Friday 2026` saved, a name that goes on with another year or word, a full new description that begins with a saved name): show the `source` of each and **ask which one it is, or whether it is a new campaign**. A name given in full, as one file has it, is that file.
+  - **Found:** show the saved brief, take from the person what changes, and go on with the two together; what the file answers isn't asked again, but a placeholder in it is still missing. Nothing said about what changes: ask. The file keeps its `source`. The checks of **Check the brief** run on the old parts too, since an end date may have passed since.
 - **A description:** take from it every part of the brief it gives, also when it is said in passing.
 
 **The campaign's name** ties a rerun to its file. Use the name the person gives. They give none: make a short one from the description, with the year when it is something that comes back (`Black Friday 2026`), and show it with the draft as your suggestion. Never ask for the name alone.
@@ -48,22 +50,31 @@ Before drafting, with what is known so far:
 
 **These questions are answered before anything is drafted.**
 
+**Check the answers too.** Run these checks again on every reply, also on the answers to **What the brief lacks** and on a change asked for after the draft was shown: a date or a price may be given there for the first time. When they turn something up, **ask about that in one follow-up message before drafting**, and only about that.
+
 ### What the brief lacks
 
-**Ask once, in one message, only for the parts that are missing**, together with the questions of **Check the brief** and the missing-profile question of **Start**. Don't ask again for what the person said, and don't ask to confirm it. Offer an answer where the profile has one: its **Default call to action**, its **Audience**. In the same message, and only when it is sent anyway:
+**Ask once, in one message, only for the parts that are missing** (a second message is only for what **Check the answers too** turns up), together with the questions of **Check the brief** and the missing-profile question of **Start**. Don't ask again for what the person said, and don't ask to confirm it. Offer an answer where the profile has one: its **Default call to action**, its **Audience**. In the same message:
 
-- the terms of the offer nobody gave, **at most three, the ones a visitor needs most** (who can use it, how to get it, what happens when it ends; for an event, the time and how to join), each in one short question. The rest become placeholders;
-- what this audience gains, when the sources of **What the page says** give fewer than three benefits for it. **This one is asked also when the brief is complete.**
+- **only when it is sent anyway:** the terms of the offer nobody gave, **at most three, the ones a visitor needs most** (who can use it, how to get it, what happens when it ends; for an event, the time and how to join), each in one short question. The rest become placeholders;
+- **what this audience gains**, when the sources of **What the page says** give fewer than three benefits for it.
 
-**A complete brief: ask nothing and draft.** Missing terms become placeholders.
+**A complete brief: ask nothing and draft.** Missing terms become placeholders. **One exception: fewer than three benefits** are known for this audience: then ask what it gains, and nothing else.
 
-**Left unanswered:** don't ask again. The audience is then the profile's, the call to action the profile's default; no offer and no end date are taken as none. Say above the draft what you took. An unanswered goal or traffic source changes nothing in the copy: in the front matter it is `"[goal: ask the team]"`, `"[channels: ask the team]"`, listed with the other placeholders.
+**Left unanswered:** don't ask again. Say above the draft what you took instead, and list the placeholders with the others:
+
+- **Audience:** the profile's. The profile gives none (no profile, no such section, or only a placeholder in it): write to whoever the offer is for, as "you", and name no group. In the front matter `"[audience: ask the team]"`.
+- **Call to action:** the profile's default. The profile gives none: `[call to action: ask the team]`, on the page and in the front matter. Never make one up from the goal.
+- **Offer and end date:** taken as none.
+- **Start date:** not on the page or in the posts, and never taken as today. In the front matter `"[start date: ask the team]"` under `starts`, and above the draft say that the page must not go online before that date is settled.
+- **Goal and traffic source:** they change nothing in the copy. In the front matter `"[goal: ask the team]"`, `"[channels: ask the team]"`.
+- **Benefits:** placeholders, see **What the page says**.
 
 ## What the page says
 
-**Sources:** the campaign from the person; the product from the marketing profile and the project profile's **Summary** and **Main features** (nothing else of it). Take the facts of the Main features, never the wording: it is written for developers. Pages already saved in the marketing folder show how the product words things; a price, number, name or quote in them that no profile backs is asked about or left out. No items, pull requests, commits or design documents.
+**Sources:** the campaign from the person; the product from the marketing profile and the project profile's **Summary** and **Main features** (nothing else of it). Take the facts of the Main features, never the wording: it is written for developers. Pages already saved in the marketing folder show how the product words things; a price, number, name or quote in them that no profile backs is asked about or left out. **On a rerun the text of the campaign's own file counts as what the person gave before**, not only its front matter: terms, codes, prices, names and quotes in it stay without asking. Confirm only what the change affects (a new discount: the price worked out from it), and what **Check the brief** finds. No items, pull requests, commits or design documents.
 
-**`get_project_context` also returns the team's names and email addresses, and the environments with their addresses. None of them ever goes into the page or a post.**
+**`get_project_context` also returns the team's names and email addresses, and the environments with their addresses. Never take one of them from there into the page or a post**, not in a placeholder either, and don't offer them as suggestions. **The same value given by the person or the marketing profile is used**, also when it is a member's or an environment's: the host of a webinar, the profile's contact email, a sign-up link to the live app. A staging or test address stays out all the same.
 
 **An audience the profile doesn't name:** write for the campaign's audience, in the profile's voice, and say so above the draft. Don't claim that such people already use the product.
 
@@ -71,10 +82,10 @@ Draft from `${CLAUDE_SKILL_DIR}/templates/campaign-page.md`. Every `<…>` of th
 
 - **Headline, two alternative headlines and a subheadline.** The headline names what the audience gets, from the offer or the main gain. The alternatives take another angle, not the same words in another order.
 - **The offer:** what the visitor gets, its terms, and the call to action. **Only terms the person or the profile gave**; one a visitor needs and nobody gave is a placeholder (`[who can use the offer: ask the team]`). **No offer:** the section says what the visitor gets by following the call to action, without a discount or a bonus, and what is always there isn't called an offer: give this heading and the one of the questions other words ("What you get", "Questions").
-- **Benefits: 3 to 5**, each what **this campaign's audience** gains, not how it is built. Not the general benefits of the home page with another title.
+- **Benefits: 3 to 5**, each what **this campaign's audience** gains, not how it is built. Not the general benefits of the home page with another title. **Fewer than three are known and nobody said more:** fill up to three with `[benefit: ask the team]`, each a point of its own with nothing after it. Never invent one, and don't split one gain into two.
 - **Social proof is an empty slot, `[testimonial: add a real one]`**, unless the marketing profile or the person gave a real quote and who said it. **Never write a sample quote, a customer's name, a logo row, a rating or a number of users**, not even marked as an example.
 - **Questions about the offer: 3 to 5**, on its terms: who can use it, how, until when, what it costs after, what happens to what they have now. **Answers come from the brief or the profile.** Pick questions these answer; when they answer fewer than three, fill up to three, each answered by `[answer: ask the team]`. No offer: questions about what happens after the call to action.
-- **Call to action: one**, the brief's, in the same words under the offer, at the end of the page and in the posts, with its link from the profile's **Links** or the person; neither has it: `[sign-up link: ask the team]`, with the name of what is linked.
+- **Call to action: one**, the brief's, in the same words under the offer and at the end of the page, with its link from the profile's **Links** or the person; neither has it: `[sign-up link: ask the team]`, with the name of what is linked. **The posts don't repeat it**: they lead to this page, see **The posts**.
 - **Meta title and meta description:** by the shared rules, counted with their command.
 
 **Time and scarcity: only what is true.**
@@ -93,7 +104,7 @@ Draft from `${CLAUDE_SKILL_DIR}/templates/campaign-page.md`. Every `<…>` of th
 
 **One post per channel in the marketing profile** (or the default, by the shared rules), in the same file as the page. **Read `${CLAUDE_SKILL_DIR}/../../rules/social-posts.md` before the first post and follow all of it**: the form each network takes, and counting the X post.
 
-- **Every post links to the campaign's page**: `[campaign page link: ask the team]`, or the address when the person gives it; never the product's home or sign-up page instead. No UTM or other tracking parameters.
+- **Every post links to the campaign's page**: `[campaign page link: ask the team]`, or the address when the person gives it; never the product's home or sign-up page instead, and not beside it either. What a post asks for is to visit that page, in the form `rules/social-posts.md` gives the network: on Reddit a plain link and no sales line. No UTM or other tracking parameters.
 - Each says what is on offer and for whom, by the rules for time and scarcity above.
 - **The channels are the profile's, not the brief's traffic sources.** A traffic source that isn't in the profile gets no post: name it to the person, who can ask for one. **Text for paid ads isn't written here**: say so when the traffic comes from ads.
 - A channel that is a newsletter or a blog gets a short paragraph with the link.
@@ -102,7 +113,7 @@ Draft from `${CLAUDE_SKILL_DIR}/templates/campaign-page.md`. Every `<…>` of th
 
 By the shared rules. In the message with the draft, in this order:
 
-1. what the person should know first: the name when you made it, dates you completed, parts you took as none or from the profile, an audience the profile doesn't name, no voice in the profile, traffic sources without a post, a start date still to come;
+1. what the person should know first: the name when you made it, dates you completed, parts you took as none or from the profile, an audience the profile doesn't name, no voice in the profile, traffic sources without a post, a start date still to come or not known;
 2. the page and the posts, under the template's headings, with the counts of the meta texts and of the X post;
 3. the placeholders still open, every one;
 4. the path: `campaigns/<slug>.md` in the marketing folder, the slug from the campaign's name. Front matter: `kind: campaign`, with the campaign's name as `source`, **and the brief** in the seven keys the shared rules list for campaigns.
@@ -111,7 +122,7 @@ By the shared rules. In the message with the draft, in this order:
 
 **A file named `<slug>.md` without the front matter `kind` and `source`** was written by hand: say so, show the diff as for any existing file, and ask whether to replace it. No: save beside it with a suffix (`-2`).
 
-**Before showing, check the draft:** every statement comes from the brief, a profile or the person; the offer, price and dates are the same on the page, in the questions, the meta texts, the posts and the front matter; no urgency without an end date; no invented quote, number or term; one call to action; 3 to 5 benefits and 3 to 5 questions; one post per channel, each with the link; every part of the template is there; the meta texts and the X post were counted.
+**Before showing, check the draft:** every statement comes from the brief, a profile, the person or, on a rerun, the campaign's own file; no team member's name or email and no environment address that neither the person nor the marketing profile gave (now or, on a rerun, in the file); the offer, price and dates are the same on the page, in the questions, the meta texts, the posts and the front matter; no urgency without an end date; no invented quote, number or term; one call to action on the page; 3 to 5 benefits and 3 to 5 questions, placeholders counted; one post per channel, each with the link to the campaign's page and none to the sign-up page; every part of the template is there; the meta texts and the X post were counted.
 
 ## Guardrails
 
@@ -120,7 +131,7 @@ By the shared rules. In the message with the draft, in this order:
 
 ## Finish
 
-One short summary: the campaign, the path or that nothing was saved, the channels with a post (and whether that was the default), the placeholders still open, "don't publish before <start date>" when it is still to come, and with an end date, that the page and the posts are out of date after it.
+One short summary: the campaign, the path or that nothing was saved, the channels with a post (and whether that was the default), the placeholders still open, "don't publish before <start date>" when it is still to come (not known: before it is settled), and with an end date, that the page and the posts are out of date after it.
 
 **Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started:
 

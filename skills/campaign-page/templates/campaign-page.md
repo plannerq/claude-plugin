@@ -27,7 +27,7 @@
 
 ## Benefits
 
-<!-- 3 to 5. What this audience gains, never how it is built. A short bold lead, then one or two sentences. -->
+<!-- 3 to 5. What this audience gains, never how it is built. A short bold lead, then one or two sentences. Fewer than three known: the missing ones are [benefit: ask the team], alone on their line. -->
 
 - **<Gain>:** <what it means for this audience.>
 - **<Gain>:** <what it means for this audience.>
