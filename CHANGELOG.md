@@ -2,6 +2,23 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.28.0 (2026-12-21)
+
+- **New skill `/plannerq:site-pages [page …]` (PQ-41).** Drafts the standing pages of the product's website, by the shared marketing rules (`rules/marketing.md`); it only drafts, and never publishes or touches the site's code.
+  - Six standard pages, each with its own template: Home, Features, Pricing, About, Contact and FAQ. Any other page, such as Integrations, is written from a general one. Every page has a call to action, a meta title of at most 60 characters and a meta description of at most 155, both counted.
+  - With no argument, it lists the six, marks the ones that already exist and asks which to write.
+  - Written from the marketing profile and the project profile's Summary and Main features. What they don't say is asked once, in one message, also a missing call to action and who each plan suits (PQ-535), what the product does and what makes it different (PQ-556), the features when the project profile lists none, or fewer than three for Home (PQ-534), what users get from a listed feature whose line doesn't say it (PQ-554), and the answers to the FAQ's questions, not only the questions (PQ-555); what stays unanswered becomes a placeholder, listed under the draft. Prices, plan names, contact addresses, people and testimonials are never invented; customers and a number of users the person gives are used on the Home page, also without a quote (PQ-553); the names and emails of the workspace's members and the environments' addresses are never taken from PlannerQ, but used when the person or the marketing profile gives them (PQ-532). A fact on an existing page that no profile backs is asked about; not confirmed, it becomes a placeholder (a quote, customer or number of users is left out) and the message names the old value (PQ-533).
+  - Legal pages (privacy policy, terms, cookie policy and the like) are refused with a note that they need a lawyer; other pages asked for with them are still written.
+  - Several pages share the call to action, the names of features and plans and the style of headings, and are approved one by one, or together if the person prefers. One yes to all pages covers the new ones only: each page that already exists needs its own answer about replacing it and what to keep (PQ-567).
+  - Another page asked for in other words or another language (`Integrations`, later `Integrációk`) is asked about and updates the existing file instead of getting a second one (PQ-557). The same for the six standard pages: with a hand-written `about-us.md` or `kapcsolat.md` in the folder, it asks whether that is the About or Contact page before writing a new one, and doesn't list the page as missing (PQ-565). A file that already belongs to one page (a `team.md` with the source `about`) never counts as another by its file name: that one is saved with a suffix (PQ-574). The suffix is only in the file name: `team-2.md` has the source `team`, so a rerun finds and updates it (PQ-577).
+  - Saved to `site/<page>.md` in the marketing folder. An existing page is updated after showing what changes; one written by hand, without front matter, is never replaced without asking. If the person keeps it, the draft is saved beside it, and a rerun updates that draft and leaves the hand-written page alone (PQ-536).
+- `rules/marketing.md`: the limits of the meta title and description and the command that counts them moved here from `/plannerq:feature-page`, which works as before.
+- `rules/marketing.md`: an unfilled line in the project profile's Summary or Main features (`<ask the team>`, a template placeholder, or a hint of the app's template such as `_Feature: one line_`) is a missing fact, never a feature or a summary; `/plannerq:feature-page` follows it too (PQ-566).
+- `rules/marketing.md`: the name and email in a profile's "Last updated" line (who saved it last) are never used or suggested in copy (PQ-573).
+- `rules/marketing.md`: with the marketing folder switched off, existing drafts are still looked for and read in `docs/marketing`; only saving there needs the extra yes (PQ-575).
+- Standard rules, the README and the plugin manifest's description list the new skill.
+- `scripts/check.sh`: guards for the new skill and its templates; the counting command is checked in the shared rules.
+
 ## 0.27.0 (2026-12-20)
 
 - **New skill `/plannerq:feature-page [epic or story ID | feature name]` (PQ-40).** Drafts the website page for one feature, by the shared marketing rules (`rules/marketing.md`); it only drafts, and never publishes.

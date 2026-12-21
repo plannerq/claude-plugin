@@ -77,17 +77,7 @@ Then draft from `${CLAUDE_SKILL_DIR}/templates/feature-page.md`. Every `<…>` o
 
 ### Meta title and meta description
 
-The **meta title is at most 60 characters** and the **meta description at most 155**, as search results show them. Both name the feature and what the user gains; the meta title may end with the product's name where it fits. No placeholder in either: a missing fact is reworded out.
-
-**Measure them, never estimate.** Write each one's exact text to a temporary file outside the repository and count its characters (not bytes, in any locale):
-
-```
-perl -CSD -0777 -ne 's/\s+\z//; print length, "\n"' <file>
-```
-
-No `perl`: `LC_ALL=C.UTF-8 wc -m` on the text without its final newline (on macOS `LC_ALL=en_US.UTF-8`). Delete the files.
-
-**Over the limit: rewrite it shorter** by dropping a word or a detail, then count again. Never cut it off mid-word, and never end it with "…" to make it fit. **Count again after every change**, also one the person asked for. Show both counts next to their headings in the chat; they aren't saved in the file.
+By **Meta title and meta description** of the shared rules: the limits, and both counted with its command. Both name the feature and what the user gains.
 
 ## Show, revise and save
 
