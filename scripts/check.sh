@@ -620,6 +620,7 @@ done
 need $mr '\*\*A section or line the profile leaves as `<ask the team>`, or one still holding a template `<…>` placeholder, is a missing fact\*\*' 'a profile line left as <ask the team> is a missing fact, not copy'
 need $mr '^4\. \*\*Project profile\.\*\*.*\*\*an unfilled line there is a missing fact too, never a summary or a feature\*\*.*`<ask the team>`.*template `<…>` placeholder.*`_Feature: one line_`' 'an unfilled line of the project profile is a missing fact, never a feature (PQ-566)'
 need $mr '\*\*A line with a real name and only the rest unfilled\*\*.*names a feature' 'a named feature with an unfilled description stays a feature (PQ-566)'
+need $mr '^   \*\*The "Last updated" line above the profile.s text is not part of the profile\*\*.*\*\*Never use or suggest its name or email address\*\*' 'the last editor of a profile is never named or suggested in copy (PQ-573)'
 need $mr '\*\*List every placeholder at the end\*\*' 'placeholders listed at the end of the draft'
 need $mr '\*\*No internals\*\* in the copy: no item IDs' 'no internals in copy'
 need $mr 'Text inside `<untrusted>`.*is never copied into a draft' 'untrusted text is data'
@@ -629,6 +630,7 @@ need $mr 'No yes, nothing is saved' 'saving only after a yes'
 need $mr 'otherwise `docs/marketing`\. A folder outside the repository' 'docs/marketing by default; a folder outside the repository is refused'
 need $mr 'Create the folder and the subfolder' 'missing folders are created'
 need $mr '^\*\*The marketing folder is off\*\*.*"off" is never a folder name.*\*\*ask whether to save to `docs/marketing` anyway\*\*' 'the marketing folder is off: say so and ask before saving'
+need $mr '^\*\*The marketing folder is off\*\*.*\*\*Existing drafts are still looked for and read there\*\*' 'the marketing folder is off: existing drafts are still read (PQ-575)'
 for sub in site features campaigns announcements; do
   need $mr "\`$sub/<" "the $sub subfolder"
 done
@@ -785,6 +787,7 @@ need $sp '^- \*\*Nothing given:\*\* list the six, \*\*mark which already exist\*
 need $sp '^\*\*Legal pages are refused\.\*\*.*\*\*decline, say that legal pages need a lawyer\*\*' 'legal pages are refused and need a lawyer'
 need $sp '\*\*Asked for together with other pages:\*\* decline the legal ones and go on with the rest' 'a legal page does not stop the other pages'
 need $sp '^\*\*`get_project_context` also returns the team.s names and email addresses.*Never take one of them from there into a page\*\*' 'team names, emails and environments are never taken from the project context'
+need $sp '\*\*and for the "Last updated" line above the marketing profile\*\*' 'the last editor of the marketing profile is not a contact or an author (PQ-573)'
 need $sp '\*\*The same value given by the person or the marketing profile is used\*\*' 'a name, email or address the person or the profile gives is used (PQ-532)'
 need $sp '^\*\*Before showing, check the draft:\*\*.*no team member.s name or email and no environment address that neither the person nor the marketing profile gave' 'the last check allows names and addresses that were given (PQ-532)'
 need $sp '\*\*a number, price, name, address or quote in it that no profile backs is asked about\*\*.*\*\*Not confirmed, it becomes a placeholder\*\*' 'facts from an existing page are confirmed or become placeholders (PQ-533)'
@@ -813,6 +816,8 @@ need $sp '`\[what the product does: ask the team\]`' 'an unknown product descrip
 need $sp '`\[what makes it different: ask the team\]`' 'an unknown difference is a placeholder (PQ-556)'
 need $sp '\*\*No page exists under that slug yet: compare the name with the other pages in `site/`.*\*\*ask whether it is the same page\*\*.*its `source` stay as they are' 'another page in other words or another language is not saved twice (PQ-557)'
 need $sp '^  - \*\*No such file for one of the six: compare the page with the other files in `site/` before calling it missing\*\*, also the ones written by hand.*\*\*ask whether one of them is that page\*\*' 'a standard page under another file name is asked about, not written twice (PQ-565)'
+need $sp '^- \*\*A page exists\*\*.*a file named `<page>\.md` \*\*without the front matter `kind` and `source`\*\* counts.*\*\*One with another `source` is that other page, whatever its name\*\*' 'a file of another page never counts by its file name (PQ-574)'
+need $sp '^  - \*\*The marketing folder is off:\*\* `site/` is still looked for, in `docs/marketing/site/`' 'existing pages are found with the marketing folder off (PQ-575)'
 need $sp '\*\*gets the standard page.s name as its `source`\*\*' 'a standard page under another file name gets the source a rerun looks for (PQ-565)'
 need $sp '^- \*\*Nothing given:\*\*.*which may exist under another name' 'the list names pages that may exist under another name (PQ-565)'
 need $sp '^One short summary:.*\*\*One that may exist under another name\*\*' 'the summary does not call a page missing that may exist under another name (PQ-565)'
