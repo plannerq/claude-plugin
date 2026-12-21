@@ -60,7 +60,7 @@ Before drafting, with what is known so far:
 - **only when it is sent anyway:** the terms of the offer nobody gave, **at most three, the ones a visitor needs most** (who can use it, how to get it, what happens when it ends; for an event, the time and how to join), each in one short question. The rest become placeholders;
 - **what this audience gains**, when the sources of **What the page says** give fewer than three benefits for it.
 
-**A complete brief: ask nothing and draft.** Missing terms become placeholders. **Two exceptions**, each asked alone or both in one message, with nothing else, and wait for the reply: **fewer than three benefits** are known for this audience (ask what it gains), and there is **no marketing profile yet** (the question held in **Start**).
+**A complete brief: ask nothing and draft.** Missing terms become placeholders. **Three exceptions**, all that apply asked in one message, with nothing else, and wait for the reply: **Check the brief turned something up** (a date in the past, a price that contradicts the profile, a second call to action: any of its questions), **fewer than three benefits** are known for this audience (ask what it gains), and there is **no marketing profile yet** (the question held in **Start**).
 
 **Left unanswered:** don't ask again. Say above the draft what you took instead, and list the placeholders with the others:
 

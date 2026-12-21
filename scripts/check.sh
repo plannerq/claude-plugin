@@ -859,8 +859,9 @@ need $cp '^- \*\*Questions about the offer: 3 to 5\*\*.*\*\*Answers come from th
 need $cp '^- \*\*Call to action: one\*\*' 'one call to action'
 need $cp '^- \*\*Call to action: one\*\*.*\*\*The posts don.t repeat it\*\*' 'the page.s call to action and its link stay on the page (PQ-562)'
 grep -nE '^- \*\*Call to action: one\*\*.*and in the posts' $cp && err "$cp: the posts lead to the campaign's page, not to the page's call to action (above, PQ-562)"
-need $cp '^\*\*A complete brief: ask nothing and draft\.\*\*.*\*\*Two exceptions\*\*.*\*\*fewer than three benefits\*\*' 'the benefits question is asked with a complete brief too (PQ-563)'
-need $cp '^\*\*A complete brief: ask nothing and draft\.\*\*.*\*\*Two exceptions\*\*.*\*\*no marketing profile yet\*\*' 'the missing-profile question is asked with a complete brief too (PQ-568)'
+need $cp '^\*\*A complete brief: ask nothing and draft\.\*\*.*\*\*Three exceptions\*\*, all that apply asked in one message.*\*\*Check the brief turned something up\*\*' 'the questions of Check the brief are asked with a complete brief too (PQ-576)'
+need $cp '^\*\*A complete brief: ask nothing and draft\.\*\*.*\*\*Three exceptions\*\*.*\*\*fewer than three benefits\*\*' 'the benefits question is asked with a complete brief too (PQ-563)'
+need $cp '^\*\*A complete brief: ask nothing and draft\.\*\*.*\*\*Three exceptions\*\*.*\*\*no marketing profile yet\*\*' 'the missing-profile question is asked with a complete brief too (PQ-568)'
 need $cp '^- \*\*Benefits: 3 to 5\*\*.*fill up to three with `\[benefit: ask the team\]`' 'missing benefits become placeholders, never invented (PQ-563)'
 need $cp '^- \*\*Audience:\*\* the profile.s.*`"\[audience: ask the team\]"`' 'an unanswered audience without one in the profile (PQ-564)'
 need $cp '^- \*\*Call to action:\*\* the profile.s default.*`\[call to action: ask the team\]`' 'an unanswered call to action without one in the profile (PQ-564)'
