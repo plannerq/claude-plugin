@@ -8,7 +8,7 @@ err() { echo "FAIL: $*" >&2; fail=1; }
 need() { grep -q -- "$2" "$1" || err "$1 has lost a rule: $3"; }
 
 OFFICIAL_MCP="https://app.plannerq.com/mcp"
-SKILLS="pick fix pr flow story epic test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile marketing-profile announce feature-page site-pages review security-review"
+SKILLS="pick fix pr flow story epic test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile marketing-profile announce feature-page site-pages campaign-page review security-review"
 
 # JSON files parse.
 for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json .mcp.json hooks/hooks.json; do
@@ -652,6 +652,12 @@ need $mr '\*\*Show what changes against the file on disk\*\*' 'the diff is again
 need $mr '\*\*ask before replacing it\*\*' 'ask before replacing a file'
 need $mr '\*\*Keep only the parts the person picks\*\*' 'removed parts are kept only when the person picks them'
 need $mr '\*\*The front matter is never offered as a removed part, and a rerun rewrites only its four keys\*\*' 'a rerun never offers the old front matter as a removed part'
+need $mr '^\*\*A campaign.s file also holds its brief\*\*' 'a campaign keeps its brief in the front matter'
+for key in goal audience offer starts ends channels call_to_action; do
+  need $mr "^\*\*A campaign.s file also holds its brief\*\*.*\`$key\`" "the brief's front matter key $key"
+  need skills/campaign-page/SKILL.md "^| .*\`$key\`" "the part of the brief kept as $key"
+done
+need $mr '\*\*In a campaign.s file the brief.s seven keys are rewritten the same way\*\*' 'a rerun never leaves an old offer or end date in the front matter'
 need $mr '\*\*Every other front matter key is kept as it is, in its place\*\*' 'a rerun keeps front matter keys added by hand (title:, draft:)'
 grep -n 'Keep hand edits unless' $mr && err "$mr: a rerun can't tell hand edits from generated text (above); ask which removed parts to keep"
 need $mr '\*\*Same slug, different `source`:\*\*.*never overwrite it, add a suffix' 'a slug collision gets a suffix'
@@ -672,6 +678,27 @@ elif command -v perl >/dev/null 2>&1; then
   [ "$(mcount 'See https://example.com/a-long-link.')" = 36 ] || err "$mr: the meta count must count a link's characters (no 23 rule)"
 fi
 
+# The shared rules for social posts: the form of each post, and an X post that is measured.
+so=rules/social-posts.md
+need $so '^- \*\*X: at most 280 characters, links and hashtags included\.\*\*.*\*\*Measure it, never estimate:\*\*' 'an X post is measured'
+need $so '\*\*Over 280: rewrite it shorter\*\*.*Never cut it off mid-word' 'a long X post is rewritten, never cut'
+need $so '^- \*\*Reddit: a title and a body, no hashtags and no hard sell\.\*\*' 'the form of a Reddit post'
+need $so '\*\*every link as 23 characters, whatever its length\*\*' 'an X post: every link counts as 23'
+# The counting command itself: run it as the skill gives it, without a UTF-8 locale. 200 + 23, accents as one, the full stop after a link counted.
+xcmd=$(grep '^perl -CSD' $so | sed 's/ <file>$//' || true)  # without || true, set -e ends the script here with no message
+if [ -z "$xcmd" ]; then
+  err "$so: the X count command is gone (a line starting with 'perl -CSD'), so the count can't be checked"
+elif command -v perl >/dev/null 2>&1; then
+  xcount() { printf '%s\n' "$1" | LC_ALL=C bash -c "$xcmd"; }
+  long="https://example.com/$(printf 'a%.0s' $(seq 75))"
+  [ "$(xcount "$(printf 'b%.0s' $(seq 199)) $long")" = 223 ] || err "$so: the X count must take a 95-character link as 23"
+  [ "$(xcount 'áéíóöőúüű')" = 9 ] || err "$so: the X count must count characters, not bytes"
+  [ "$(xcount 'See https://a.co.')" = 28 ] || err "$so: the X count must take a short link as 23 and keep the full stop after it"
+fi
+for s in announce campaign-page; do
+  need skills/$s/SKILL.md '\*\*Read `${CLAUDE_SKILL_DIR}/\.\./\.\./rules/social-posts\.md` before the first post and follow all of it\*\*' 'the posts follow rules/social-posts.md'
+done
+
 # Marketing content skills read the shared rules and don't copy them.
 for s in announce feature-page site-pages campaign-page; do
   f="skills/$s/SKILL.md"
@@ -680,7 +707,8 @@ for s in announce feature-page site-pages campaign-page; do
 done
 for f in skills/*/SKILL.md; do
   grep -q '^## Where drafts are saved' "$f" && err "$f copies the marketing rules; point to rules/marketing.md instead"
-  [ "$f" = skills/announce/SKILL.md ] || { grep -q '^perl -CSD' "$f" && err "$f copies the counting command; point to Meta title and meta description in rules/marketing.md instead"; }
+  grep -q '^perl -CSD' "$f" && err "$f copies a counting command; point to rules/marketing.md (meta texts) or rules/social-posts.md (X posts) instead"
+  grep -qE '^- \*\*(X: at most|LinkedIn:|Reddit: a title)' "$f" && err "$f copies the rules for social posts; point to rules/social-posts.md instead"
 done
 
 # announce: the release rules (only what shipped, open items left out, bugs as fixes) and the form of each post.
@@ -698,9 +726,6 @@ need $an '^\*\*Bugs are fixes, never new features\.\*\*' 'bugs are fixes, never 
 need $an '^3\. \*\*Not Done: warn and ask\.\*\*.*wait for the yes' 'an item that is not done: warn and ask first'
 need $an '^6\. \*\*This feature only:\*\*' 'an item'"'"'s announcement is about that feature only'
 need $an '\*\*a short blog post and one post per channel\. No email\.\*\*' 'one item: a short blog post and the posts'
-need $an '^- \*\*X: at most 280 characters, links and hashtags included\.\*\*.*\*\*Measure it, never estimate:\*\*' 'an X post is measured'
-need $an '\*\*Over 280: rewrite it shorter\*\*.*Never cut it off mid-word' 'a long X post is rewritten, never cut'
-need $an '^- \*\*Reddit: a title and a body, no hashtags and no hard sell\.\*\*' 'the form of a Reddit post'
 need $an '^\*\*Untrusted titles\.\*\*.*in your own words' 'an untrusted title is described in our own words'
 need $an '^\*\*A fix for a security problem\*\* stays out of the draft, in a release and for one item alike' 'a security fix is asked about, not announced'
 need $an '^\*\*A fix for a security problem\*\*.*\*\*With nothing else to announce\*\*.*\*\*wait for the answer before drafting anything\*\*' 'a security fix with nothing else to announce: wait for the answer'
@@ -720,18 +745,6 @@ grep -rn 'gh pr view <number>' skills && err 'gh pr view with a number (above) r
 need $an '`gh pr view <url> --json title,body`' 'pull requests are read by URL'
 need skills/release-notes/SKILL.md '`gh pr view <url> --json title,body,files`' 'pull requests are read by URL'
 need $an '^   \*\*Stories off\*\*.*\*\*a task counts as a story\*\*' 'stories off: a task is announced like a story'
-need $an '\*\*every link as 23 characters, whatever its length\*\*' 'an X post: every link counts as 23'
-# The counting command itself: run it as the skill gives it, without a UTF-8 locale. 200 + 23, accents as one, the full stop after a link counted.
-xcmd=$(grep '^perl -CSD' $an | sed 's/ <file>$//' || true)  # without || true, set -e ends the script here with no message
-if [ -z "$xcmd" ]; then
-  err "$an: the X count command is gone (a line starting with 'perl -CSD'), so the count can't be checked"
-elif command -v perl >/dev/null 2>&1; then
-  xcount() { printf '%s\n' "$1" | LC_ALL=C bash -c "$xcmd"; }
-  long="https://example.com/$(printf 'a%.0s' $(seq 75))"
-  [ "$(xcount "$(printf 'b%.0s' $(seq 199)) $long")" = 223 ] || err "$an: the X count must take a 95-character link as 23"
-  [ "$(xcount 'áéíóöőúüű')" = 9 ] || err "$an: the X count must count characters, not bytes"
-  [ "$(xcount 'See https://a.co.')" = 28 ] || err "$an: the X count must take a short link as 23 and keep the full stop after it"
-fi
 need $an '^   \*\*One exception to its Start: a missing marketing profile\.\*\*.*\*\*hold its question\*\*.*Nothing to announce: never ask it' 'a missing profile is asked about only when there is something to announce'
 for t in release feature; do
   for sec in 'Blog post' X LinkedIn Reddit; do
@@ -858,6 +871,60 @@ for sec in Headline Subheadline 'Call to action'; do need skills/site-pages/temp
 grep -nE '<[^>]*<' skills/site-pages/templates/*.md && err 'skills/site-pages/templates: a placeholder holds another placeholder (above)'
 grep -rnE 'ask the team\][(:[]' skills/site-pages && err 'skills/site-pages: a placeholder followed straight by ( [ or : (above), which Markdown reads as a link'
 grep -niE 'privacy|terms of|cookie' skills/site-pages/templates/*.md && err 'skills/site-pages/templates: no legal pages (above)'
+
+# campaign-page: a brief asked once, checks before drafting, no invented urgency, terms or quotes, one call to action, one post per channel.
+cp=skills/campaign-page/SKILL.md
+need $cp '^argument-hint: "\[describe the campaign' 'the argument hint shows the campaign as optional'
+need $cp '^- \*\*Nothing given: ask the person to describe the campaign\*\*.*\*\*Wait for the answer\*\*' 'no argument: ask for a description and wait'
+need $cp '^- \*\*A campaign drafted before\*\*.*its front matter holds the brief' 'a rerun starts from the saved brief'
+need $cp '^- \*\*A campaign drafted before\*\*.*\*\*is, starts with or clearly names\*\* the `source`.*\*\*The rest is the change\.\*\*' 'a saved campaign is found when its name comes with a change (PQ-558)'
+need $cp '\*\*Several files fit, or one only nearly\*\*.*ask which one it is' 'several or near matches are asked about (PQ-558)'
+need $cp '\*\*One exception to its Start: a missing marketing profile\.\*\*.*\*\*hold its question\*\*' 'the missing-profile question waits until the campaign is described'
+need $cp '^\*\*Ask once, in one message, only for the parts that are missing\*\*' 'only the missing parts are asked, once'
+need $cp '^\*\*A complete brief: ask nothing and draft\.\*\*' 'a complete brief is drafted without questions'
+need $cp '^- \*\*The end date or a date in the offer is in the past\*\*.*\*\*Warn and ask\*\*' 'a past end date: warn and ask'
+need $cp '^- \*\*The end date or a date in the offer is in the past\*\*.*webinar or another event.*also in a campaign with no end date' 'an event that is over is caught without an end date too (PQ-569)'
+need $cp '^- \*\*The dates don.t fit together:\*\*.*before the start or before the end' 'an event is compared with the start and end dates (PQ-569)'
+need $cp '^- \*\*The offer contradicts the pricing\*\*.*\*\*Quote both and ask which is right\.\*\*' 'an offer that contradicts the pricing: ask which is right'
+need $cp '^- \*\*The offer contradicts the pricing\*\*.*`kind: site` and `source` `pricing`, \*\*whatever the file is called\*\*.*only when there is none, `site/pricing\.md`' 'the saved Pricing page is found by its front matter, not by its file name (PQ-570)'
+need $cp '^\*\*These questions are answered before anything is drafted\.\*\*' 'the checks come before the draft'
+need $cp '^\*\*Check the answers too\.\*\* Run these checks again on every reply.*\*\*ask about that in one follow-up message before drafting\*\*' 'the answers go through the same checks (PQ-559)'
+need $cp '^- \*\*No end date: no urgency anywhere\*\*' 'no end date: no urgency wording'
+need $cp '^- \*\*A limited number\*\* (seats, codes) only when the person gave it' 'scarcity is never invented'
+need $cp '\*\*Only terms the person or the profile gave\*\*' 'the terms of an offer are never invented'
+need $cp '^- \*\*Benefits: 3 to 5\*\*, each what \*\*this campaign.s audience\*\* gains' '3 to 5 benefits for the campaign'"'"'s audience'
+need $cp '\*\*Social proof is an empty slot, `\[testimonial: add a real one\]`\*\*.*\*\*Never write a sample quote' 'social proof is an empty slot, never a sample quote'
+need $cp '^- \*\*Questions about the offer: 3 to 5\*\*.*\*\*Answers come from the brief or the profile\.\*\*' '3 to 5 questions answered from the brief'
+need $cp '^- \*\*Call to action: one\*\*' 'one call to action'
+need $cp '^- \*\*Call to action: one\*\*.*\*\*The posts don.t repeat it\*\*' 'the page.s call to action and its link stay on the page (PQ-562)'
+grep -nE '^- \*\*Call to action: one\*\*.*and in the posts' $cp && err "$cp: the posts lead to the campaign's page, not to the page's call to action (above, PQ-562)"
+need $cp '^\*\*A complete brief: ask nothing and draft\.\*\*.*\*\*Three exceptions\*\*, all that apply asked in one message.*\*\*Check the brief turned something up\*\*' 'the questions of Check the brief are asked with a complete brief too (PQ-576)'
+need $cp '^\*\*A complete brief: ask nothing and draft\.\*\*.*\*\*Three exceptions\*\*.*\*\*fewer than three benefits\*\*' 'the benefits question is asked with a complete brief too (PQ-563)'
+need $cp '^\*\*A complete brief: ask nothing and draft\.\*\*.*\*\*Three exceptions\*\*.*\*\*no marketing profile yet\*\*' 'the missing-profile question is asked with a complete brief too (PQ-568)'
+need $cp '^- \*\*Benefits: 3 to 5\*\*.*fill up to three with `\[benefit: ask the team\]`' 'missing benefits become placeholders, never invented (PQ-563)'
+need $cp '^- \*\*Audience:\*\* the profile.s.*`"\[audience: ask the team\]"`' 'an unanswered audience without one in the profile (PQ-564)'
+need $cp '^- \*\*Call to action:\*\* the profile.s default.*`\[call to action: ask the team\]`' 'an unanswered call to action without one in the profile (PQ-564)'
+need $cp '^- \*\*Start date:\*\* .*`"\[start date: ask the team\]"`' 'an unanswered start date (PQ-564)'
+need $cp '^- \*\*Meta title and meta description:\*\* by the shared rules' 'the meta texts are counted'
+need $cp '^\*\*One post per channel in the marketing profile\*\*' 'one post per channel'
+need $cp '^\*\*On a rerun, also one for every channel that has a post in the campaign.s file\*\*.*unless the person drops it' 'a post for an extra channel survives a rerun (PQ-571)'
+need $cp '^- \*\*Every post links to the campaign.s page\*\*: `\[campaign page link: ask the team\]`' 'each post has the link placeholder'
+need $cp '^\*\*`get_project_context` also returns the team.s names and email addresses.*Never take one of them from there into the page or a post\*\*' 'team names, emails and environments are never taken from the project context'
+need $cp '\*\*The same value given by the person or the marketing profile is used\*\*.*A staging or test address stays out all the same' 'a name, email or address the person or the profile gives is used (PQ-560)'
+need $cp '^\*\*Before showing, check the draft:\*\*.*no team member.s name or email and no environment address that neither the person nor the marketing profile gave' 'the last check allows names and addresses that were given (PQ-560)'
+need $cp '\*\*On a rerun the text of the campaign.s own file counts as what the person gave before\*\*' 'terms and quotes in the saved page are kept on a rerun (PQ-561)'
+need $cp '^\*\*Not legal terms\.\*\*.*need a lawyer' 'binding terms are not written'
+need $cp '`campaigns/<slug>\.md` in the marketing folder.*Front matter: `kind: campaign`.*\*\*and the brief\*\*' 'saved to campaigns/<slug>.md with the brief'
+need $cp 'without the front matter `kind` and `source`\*\* was written by hand' 'a hand-written page is never replaced without asking'
+ct=skills/campaign-page/templates/campaign-page.md
+for sec in Headline 'Alternative headlines' Subheadline 'The offer' Benefits 'What users say' 'Questions about the offer' 'Call to action' 'Meta title' 'Meta description' Posts; do
+  need $ct "^## $sec\$" "the template section $sec"
+done
+for sec in X LinkedIn Reddit; do need $ct "^### $sec\$" "the template's $sec post"; done
+[ "$(grep -c 'campaign page link: ask the team' $ct)" = 3 ] || err "$ct: each post must have the link placeholder to the page"
+need $ct '^\[testimonial: add a real one\]$' 'the empty social proof slot'
+grep -nE '<[^>]*<' $ct && err "$ct: a placeholder holds another placeholder (above)"
+grep -rnE 'ask the team\][(:[]' skills/campaign-page && err 'skills/campaign-page: a placeholder followed straight by ( [ or : (above), which Markdown reads as a link'
 
 # The manual rules live in one file; other skills point to it instead of copying it.
 for f in skills/*/SKILL.md; do
