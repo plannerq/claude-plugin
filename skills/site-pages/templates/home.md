@@ -34,7 +34,7 @@
 
 ## What users say
 
-<!-- A real quote with who said it, from the marketing profile or the person. None: keep this slot as it is, never a sample quote. -->
+<!-- A real quote with who said it, from the marketing profile or the person. None: keep this slot as it is, never a sample quote. Customers, a rating or a number of users that the profile or the person gave: one plain sentence above it. -->
 
 [testimonial: add a real one]
 
