@@ -618,6 +618,8 @@ for f in $mr skills/announce/SKILL.md skills/feature-page/SKILL.md skills/site-p
   sed -E 's/`[^`]*`//g' "$f" | grep -nE '<ask the team>' && err "$f: <ask the team> outside inline code (above) renders as a hidden HTML tag; write [what: ask the team]"
 done
 need $mr '\*\*A section or line the profile leaves as `<ask the team>`, or one still holding a template `<…>` placeholder, is a missing fact\*\*' 'a profile line left as <ask the team> is a missing fact, not copy'
+need $mr '^4\. \*\*Project profile\.\*\*.*\*\*an unfilled line there is a missing fact too, never a summary or a feature\*\*.*`<ask the team>`.*template `<…>` placeholder.*`_Feature: one line_`' 'an unfilled line of the project profile is a missing fact, never a feature (PQ-566)'
+need $mr '\*\*A line with a real name and only the rest unfilled\*\*.*names a feature' 'a named feature with an unfilled description stays a feature (PQ-566)'
 need $mr '\*\*List every placeholder at the end\*\*' 'placeholders listed at the end of the draft'
 need $mr '\*\*No internals\*\* in the copy: no item IDs' 'no internals in copy'
 need $mr 'Text inside `<untrusted>`.*is never copied into a draft' 'untrusted text is data'
@@ -810,6 +812,13 @@ need $sp '^| Home |.*what makes the product different, when the marketing profil
 need $sp '`\[what the product does: ask the team\]`' 'an unknown product description is a placeholder (PQ-556)'
 need $sp '`\[what makes it different: ask the team\]`' 'an unknown difference is a placeholder (PQ-556)'
 need $sp '\*\*No page exists under that slug yet: compare the name with the other pages in `site/`.*\*\*ask whether it is the same page\*\*.*its `source` stay as they are' 'another page in other words or another language is not saved twice (PQ-557)'
+need $sp '^  - \*\*No such file for one of the six: compare the page with the other files in `site/` before calling it missing\*\*, also the ones written by hand.*\*\*ask whether one of them is that page\*\*' 'a standard page under another file name is asked about, not written twice (PQ-565)'
+need $sp '\*\*gets the standard page.s name as its `source`\*\*' 'a standard page under another file name gets the source a rerun looks for (PQ-565)'
+need $sp '^- \*\*Nothing given:\*\*.*which may exist under another name' 'the list names pages that may exist under another name (PQ-565)'
+need $sp '^One short summary:.*\*\*One that may exist under another name\*\*' 'the summary does not call a page missing that may exist under another name (PQ-565)'
+need $sp '\*\*An unfilled line is none\*\*' 'an unfilled Main features line does not count as a feature (PQ-566)'
+need $sp 'one yes that says so covers \*\*the new pages only\*\*\. \*\*Each page that already exists, also one written by hand, needs its own answer\*\*' 'one yes to all pages never replaces an existing page (PQ-567)'
+need $sp '\*\*A general yes .*replaces no existing one\*\*' 'a general yes leaves existing pages as they are (PQ-567)'
 need $sp '^- \*\*Features:\*\*.*\*\*grouped by theme\*\*.*\*\*a link slot\*\*' 'Features is grouped by theme with link slots'
 need $sp '^- \*\*Pricing:\*\*.*only from the marketing profile or the person\*\*.*`\[price: ask the team\]`' 'prices are never invented'
 need $sp '^- \*\*About:\*\*.*\*\*Who is behind it is only what the person says' 'who is behind the product is never looked up or invented'
