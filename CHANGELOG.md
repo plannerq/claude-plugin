@@ -2,6 +2,18 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.29.0 (2026-12-21)
+
+- **New skill `/plannerq:campaign-page [campaign]` (PQ-42).** Drafts the landing page of one marketing campaign and the social posts that lead to it, by the shared marketing rules (`rules/marketing.md`); it only drafts, and never publishes.
+  - The person describes the campaign in their own words. Only the missing parts of the brief (goal, audience, offer, dates, where visitors come from, the one call to action) are asked for, once, in one message. With no description, it asks for one.
+  - The page: a headline and two alternative headlines, a subheadline, the offer and its terms, 3 to 5 benefits for this campaign's audience, a testimonial slot that is never filled with an invented quote, 3 to 5 questions about the offer, one call to action, and a measured meta title and description. Then one post per channel in the marketing profile, each with a placeholder for the page's link. Template `templates/campaign-page.md`.
+  - An end date in the past, an offer that contradicts the prices in the marketing profile (or the saved Pricing page) and two calls to action are asked about before drafting. Without an end date there is no urgency wording anywhere; with one, the date itself is written. A limited number of seats or codes only when the person gave it.
+  - Saved to `campaigns/<slug>.md` in the marketing folder, with the brief in the front matter. Naming a campaign drafted before starts from that brief and updates the same file.
+- **New `rules/social-posts.md`:** the form of a post for X, LinkedIn, Reddit and other channels, and the command that counts an X post, moved here from `/plannerq:announce`, which works as before.
+- `rules/marketing.md`: a campaign's file holds its brief in seven more front matter keys (`goal`, `audience`, `offer`, `starts`, `ends`, `channels`, `call_to_action`), and a rerun rewrites them with the copy.
+- Standard rules, the README and the plugin manifest's description list the new skill.
+- `scripts/check.sh`: guards for the new skill and its template; the X counting command is checked in the shared rules.
+
 ## 0.28.0 (2026-12-21)
 
 - **New skill `/plannerq:site-pages [page …]` (PQ-41).** Drafts the standing pages of the product's website, by the shared marketing rules (`rules/marketing.md`); it only drafts, and never publishes or touches the site's code.
