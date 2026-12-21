@@ -638,6 +638,7 @@ for key in kind source language updated; do
   need $mr "^- \`$key\`:" "the front matter key $key"
 done
 need $mr '\*\*at most 60 characters\*\*' 'slugs of at most 60 characters'
+need $mr '^| `site` |.*\*\*never with the suffix of the file name\*\*.*`team-2\.md` has the source `team`' 'the source of a website page has no file name suffix, so a rerun finds it (PQ-577)'
 need $mr '\*\*`source` and `language` are always double-quoted YAML strings\*\*' 'source and language are quoted in front matter'
 need $mr '^source: "PLN-12"$' 'the front matter example quotes source'
 need $mr '^language: "en"$' 'the front matter example quotes language'
@@ -818,6 +819,7 @@ need $sp '\*\*No page exists under that slug yet: compare the name with the othe
 need $sp '^  - \*\*No such file for one of the six: compare the page with the other files in `site/` before calling it missing\*\*, also the ones written by hand.*\*\*ask whether one of them is that page\*\*' 'a standard page under another file name is asked about, not written twice (PQ-565)'
 need $sp '^- \*\*A page exists\*\*.*a file named `<page>\.md` \*\*without the front matter `kind` and `source`\*\* counts.*\*\*One with another `source` is that other page, whatever its name\*\*' 'a file of another page never counts by its file name (PQ-574)'
 need $sp '^  - \*\*The marketing folder is off:\*\* `site/` is still looked for, in `docs/marketing/site/`' 'existing pages are found with the marketing folder off (PQ-575)'
+need $sp '^4\. the path:.*as `source`.*\*\*never with the suffix of the file name\*\*.*`home-2\.md` has the source `home`' 'a page saved with a suffix keeps the page name as its source (PQ-577)'
 need $sp '\*\*gets the standard page.s name as its `source`\*\*' 'a standard page under another file name gets the source a rerun looks for (PQ-565)'
 need $sp '^- \*\*Nothing given:\*\*.*which may exist under another name' 'the list names pages that may exist under another name (PQ-565)'
 need $sp '^One short summary:.*\*\*One that may exist under another name\*\*' 'the summary does not call a page missing that may exist under another name (PQ-565)'

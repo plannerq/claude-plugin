@@ -57,7 +57,7 @@ One Markdown file per draft, in the subfolder for its kind:
 
 | `kind` | File | `source` |
 |---|---|---|
-| `site` | `site/<page>.md` (`home`, `features`, `pricing`, `about`, `contact`, `faq`, or another page's slug) | the page name, as in the file name |
+| `site` | `site/<page>.md` (`home`, `features`, `pricing`, `about`, `contact`, `faq`, or another page's slug) | the page's name in files, **never with the suffix of the file name** when it got one because the name was taken: `team-2.md` has the source `team` |
 | `feature` | `features/<slug>.md` | the item ID (epic or story), or the feature's name when there is no item |
 | `campaign` | `campaigns/<slug>.md` | the campaign's name |
 | `announcement` | `announcements/<release>.md` for a release, `announcements/<slug>.md` for one item | the release name, or the item ID |
