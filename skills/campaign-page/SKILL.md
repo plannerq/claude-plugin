@@ -22,7 +22,7 @@ Writes the copy of a page that speaks to **one audience, with one offer and one 
 - **Nothing given: ask the person to describe the campaign** in their own words, and say what helps: the goal, the audience, the offer, the start and end dates, where visitors come from and the one thing they should do. Name the campaigns already in the `campaigns/` subfolder of the marketing folder, if any: one of them is an answer too. **Wait for the answer**, and draft nothing before it.
 - **A campaign drafted before** has a file, and its front matter holds the brief. It is this case when what the person gives **is, starts with or clearly names** the `source` of a file with `kind: campaign`, compared without regard to case. **The rest is the change.** `Spring sale: we extend it to 15 April 2027` is the campaign `Spring sale` with a new end date, not a new description. Look for this before anything else, also in an answer to the question above.
   - **Several files fit, or one only nearly** (`Black Friday` given and `Black Friday 2026` saved, a name that goes on with another year or word, a full new description that begins with a saved name): show the `source` of each and **ask which one it is, or whether it is a new campaign**. A name given in full, as one file has it, is that file.
-  - **Found:** show the saved brief, take from the person what changes, and go on with the two together; what the file answers isn't asked again, but a placeholder in it is still missing. Nothing said about what changes: ask. The file keeps its `source`. The checks of **Check the brief** run on the old parts too, since an end date may have passed since.
+  - **Found:** show the saved brief, take from the person what changes, and go on with the two together; what the file answers isn't asked again, but a placeholder in it is still missing. Nothing said about what changes: ask. The file keeps its `source`. The checks of **Check the brief** run on the old parts too, since an end date or an event may have passed since.
 - **A description:** take from it every part of the brief it gives, also when it is said in passing.
 
 **The campaign's name** ties a rerun to its file. Use the name the person gives. They give none: make a short one from the description, with the year when it is something that comes back (`Black Friday 2026`), and show it with the draft as your suggestion. Never ask for the name alone.
@@ -42,9 +42,10 @@ Writes the copy of a page that speaks to **one audience, with one offer and one 
 
 Before drafting, with what is known so far:
 
-- **The end date is in the past** (compare it with today's date, `date +%F`; today itself isn't past): **warn and ask** what is right: another end date, no end date, or not writing the page. Never correct the date yourself. A page for a campaign that is over is drafted only when the person says they want it all the same.
-- **A date that isn't clear** (no year, "end of March"): take the next such day from today and name the full date above the draft. **When the date without a year has just passed this year**, it may be a mistake and not next year's: ask. The start is after the end: ask which is right.
-- **The offer contradicts the pricing** in the marketing profile: another price, currency, billing period, plan name, trial length, or a discount whose result doesn't add up. **Quote both and ask which is right.** Prices may stand anywhere in the profile (key messages, positioning, call to action). Compare with the saved Pricing page too, if there is one (`site/pricing.md` in the marketing folder). A discount on a known price is no contradiction. The profile is the wrong one: use the person's answer and say that `/plannerq:marketing-profile` updates the profile; never change it here.
+- **The end date or a date in the offer is in the past**: the day of a webinar or another event (its last day when it runs for several), the last day to use a code; also in a campaign with no end date. Compare each with today's date, `date +%F`; today itself isn't past. **Warn and ask** what is right: another date, no end date, or not writing the page. Never correct the date yourself. A page for a campaign or an event that is over is drafted only when the person says they want it all the same. A start date in the past is fine: the campaign is running. So is a date that only says who the offer is for ("customers since 2024").
+- **A date that isn't clear** (no year, "end of March"): take the next such day from today and name the full date above the draft. **When the date without a year has just passed this year**, it may be a mistake and not next year's: ask. This goes for a date in the offer too.
+- **The dates don't fit together:** the start is after the end, or the event or the last day to use a code is before the start or before the end, so the page would go on inviting people to something that is over. Ask which is right. An event after the end is fine: sign-up often closes before it.
+- **The offer contradicts the pricing** in the marketing profile: another price, currency, billing period, plan name, trial length, or a discount whose result doesn't add up. **Quote both and ask which is right.** Prices may stand anywhere in the profile (key messages, positioning, call to action). Compare with the saved Pricing page too, if there is one: the file in the marketing folder's `site/` with `kind: site` and `source` `pricing`, **whatever the file is called** (it can be `pricing-2.md`, beside an older `pricing.md` written by hand); only when there is none, `site/pricing.md`. A discount on a known price is no contradiction. The profile is the wrong one: use the person's answer and say that `/plannerq:marketing-profile` updates the profile; never change it here.
 - **The offer or the wording breaks the profile's Words and claims to avoid:** say which line, and ask.
 - **More than one call to action** ("sign up or book a demo"): ask which one. The page has one.
 
@@ -59,7 +60,7 @@ Before drafting, with what is known so far:
 - **only when it is sent anyway:** the terms of the offer nobody gave, **at most three, the ones a visitor needs most** (who can use it, how to get it, what happens when it ends; for an event, the time and how to join), each in one short question. The rest become placeholders;
 - **what this audience gains**, when the sources of **What the page says** give fewer than three benefits for it.
 
-**A complete brief: ask nothing and draft.** Missing terms become placeholders. **One exception: fewer than three benefits** are known for this audience: then ask what it gains, and nothing else.
+**A complete brief: ask nothing and draft.** Missing terms become placeholders. **Two exceptions**, each asked alone or both in one message, with nothing else, and wait for the reply: **fewer than three benefits** are known for this audience (ask what it gains), and there is **no marketing profile yet** (the question held in **Start**).
 
 **Left unanswered:** don't ask again. Say above the draft what you took instead, and list the placeholders with the others:
 
@@ -104,16 +105,18 @@ Draft from `${CLAUDE_SKILL_DIR}/templates/campaign-page.md`. Every `<…>` of th
 
 **One post per channel in the marketing profile** (or the default, by the shared rules), in the same file as the page. **Read `${CLAUDE_SKILL_DIR}/../../rules/social-posts.md` before the first post and follow all of it**: the form each network takes, and counting the X post.
 
+**On a rerun, also one for every channel that has a post in the campaign's file**, unless the person drops it: a post asked for on an earlier run may be for a channel the profile doesn't list. It gets the change like the others. Name these channels above the draft.
+
 - **Every post links to the campaign's page**: `[campaign page link: ask the team]`, or the address when the person gives it; never the product's home or sign-up page instead, and not beside it either. What a post asks for is to visit that page, in the form `rules/social-posts.md` gives the network: on Reddit a plain link and no sales line. No UTM or other tracking parameters.
 - Each says what is on offer and for whom, by the rules for time and scarcity above.
-- **The channels are the profile's, not the brief's traffic sources.** A traffic source that isn't in the profile gets no post: name it to the person, who can ask for one. **Text for paid ads isn't written here**: say so when the traffic comes from ads.
+- **The channels are the profile's, not the brief's traffic sources.** A traffic source that isn't in the profile, and has no post in the campaign's file, gets none: name it to the person, who can ask for one. **Text for paid ads isn't written here**: say so when the traffic comes from ads.
 - A channel that is a newsletter or a blog gets a short paragraph with the link.
 
 ## Show, revise and save
 
 By the shared rules. In the message with the draft, in this order:
 
-1. what the person should know first: the name when you made it, dates you completed, parts you took as none or from the profile, an audience the profile doesn't name, no voice in the profile, traffic sources without a post, a start date still to come or not known;
+1. what the person should know first: the name when you made it, dates you completed, parts you took as none or from the profile, an audience the profile doesn't name, no voice in the profile, traffic sources without a post, channels kept from the campaign's file that the profile doesn't list, a start date still to come or not known;
 2. the page and the posts, under the template's headings, with the counts of the meta texts and of the X post;
 3. the placeholders still open, every one;
 4. the path: `campaigns/<slug>.md` in the marketing folder, the slug from the campaign's name. Front matter: `kind: campaign`, with the campaign's name as `source`, **and the brief** in the seven keys the shared rules list for campaigns.
@@ -122,7 +125,7 @@ By the shared rules. In the message with the draft, in this order:
 
 **A file named `<slug>.md` without the front matter `kind` and `source`** was written by hand: say so, show the diff as for any existing file, and ask whether to replace it. No: save beside it with a suffix (`-2`).
 
-**Before showing, check the draft:** every statement comes from the brief, a profile, the person or, on a rerun, the campaign's own file; no team member's name or email and no environment address that neither the person nor the marketing profile gave (now or, on a rerun, in the file); the offer, price and dates are the same on the page, in the questions, the meta texts, the posts and the front matter; no urgency without an end date; no invented quote, number or term; one call to action on the page; 3 to 5 benefits and 3 to 5 questions, placeholders counted; one post per channel, each with the link to the campaign's page and none to the sign-up page; every part of the template is there; the meta texts and the X post were counted.
+**Before showing, check the draft:** every statement comes from the brief, a profile, the person or, on a rerun, the campaign's own file; no team member's name or email and no environment address that neither the person nor the marketing profile gave (now or, on a rerun, in the file); the offer, price and dates are the same on the page, in the questions, the meta texts, the posts and the front matter; no urgency without an end date; no invented quote, number or term; one call to action on the page; 3 to 5 benefits and 3 to 5 questions, placeholders counted; one post per channel, on a rerun also for those with a post in the file, each with the link to the campaign's page and none to the sign-up page; every part of the template is there; the meta texts and the X post were counted.
 
 ## Guardrails
 
@@ -131,7 +134,7 @@ By the shared rules. In the message with the draft, in this order:
 
 ## Finish
 
-One short summary: the campaign, the path or that nothing was saved, the channels with a post (and whether that was the default), the placeholders still open, "don't publish before <start date>" when it is still to come (not known: before it is settled), and with an end date, that the page and the posts are out of date after it.
+One short summary: the campaign, the path or that nothing was saved, the channels with a post (and whether that was the default), the placeholders still open, "don't publish before <start date>" when it is still to come (not known: before it is settled), and with an end date or an event, that the page and the posts are out of date after it.
 
 **Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started:
 
