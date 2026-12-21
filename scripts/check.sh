@@ -8,7 +8,7 @@ err() { echo "FAIL: $*" >&2; fail=1; }
 need() { grep -q -- "$2" "$1" || err "$1 has lost a rule: $3"; }
 
 OFFICIAL_MCP="https://app.plannerq.com/mcp"
-SKILLS="pick fix pr flow story epic test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile marketing-profile announce feature-page review security-review"
+SKILLS="pick fix pr flow story epic test-cases test-cases-init e2e e2e-init unit-tests dev-docs manual manual-init release-notes profile marketing-profile announce feature-page site-pages review security-review"
 
 # JSON files parse.
 for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json .mcp.json hooks/hooks.json; do
@@ -653,6 +653,19 @@ need $mr '\*\*Same slug, different `source`:\*\*.*never overwrite it, add a suff
 need $mr '\*\*When either `source` is a name\*\*.*\*\*ask whether it is the same one\*\*' 'a slug collision with a named source asks before adding a suffix'
 grep -n 'ask the team\]: [^ `]* [^`]*`' $mr && err "$mr: a placeholder link definition with a title after the destination renders (above); show one that vanishes"
 need $mr 'Show the whole approved draft in the chat so nothing is lost' 'a failed write shows the draft'
+need $mr 'The \*\*meta title is at most 60 characters\*\* and the \*\*meta description at most 155\*\*' 'meta title and description limits'
+need $mr '\*\*Measure them, never estimate\.\*\*' 'meta texts are measured'
+need $mr '\*\*Over the limit: rewrite it shorter\*\*.*Never cut it off mid-word' 'a long meta text is rewritten, never cut'
+# The counting command itself: characters, not bytes, without a UTF-8 locale, the final newline not counted.
+mcmd=$(grep '^perl -CSD' $mr | sed 's/ <file>$//' || true)
+if [ -z "$mcmd" ]; then
+  err "$mr: the meta count command is gone (a line starting with 'perl -CSD'), so the count can't be checked"
+elif command -v perl >/dev/null 2>&1; then
+  mcount() { printf '%s\n' "$1" | LC_ALL=C bash -c "$mcmd"; }
+  [ "$(mcount 'áéíóöőúüű')" = 9 ] || err "$mr: the meta count must count characters, not bytes"
+  [ "$(mcount "$(printf 'a%.0s' $(seq 60))")" = 60 ] || err "$mr: the meta count must not count the final newline"
+  [ "$(mcount 'See https://example.com/a-long-link.')" = 36 ] || err "$mr: the meta count must count a link's characters (no 23 rule)"
+fi
 
 # Marketing content skills read the shared rules and don't copy them.
 for s in announce feature-page site-pages campaign-page; do
@@ -662,6 +675,7 @@ for s in announce feature-page site-pages campaign-page; do
 done
 for f in skills/*/SKILL.md; do
   grep -q '^## Where drafts are saved' "$f" && err "$f copies the marketing rules; point to rules/marketing.md instead"
+  [ "$f" = skills/announce/SKILL.md ] || { grep -q '^perl -CSD' "$f" && err "$f copies the counting command; point to Meta title and meta description in rules/marketing.md instead"; }
 done
 
 # announce: the release rules (only what shipped, open items left out, bugs as fixes) and the form of each post.
@@ -753,26 +767,58 @@ need $fp '\*\*Never guess the gains from the title\.\*\*' 'gains are never guess
 need $fp '^- \*\*Benefits: 3 to 5\*\*, each \*\*what the user gains, not how it is built\*\*' '3 to 5 benefits, gains not internals'
 need $fp '^- \*\*How it works: 3 short steps\*\*' 'how it works in 3 steps'
 need $fp '^- \*\*Call to action:\*\* the profile.s \*\*Default call to action\*\*, unless the person names another' 'the profile'"'"'s call to action by default'
-need $fp 'The \*\*meta title is at most 60 characters\*\* and the \*\*meta description at most 155\*\*' 'meta title and description limits'
-need $fp '\*\*Measure them, never estimate\.\*\*' 'meta texts are measured'
-need $fp '\*\*Over the limit: rewrite it shorter\*\*.*Never cut it off mid-word' 'a long meta text is rewritten, never cut'
+need $fp 'By \*\*Meta title and meta description\*\* of the shared rules' 'the meta texts follow the shared limits and are counted'
 need $fp '`features/<slug>\.md` in the marketing folder' 'saved to features/<slug>.md'
 need $fp 'Front matter: `kind: feature`, with the item ID \*\*as `get_item` returns it\*\* as `source`' 'source is the stored item ID'
-# The counting command itself: characters, not bytes, without a UTF-8 locale, the final newline not counted.
-mcmd=$(grep '^perl -CSD' $fp | sed 's/ <file>$//' || true)
-if [ -z "$mcmd" ]; then
-  err "$fp: the meta count command is gone (a line starting with 'perl -CSD'), so the count can't be checked"
-elif command -v perl >/dev/null 2>&1; then
-  mcount() { printf '%s\n' "$1" | LC_ALL=C bash -c "$mcmd"; }
-  [ "$(mcount 'áéíóöőúüű')" = 9 ] || err "$fp: the meta count must count characters, not bytes"
-  [ "$(mcount "$(printf 'a%.0s' $(seq 60))")" = 60 ] || err "$fp: the meta count must not count the final newline"
-  [ "$(mcount 'See https://example.com/a-long-link.')" = 36 ] || err "$fp: the meta count must count a link's characters (no 23 rule)"
-fi
 for sec in Headline 'Alternative headlines' Subheadline Benefits 'How it works' 'Call to action' 'Meta title' 'Meta description'; do
   need skills/feature-page/templates/feature-page.md "^## $sec\$" "the template section $sec"
 done
 grep -nE '<[^>]*<' skills/feature-page/templates/*.md && err 'skills/feature-page/templates: a placeholder holds another placeholder (above)'
 grep -nE '^## (X|LinkedIn|Reddit|Email)$' skills/feature-page/templates/*.md && err 'skills/feature-page/templates: a feature page has no posts or email (above)'
+
+# site-pages: which pages, legal pages refused, nothing invented (prices, contact details, people, quotes), one structure per page.
+sp=skills/site-pages/SKILL.md
+need $sp '^argument-hint: "\[page' 'the argument hint shows the pages as optional'
+need $sp '^- \*\*Nothing given:\*\* list the six, \*\*mark which already exist\*\*.*\*\*ask which to write\*\*.*\*\*Wait for the answer\.\*\*' 'no argument: list the six pages, mark the existing ones and ask'
+need $sp '^\*\*Legal pages are refused\.\*\*.*\*\*decline, say that legal pages need a lawyer\*\*' 'legal pages are refused and need a lawyer'
+need $sp '\*\*Asked for together with other pages:\*\* decline the legal ones and go on with the rest' 'a legal page does not stop the other pages'
+need $sp '^\*\*`get_project_context` also returns the team.s names and email addresses.*None of them ever goes into a page\*\*' 'team names, emails and environments never go into a page'
+need $sp '\*\*a number, price, name, address or quote in it that no profile backs is asked about\*\*' 'facts from an existing page are confirmed'
+need $sp '^\*\*Ask once, in one message, before drafting\*\*' 'missing facts are asked in one message'
+need $sp '\*\*One exception to its Start: a missing marketing profile\.\*\*.*\*\*hold its question\*\*' 'the missing-profile question waits until the pages are settled'
+need $sp '\*\*For this run, ask only about audience and voice\*\*' 'no channels question for website pages'
+need $sp '^- \*\*Home:\*\*.*\*\*3 to 6 feature highlights\*\*' 'Home has 3 to 6 feature highlights'
+need $sp '\*\*Social proof is an empty slot, `\[testimonial: add a real one\]`\*\*.*\*\*Never write a sample quote' 'social proof is an empty slot, never a sample quote'
+need $sp '^- \*\*Features:\*\*.*\*\*grouped by theme\*\*.*\*\*a link slot\*\*' 'Features is grouped by theme with link slots'
+need $sp '^- \*\*Pricing:\*\*.*only from the marketing profile or the person\*\*.*`\[price: ask the team\]`' 'prices are never invented'
+need $sp '^- \*\*About:\*\*.*\*\*Who is behind it is only what the person says' 'who is behind the product is never looked up or invented'
+need $sp '^- \*\*Contact:\*\*.*`\[contact email: ask the team\]`, \*\*never an address made up' 'contact addresses are never invented'
+need $sp '^- \*\*FAQ:\*\* \*\*6 to 10 questions\*\*.*\*\*Answers come from the profiles or the person\.\*\*' '6 to 10 questions answered from the profiles'
+need $sp '^- \*\*Another page:\*\* a headline, a short introduction, 2 to 5 sections.*a call to action' 'another page has a headline, sections and a call to action'
+need $sp '^\*\*Meta title and meta description:\*\* by the shared rules, on every page' 'every page has counted meta texts'
+need $sp 'A yes to one page is never a yes to the others' 'each page is saved on its own yes'
+need $sp '`site/<page>\.md` in the marketing folder\. Front matter: `kind: site`' 'saved to site/<page>.md'
+need $sp '\*\*A file named `<page>\.md` without the front matter `kind` and `source`\*\* was written by hand' 'a hand-written page is never replaced without asking'
+need $sp '^- Never put the copy into the site.s code' 'the copy never goes into the site'"'"'s code'
+for t in home features pricing about contact faq generic; do
+  f=skills/site-pages/templates/$t.md
+  [ -f "$f" ] || { err "$f missing"; continue; }
+  case $t in
+    home) secs='Hero|The problem|The solution|Feature highlights|What users say|Final call to action' ;;
+    features) secs='Headline|Introduction|Call to action' ;;
+    pricing) secs='Headline|Plans|Call to action' ;;
+    about) secs='Headline|Why we built it|Who is behind it|What we value|Call to action' ;;
+    contact) secs='Headline|How to reach us|What to expect|Call to action' ;;
+    faq) secs='Headline|Questions|Call to action' ;;
+    generic) secs='Headline|Introduction|Call to action' ;;
+  esac
+  while IFS= read -r sec; do need "$f" "^## $sec\$" "the template section $sec"; done < <(printf '%s\n' "$secs|Meta title|Meta description" | tr '|' '\n')
+done
+need skills/site-pages/templates/home.md '^\[testimonial: add a real one\]$' 'the empty social proof slot'
+for sec in Headline Subheadline 'Call to action'; do need skills/site-pages/templates/home.md "^### $sec\$" "the hero's $sec"; done
+grep -nE '<[^>]*<' skills/site-pages/templates/*.md && err 'skills/site-pages/templates: a placeholder holds another placeholder (above)'
+grep -rnE 'ask the team\][(:[]' skills/site-pages && err 'skills/site-pages: a placeholder followed straight by ( [ or : (above), which Markdown reads as a link'
+grep -niE 'privacy|terms of|cookie' skills/site-pages/templates/*.md && err 'skills/site-pages/templates: no legal pages (above)'
 
 # The manual rules live in one file; other skills point to it instead of copying it.
 for f in skills/*/SKILL.md; do

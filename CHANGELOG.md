@@ -2,6 +2,19 @@
 
 Every change bumps `version` in `.claude-plugin/plugin.json` and gets an entry here, newest first.
 
+## 0.28.0 (2026-12-21)
+
+- **New skill `/plannerq:site-pages [page …]` (PQ-41).** Drafts the standing pages of the product's website, by the shared marketing rules (`rules/marketing.md`); it only drafts, and never publishes or touches the site's code.
+  - Six standard pages, each with its own template: Home, Features, Pricing, About, Contact and FAQ. Any other page, such as Integrations, is written from a general one. Every page has a call to action, a meta title of at most 60 characters and a meta description of at most 155, both counted.
+  - With no argument, it lists the six, marks the ones that already exist and asks which to write.
+  - Written from the marketing profile and the project profile's Summary and Main features. What they don't say is asked once, in one message; what stays unanswered becomes a placeholder, listed under the draft. Prices, plan names, contact addresses, people and testimonials are never invented, and the names and emails of the workspace's members are never used.
+  - Legal pages (privacy policy, terms, cookie policy and the like) are refused with a note that they need a lawyer; other pages asked for with them are still written.
+  - Several pages share the call to action, the names of features and plans and the style of headings, and are approved one by one, or together if the person prefers.
+  - Saved to `site/<page>.md` in the marketing folder. An existing page is updated after showing what changes; one written by hand, without front matter, is never replaced without asking.
+- `rules/marketing.md`: the limits of the meta title and description and the command that counts them moved here from `/plannerq:feature-page`, which works as before.
+- Standard rules, the README and the plugin manifest's description list the new skill.
+- `scripts/check.sh`: guards for the new skill and its templates; the counting command is checked in the shared rules.
+
 ## 0.27.0 (2026-12-20)
 
 - **New skill `/plannerq:feature-page [epic or story ID | feature name]` (PQ-40).** Drafts the website page for one feature, by the shared marketing rules (`rules/marketing.md`); it only drafts, and never publishes.

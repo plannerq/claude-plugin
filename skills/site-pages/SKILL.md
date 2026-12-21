@@ -1,0 +1,106 @@
+---
+name: site-pages
+description: Drafts the standard pages of a PlannerQ project's website (Home, Features, Pricing, About, Contact, FAQ, or another page asked for, such as Integrations) from the marketing profile and the project profile, each with its own structure, a call to action, a meta title and a meta description, in the project's voice and language, and saves them under docs/marketing after a yes. It never invents prices, contact details, people or quotes, and never publishes anything. Use when asked for website copy, a home page, a pricing, about, contact or FAQ page, or the pages of a site in a PlannerQ project. For the page of one feature, use feature-page; for announcing a release or a shipped feature, use announce. Not for legal pages (privacy policy, terms).
+argument-hint: "[page …, e.g. home pricing faq, or another page such as Integrations]"
+---
+
+# PlannerQ: write the website's pages
+
+Pages: $ARGUMENTS
+
+Writes the copy of the standing pages of the product's website. It only drafts text: layout, design, HTML and putting the copy on the site are the person's.
+
+## Start
+
+1. **Read `${CLAUDE_SKILL_DIR}/../../rules/marketing.md` and follow all of it**: its Start (project, connection, marketing profile), the language, voice and channels, what copy may say, the meta title and description, the flow (show, revise, save after a yes, never publish) and where drafts are saved. This skill adds only what is special to website pages. They have no social posts, so the profile's **Channels** aren't used.
+
+   **One exception to its Start: a missing marketing profile.** Read the profile at the start, but **hold its question** (stop for `/plannerq:marketing-profile`, or continue for this run only) until it is settled which pages to write. It goes in the one message of **Missing facts**. **For this run, ask only about audience and voice**, never where they post. No page to write (only legal pages asked for): never ask it.
+2. **Not tied to releases.** No release is read and no release rule applies.
+
+## Which pages
+
+The six standard pages and their names in files: Home `home`, Features `features`, Pricing `pricing`, About `about`, Contact `contact`, FAQ `faq`.
+
+- **Nothing given:** list the six, **mark which already exist** (with the path and the date in `updated`), name any other page in the `site/` subfolder of the marketing folder, and **ask which to write**. Say that another page, such as Integrations, can be asked for too. **Wait for the answer.**
+- **A page exists** when `site/` has a file with `kind: site` and the page's name as `source`, whatever the file is called, or a file named `<page>.md`, also one without front matter.
+- **Page names given:** separated by spaces or commas, in any case and any language, also in other words ("landing" or "homepage" is `home`, "about us" is `about`, "Kapcsolat" is `contact`). "All" is the six. A name of several words is one page (`case studies`); when it isn't clear where one name ends and the next begins, ask.
+- **Another page than the six:** written from the `generic` template. Its name in files is its slug (`integrations`, `case-studies`). No letters or digits left in the slug: ask for a short name in Latin letters.
+- **The page of one feature** (the name is one of the project profile's **Main features**): say that `/plannerq:feature-page <name>` writes those, and ask whether to stop for it or write a general page here. An announcement or a blog post is `/plannerq:announce`'s: say so.
+
+**Legal pages are refused.** A privacy policy, terms of service or use, a cookie policy, and every other text that binds the company or that the law requires (a data processing agreement, an imprint, a refund policy, a service level agreement): **decline, say that legal pages need a lawyer**, and write nothing of them: no draft, no outline, no placeholder version, and not under another page's name. **Asked for together with other pages:** decline the legal ones and go on with the rest. Only legal ones: stop there.
+
+## Missing facts
+
+**Sources:** the marketing profile; the project profile's **Summary** and **Main features** (nothing else of it); and what the person says. An existing page in `site/` shows how the site already words things, but **a number, price, name, address or quote in it that no profile backs is asked about**, never carried over unchecked. No items, pull requests, commits or design documents: they hold plans and internals.
+
+**`get_project_context` also returns the team's names and email addresses, and the environments with their addresses. None of them ever goes into a page**: not on About, not on Contact, not in a placeholder, and don't offer them as suggestions. The same for names and addresses in git, the license or a package file.
+
+**Main features** describe the product as it is, so they count as available. Take the facts, never the wording: the lines are written for developers. A line about how the product is built and not what users can do isn't a feature.
+
+**Ask once, in one message, before drafting**, only for facts the chosen pages need and the sources don't give. Say that whatever is left unanswered becomes a placeholder:
+
+| Page | Ask for |
+|---|---|
+| Home | the visitors' main problem, when the profile names no pains; real testimonials or customers the page may name, with who said it |
+| Pricing | the plans: name, price, currency, billing period, what each includes |
+| About | why the product exists, who is behind it, what they value |
+| Contact | the contact email or other ways to reach the team, how soon they answer |
+| FAQ | the questions people really ask, when the profiles answer fewer than six |
+| Another page | what it should tell visitors, and the facts only the person knows (e.g. which integrations exist) |
+
+The missing-profile question of **Start** goes in the same message. For several pages, say in it that they are shown and approved one by one, or all together if the person prefers. Nothing to ask: draft right away.
+
+## The pages
+
+Draft each from its template: `${CLAUDE_SKILL_DIR}/templates/home.md` for Home, `features.md`, `pricing.md`, `about.md`, `contact.md` and `faq.md` in the same folder for the other five, and `${CLAUDE_SKILL_DIR}/templates/generic.md` for any other page. Every `<…>` of the template and its comments are replaced or removed; the headings are in the draft's language. Placeholders are in square brackets and written as the shared rules say.
+
+- **Home:** the hero (headline, subheadline, call to action), the problem, the solution, **3 to 6 feature highlights**, social proof and a final call to action. The highlights are the Main features that matter most to the profile's audience, each as what users get. Fewer than three Main features: ask, never invent one or split one to fill the list.
+  - **Social proof is an empty slot, `[testimonial: add a real one]`**, unless the marketing profile or the person gave a real quote and who said it. **Never write a sample quote, a customer's name, a logo row, a rating or a number of users**, not even marked as an example.
+- **Features:** all Main features, **grouped by theme**, each with a one-line benefit and **a link slot** to its feature page: `[link to the Global search page: ask the team]`, or the address when the person or the profile gives it. A theme is a user's job or goal, not a part of the system.
+- **Pricing:** each plan with its name, its price, what it includes and a call to action. **Prices, plan names, currencies, limits, discounts and trials only from the marketing profile or the person**: a price is `[price: ask the team]` and a plan's name `[plan name: ask the team]` otherwise. No plans known: one plan block of placeholders, and say that the number of plans is open too. **Never write "free", "no credit card" or "cancel any time"** unless they say so.
+- **About:** why the product exists, who is behind it and what they value. **Who is behind it is only what the person says for this page or the marketing profile states**; otherwise `[who is behind the product: ask the team]`. The same for the values and for any founding story, place or year.
+- **Contact:** how to reach the team and what to expect. **Only contact channels from the marketing profile or the person**; no email there: `[contact email: ask the team]`, **never an address made up from the product's domain** (`info@…`, `support@…`). The profile's Channels are where the team posts: they are no contact channel unless the person says so. The reply time is a fact too: `[reply time: ask the team]`.
+- **FAQ:** **6 to 10 questions**, from the features, the pricing and the audience's pains, in the words a visitor would use. **Answers come from the profiles or the person.** Pick questions these answer; only when they answer fewer than six, fill up to six with ones visitors surely have (such as the price), each answered by `[answer: ask the team]`. No legal answers (data protection, liability, contracts): leave the question out, or point to `[link to the privacy policy: ask the team]`.
+- **Another page:** a headline, a short introduction, 2 to 5 sections that fit its subject, and a call to action.
+
+**Claims:** nothing about security, certificates or compliance (GDPR, SOC 2) unless the marketing profile or the person states it.
+
+**Call to action:** the profile's **Default call to action**, unless the person names another, with its link from the profile's **Links**. Neither in the profile: `[call to action: ask the team]`.
+
+**Meta title and meta description:** by the shared rules, on every page, counted with their command.
+
+**A profile that names no voice** (the section is missing or still a placeholder): write plainly and friendly, without superlatives, and say so above the first draft.
+
+### Several pages
+
+**The pages read as one site.** Settle once, before the first draft, and use everywhere: the product's name and its one-line description, the wording of the call to action and its link, the names of the features and of the plans, how the reader is addressed, and the style of the headings (sentence case or title case, questions or statements). Pages already in `site/` that aren't being written now count too: where the new wording differs from theirs, say so. The same fact is never told two ways: a price or a plan on the FAQ is the one on Pricing, and a placeholder on one is a placeholder on the other.
+
+**One after another:** draft, show, revise, save after the yes, then the next page. **All together, when the person prefers:** show every draft, and one yes that says so covers them all. A yes to one page is never a yes to the others. A no to a page: leave it out and go on. **A change that touches a page already saved in this run** (another call to action, a price now known): name those pages and offer to update them the same way.
+
+## Show, revise and save
+
+By the shared rules. In the message with a draft, in this order:
+
+1. what the person should know first: no voice in the profile, facts taken from an existing page and not confirmed, wording that differs from other pages;
+2. the draft, under the template's headings, with the two counts;
+3. the placeholders still open, **every one**, prices and contact details included;
+4. the path: `site/<page>.md` in the marketing folder. Front matter: `kind: site`, with the page's name in files as `source` (`home`, `integrations`), also when the page itself is in another language.
+
+**An existing page** is updated as **Updating a file** of the shared rules says: the diff, then the question. **A file named `<page>.md` without the front matter `kind` and `source`** was written by hand: say so, show the diff the same way, and ask whether to replace it. Yes: the front matter is added. No: nothing is overwritten; offer to save beside it with a suffix (`home-2.md`).
+
+**Before showing, check the draft:** every statement comes from a profile or the person; no invented price, address, person, quote or number; no team member's name or email; no internal name; every part of the template is there; 3 to 6 highlights on Home, 6 to 10 questions on the FAQ; the meta title and description were counted.
+
+## Guardrails
+
+- Never change the project profile, the marketing profile or an item.
+- Never put the copy into the site's code, also when the site is in this repository.
+
+## Finish
+
+One short summary: the pages saved with their paths, the pages not saved or refused, the placeholders still open (by page), and which of the six standard pages don't exist yet.
+
+**Next step**, by `${CLAUDE_SKILL_DIR}/../../rules/next-step.md`, named and never started:
+
+- **No marketing profile yet, or one that names no voice:** `/plannerq:marketing-profile`.
+- **Otherwise** no command follows: the person fills in the placeholders and puts the pages on the site.
+- **Nothing drafted or nothing saved:** leave the line out, unless the first line applies.
